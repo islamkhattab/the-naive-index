@@ -5,16 +5,50 @@ export const site = {
   url: "https://the-naive-index.pages.dev",
   domainLabel: "naiveindex.com",
   tagline: "I read every hot take on X so you don't have to. Hopefully they were right.",
+  taglineHighlight: "Hopefully they were right.",
   intro:
     "Everyone online has a \"the market will rip when…\" theory. I pinned the ones I kept seeing to this board, then checked each one against real data, every 2 hours. One needle tells you if stocks look bearish or bullish for the next quarter. Most days it barely moves. That's the point.",
   introShort:
     "Hot takes pinned to a board, checked against real data every 2 hours. One needle. Most days it barely moves. That's the point.",
   steps: ["Post", "Receipt", "Stamp", "Needle"],
+  stepNotes: [
+    "What the internet says.",
+    "What the data says right now, and the line between bull and bear.",
+    "Bullish, improving, pending or bearish for stocks.",
+    "All stamps, weighted, on one 0–100 dial.",
+  ],
+  chip: { updated: "UPDATED {time} ET", next: "NEXT DROP {time}", soon: "NEXT DROP SOON", sep: " · " },
+  gauge: { label: "Patience-o-Meter: {index} of 100, {zone}", bear: "BEAR", bull: "BULL", nextEvent: "{name} {when}." },
+  mascotCaption: "me, today",
+  verdict: { heading: "{quarter} VERDICT · {date}" },
+  caution: { suffix: "Do not trade the headline", sep: " · " },
+  eventTime: { fomc: "date", cpi: "datetime", jobs: "datetime" },
+  howItMoves: {
+    heading: "How the needle moves",
+    lines: [
+      "Each signal scores −2 (bear) to +2 (bull).",
+      "Weighted, summed, mapped to 0–100.",
+      "3–4 bullish = bull confirmed.",
+      "Big event within 48h = Pending.",
+      "Data refreshes every 2h.",
+    ],
+  },
+  zonesCard: { heading: "The zones", current: "← you are here" },
+  stickers: { linkedin: "LinkedIn ↗", x: "X ↗", github: "See the math on GitHub ↗" },
+  share: {
+    button: "Share today's vibe",
+    pill: "SHARE",
+    pillLabel: "Share today's vibe",
+    copied: "Link copied",
+    copyFailed: "Copy this link: {url}",
+  },
   meterName: "Patience-o-Meter™",
   outro: {
     heading: "Who pinned all this?",
     photoCaption: "the culprit",
     photoAlt: "Islam, the culprit",
+    /** "/culprit.jpg" once the owner supplies it (s2 HR-07); null renders the cartoon placeholder. */
+    photo: null as string | null,
     body: [
       "I'm Islam, a software architect and a self-confessed naive investor. Finance posts kept giving me whiplash, so I turned the ones I kept seeing into a checklist and wired it to real data.",
       "Built in a weekend with Claude Code. The receipts and the math are open source.",

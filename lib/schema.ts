@@ -73,8 +73,8 @@ export const Source = z.discriminatedUnion("kind", [
       kind: z.literal("human"),
       name: z.string(), // e.g. "Read by a human"
       url: httpsUrl, // the public chart it was read from
-      readAt: isoDateTime,
-      expiresAt: isoDateTime,
+      readAt: isoDateTime.nullable(), // null: never read yet (s1 HR-2)
+      expiresAt: isoDateTime.nullable(),
     })
     .strict(),
 ]);
@@ -90,7 +90,7 @@ export const BoardSignal = z
     score: score.nullable(), // null for event tiles; 0 for context
     status: Status,
     stale: z.boolean(),
-    asOf: isoDate, // observation date (or read date for human-read)
+    asOf: isoDate.nullable(), // observation date (or read date); null only if never read (s1 HR-2)
     spark: z.array(z.number()).max(20).nullable(), // null for human-read and event tiles
     source: Source,
     override: Override.nullable(),

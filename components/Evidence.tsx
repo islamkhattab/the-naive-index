@@ -27,7 +27,7 @@ export function Evidence({ board }: { board: Latest }) {
                 <p className="font-mono text-xl">{s.display}</p>
                 <p className="text-sm">{s.note}</p>
                 <a href={s.source.url} className="mt-auto flex min-h-11 items-center font-mono text-sm underline">
-                  {s.source.kind === "human" ? `${site.humanReadLabel} · ${s.asOf}` : `${s.source.name} · as of ${s.asOf}`}
+                  {s.source.kind === "human" ? `${site.humanReadLabel} · ${s.asOf ?? "not read yet"}` : `${s.source.name} · as of ${s.asOf ?? "not read yet"}`}
                 </a>
               </article>
             </li>

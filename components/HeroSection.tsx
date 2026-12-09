@@ -20,7 +20,7 @@ export function HeroSection({ board }: { board: Latest }) {
           </h2>
           <p
             role="img"
-            aria-label={`${site.meterName}: ${board.index} of 100, ${zone?.name}`}
+            aria-label={site.gauge.label.replace("{index}", String(board.index)).replace("{zone}", zone?.name ?? "")}
             className="font-display text-8xl leading-none"
           >
             {board.index}

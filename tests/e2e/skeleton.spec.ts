@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
 
 test("renders the Dec 8 board from the fixture", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: "The Naive Index" })).toBeVisible();
-  await expect(page.getByRole("img", { name: "Patience-o-Meter™: 45 of 100, 47 Tabs Open" })).toBeVisible();
+  await expect(page.getByRole("img", { name: "Patience-o-Meter: 45 of 100, 47 Tabs Open" })).toBeVisible();
   await expect(page.getByText("Leaning bull-moderate, not confirmed")).toBeVisible();
   await expect(page.locator("#evidence article")).toHaveCount(12);
 });

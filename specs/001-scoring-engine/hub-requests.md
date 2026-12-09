@@ -141,7 +141,7 @@ fixture sparks change.
 
 ## Hub decisions (2026-12-09)
 
-- **HR-1: not approved yet.** The operator did not approve the additions to `lib/schema.ts`. Waiting on the operator; see the board.
+- **HR-1: applied** on `mvp` (operator-approved after a follow-up question) and cherry-picked onto s1-scoring.
 - **HR-2: applied** on `mvp` as `aba27ae` (operator-approved): `BoardSignal.asOf` and the human `readAt`/`expiresAt` are nullable.
 - **HR-3: declined** by the operator. A never-read human signal has no default chart link; it renders "not read yet" with the stale treatment.
 - **HR-4: applied** on `mvp` as `3776a4c`. The fixture `lastFlip.at` moved to 2026-12-04 (a Friday) in the same commit.
