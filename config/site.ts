@@ -74,6 +74,30 @@ export const site = {
   verdictReason: "Confirms at 3–4 bullish; {flips}.",
   parodyLabel: "Overheard on {where} · parody",
   /** Evidence board copy and tuning (spec 003). */
+  /** Evidence order toggle, "The whole checklist" and "The math at a glance" (spec 006). */
+  ledger: {
+    orderLabel: "Order the evidence",
+    byWeight: "By weight",
+    byTrend: "By trend",
+    pressedGlyph: "✓",
+    heading: "The whole checklist",
+    columns: { signal: "Signal", weight: "Weight", reading: "Reading", stamp: "Stamp" },
+    weight: "{pct}%",
+    contextOnly: "context only",
+    stale: "STALE",
+    totalLabel: "Total",
+    total: "{pct}%",
+    neverReadNote: "Never-read signals are left out of the index; the rest are rescaled.",
+    mathHeading: "The math at a glance",
+    /** Exactly four lines, in this order: scoring, index, verdict, staleness. {days} comes from config/scoring.ts. */
+    mathLines: [
+      "Each signal scores −2 to +2 from its band table.",
+      "The index is the weighted average mapped to 0–100. Never-read signals are left out and the rest are rescaled.",
+      "The verdict is the first matching row of the rule table.",
+      "Data older than {days} US trading days goes grey and is marked stale.",
+    ],
+    readFullMath: "Read the full math ↓",
+  },
   evidence: {
     heading: "The evidence",
     legendSuffix: "= what it means for stocks",
