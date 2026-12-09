@@ -9,6 +9,6 @@ Status flow: `spec` → `approved` → `planning` → `building` → `inspecting
 | s1 | 001-scoring-engine | s1-scoring | merged | 0 | 2026-12-09 | merged ba000a4 as 6f76f45 (operator-approved) |
 | s2 | 002-corkboard-hero | s2-hero | merged | 1 | 2026-12-09 | merged s2-hero-r2 9a54189 as 25cc054 (operator-approved) |
 | s3 | 003-evidence-board | s3-evidence | merged | 0 | 2026-12-09 | merged 45fd0cc as bcf7a15 (operator-approved) |
-| s4 | 004-data-pipeline | s4-pipeline | ready | 0 | 2026-12-09 | spec approved 2026-12-09 |
-| s5 | 005-share-cards | s5-share | ready | 0 | 2026-12-09 | spec approved 2026-12-09 |
-| s6 | 006-signal-ledger | s6-ledger | spec | 0 | 2026-12-09 | operator request; spec drafted |
+| s4 | 004-data-pipeline | s4-pipeline | planning | 0 | 2026-12-09 | planner started from mvp 6e3d1ac |
+| s5 | 005-share-cards | s5-share | planning | 0 | 2026-12-09 | planner started from mvp 6e3d1ac |
+| s6 | 006-signal-ledger | s6-ledger | planning | 0 | 2026-12-09 | planner started from mvp 6e3d1ac |
