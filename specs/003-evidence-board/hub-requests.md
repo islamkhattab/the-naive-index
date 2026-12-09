@@ -58,3 +58,11 @@ s3 does not edit these files. The hub applies them on `mvp`; s3 then rebases.
 **Change**: in the **s3 evidence** row append `components/evidence-model.ts` (pure view-model helpers) and `tests/unit/evidence/**`. Also note that `tests/e2e/evidence.spec.ts` writes `factory/evidence/s3-*.png` screenshots (the same folder `npm run screenshot` uses).
 
 **Impact**: documentation only.
+
+---
+
+## Hub decisions (2026-12-09)
+
+- **HR-1: applied** on `mvp` as `2a3f9ad`, cherry-picked onto `s3-evidence`. The keys are exactly as requested.
+- **HR-2: applied** in the same commit.
+- **Q1 (legend counts): keep the plan.** The legend shows `verdict.counts` (2/3/2/3). These match the hero's verdict note and the share text, and they're the numbers the needle is built from. The group headings count cards ("Pending · 4"), because event tiles appear in the Pending group but are never counted in the verdict. Each event tile already says "EVENT" in place of a weight, so the difference is visible, not hidden.
