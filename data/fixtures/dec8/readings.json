@@ -1,0 +1,125 @@
+{
+  "now": "2026-12-08T19:00:00Z",
+  "nextRefresh": "2026-12-08T21:00:00Z",
+  "readings": {
+    "fedPath": {
+      "value": 1.5,
+      "value20d": 2.6,
+      "display": "+1, then 2",
+      "note": "Was 3 more hikes",
+      "asOf": "2026-12-07",
+      "spark": [
+        2.6,
+        2.3,
+        2,
+        1.8,
+        1.5
+      ]
+    },
+    "cpi": {
+      "value": 4.1,
+      "value20d": 4,
+      "inputs": {
+        "yoy": 4.1,
+        "yoyPrev": 4,
+        "yoyPrev2": 3.9
+      },
+      "inputs20d": {
+        "yoy": 4,
+        "yoyPrev": 3.9,
+        "yoyPrev2": 3.8
+      },
+      "display": "4.1%",
+      "note": "Next print Dec 10, 8:30am",
+      "asOf": "2026-10-01",
+      "spark": [
+        3.7,
+        3.8,
+        3.9,
+        4,
+        4.1
+      ]
+    },
+    "yield10": {
+      "value": 5.03,
+      "value20d": 4.8,
+      "display": "5.03%",
+      "note": "Target: below 4.75%",
+      "asOf": "2026-12-07",
+      "spark": [
+        4.8,
+        4.86,
+        4.91,
+        4.97,
+        5.03
+      ]
+    },
+    "breakeven10": {
+      "value": 2.05,
+      "value20d": 2.24,
+      "display": "2.05%",
+      "note": "Lowest since 2024",
+      "asOf": "2026-12-07",
+      "spark": [
+        2.24,
+        2.19,
+        2.14,
+        2.09,
+        2.05
+      ]
+    },
+    "realYield": {
+      "value": 2.9,
+      "value20d": 2.7,
+      "display": "2.9%",
+      "note": "Very restrictive",
+      "asOf": "2026-12-07",
+      "spark": [
+        2.7,
+        2.75,
+        2.8,
+        2.86,
+        2.9
+      ]
+    },
+    "brent": {
+      "value": 91,
+      "value20d": 96,
+      "display": "$91",
+      "note": "Target: $80s",
+      "asOf": "2026-12-04",
+      "spark": [
+        96,
+        95,
+        93,
+        92,
+        91
+      ]
+    },
+    "jobs": {
+      "value": -6,
+      "value20d": -31,
+      "display": "−6K/mo",
+      "note": "3-month average, cooling",
+      "asOf": "2026-11-01",
+      "spark": [
+        -40,
+        -31,
+        -22,
+        -14,
+        -6
+      ]
+    }
+  },
+  "releases": {
+    "cpi": [
+      "2026-11-10T13:30:00Z",
+      "2026-12-10T13:30:00Z"
+    ],
+    "jobs": [
+      "2026-11-06T13:30:00Z",
+      "2026-12-04T13:30:00Z",
+      "2027-01-08T13:30:00Z"
+    ]
+  }
+}

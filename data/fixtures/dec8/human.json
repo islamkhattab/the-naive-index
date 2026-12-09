@@ -1,0 +1,26 @@
+{
+  "spy": {
+    "signal": "spy",
+    "score": 1,
+    "trend": "flat",
+    "note": "Higher low held, above the 50-week average",
+    "link": "https://www.google.com/finance/quote/SPY:NYSEARCA",
+    "readAt": "2026-12-07T22:00:00Z"
+  },
+  "aiTrade": {
+    "signal": "aiTrade",
+    "score": -1,
+    "trend": "away",
+    "note": "Leaders lagging SPY, well off their highs",
+    "link": "https://www.google.com/finance/quote/SMH:NASDAQ",
+    "readAt": "2026-12-07T22:00:00Z"
+  },
+  "hySpread": {
+    "signal": "hySpread",
+    "score": 0,
+    "trend": "toward",
+    "note": "Tight and drifting tighter",
+    "link": "https://fred.stlouisfed.org/series/BAMLH0A0HYM2",
+    "readAt": "2026-12-07T22:00:00Z"
+  }
+}

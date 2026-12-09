@@ -1,5 +1,5 @@
 {
-  "$comment": "FOMC decision dates (second meeting day, 14:00 ET, in UTC). Owned by 001. Source: federalreserve.gov FOMC calendars. 2027 dates: verify against the Fed's published schedule before 2027.",
+  "$comment": "FOMC decision dates (second meeting day, 14:00 ET, in UTC). Owned by 001. Source: federalreserve.gov FOMC calendars. 2027 dates copied from the published calendar on 2026-12-09 (tentative until confirmed at each meeting); re-verify before 2027.",
   "source": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
   "verifiedAt": "2026-12-09",
   "fomc": [
@@ -10,7 +10,18 @@
     "2026-07-29T18:00:00Z",
     "2026-09-16T18:00:00Z",
     "2026-10-28T18:00:00Z",
-    "2026-12-09T19:00:00Z"
+    "2026-12-09T19:00:00Z",
+    "2027-01-27T19:00:00Z",
+    "2027-03-17T18:00:00Z",
+    "2027-04-28T18:00:00Z",
+    "2027-06-09T18:00:00Z",
+    "2027-07-28T18:00:00Z",
+    "2027-09-15T18:00:00Z",
+    "2027-10-27T18:00:00Z",
+    "2027-11-17T19:00:00Z"
   ],
-  "releaseTimeET": { "cpi": "08:30", "jobs": "08:30" }
+  "releaseTimeET": {
+    "cpi": "08:30",
+    "jobs": "08:30"
+  }
 }
