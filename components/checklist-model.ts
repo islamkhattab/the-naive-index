@@ -4,23 +4,26 @@
  */
 import { compareByWeight, fill, formatDate, type EvidenceCopy } from "@/components/evidence-model";
 import type { site } from "@/config/site";
-import type { Latest, SignalConfig, Status } from "@/lib/schema";
+import { checkSignalsConfig } from "@/lib/score";
+import { SUMMARY_MAX, type Latest, type SignalConfig, type Status } from "@/lib/schema";
 
 export type LedgerCopy = typeof site.ledger;
 
-export type ChecklistRow = {
+type RowBase = {
   id: string;
   label: string;
   summary: string;
   weightLabel: string;
   valueLabel: string;
-  asOfLabel: string | null; // null: never read
-  sourceUrl: string | null; // null: never read human signal
+  sourceUrl: string | null; // null only while the signal is unread
   sourceName: string;
   status: Status;
-  unread: boolean;
-  stale: boolean; // never read wins over stale, as on the card
 };
+
+/** Never read wins over stale, as on the card: an unread row has no as-of label and is never stale. */
+export type ChecklistRow =
+  | (RowBase & { unread: false; asOfLabel: string; stale: boolean })
+  | (RowBase & { unread: true; asOfLabel: null; stale: false });
 
 export type ChecklistModel = {
   rows: ChecklistRow[];
@@ -30,7 +33,6 @@ export type ChecklistModel = {
 };
 
 const MATH_LINES = 4;
-const SUMMARY_MAX = 80;
 
 export function checklistModel(
   board: Latest,
@@ -42,39 +44,51 @@ export function checklistModel(
     throw new Error(`The math footer needs exactly ${MATH_LINES} lines, got ${copy.mathLines.length}`);
   }
 
+  const problems = checkSignalsConfig(configs);
+  if (problems.length > 0) throw new Error(`Signal config is invalid: ${problems.join("; ")}`);
+
   const cmp = compareByWeight(configs);
   const members = configs
     .filter((c) => c.scoring.kind !== "event")
     .map((config) => {
       const signal = board.signals.find((s) => s.id === config.id);
       if (!signal) throw new Error(`Signal ${config.id} has a config entry but is missing from the board`);
+      const expected = config.scoring.kind === "context" || config.scoring.kind === "event" ? config.scoring.kind : "scored";
+      if (signal.kind !== expected) {
+        throw new Error(`Signal ${config.id}: board kind "${signal.kind}" does not match config kind "${config.scoring.kind}"`);
+      }
       return { config, signal };
     })
     .sort((a, b) => cmp(a.config.id, b.config.id));
 
   const scoredSumBp = members.filter((m) => m.signal.kind === "scored").reduce((n, m) => n + m.config.weightBp, 0);
-  if (scoredSumBp !== 10000) {
-    throw new Error(`Scored weights must sum to 10000 basis points (100%), got ${scoredSumBp}`);
-  }
 
   const rows = members.map(({ config, signal }): ChecklistRow => {
     const summary = config.summary;
-    if (!summary || summary.length > SUMMARY_MAX) {
+    if (!summary || summary.trim() === "" || summary.length > SUMMARY_MAX) {
       throw new Error(`Signal ${config.id} needs a summary of 1-${SUMMARY_MAX} characters`);
     }
-    const unread = signal.asOf === null;
-    return {
+    const base = {
       id: config.id,
       label: config.label,
       summary,
       weightLabel: signal.kind === "context" ? copy.contextOnly : fill(copy.weight, { pct: config.weightBp / 100 }),
-      valueLabel: unread ? evidenceCopy.notReadYet : signal.display,
-      asOfLabel: signal.asOf ? fill(evidenceCopy.asOf, { date: formatDate(signal.asOf) }) : null,
       sourceUrl: signal.source.url,
       sourceName: signal.source.name,
       status: signal.status,
-      unread,
-      stale: !unread && signal.stale,
+    };
+    if (signal.asOf === null) {
+      return { ...base, valueLabel: evidenceCopy.notReadYet, unread: true, asOfLabel: null, stale: false };
+    }
+    if (signal.source.url === null) {
+      throw new Error(`Signal ${config.id} was read (as of ${signal.asOf}) but its source has no url`);
+    }
+    return {
+      ...base,
+      valueLabel: signal.display,
+      unread: false,
+      asOfLabel: fill(evidenceCopy.asOf, { date: formatDate(signal.asOf) }),
+      stale: signal.stale,
     };
   });
 

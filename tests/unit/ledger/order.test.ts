@@ -3,7 +3,7 @@ import raw from "@/data/latest.json";
 import { signals as configs } from "@/config/signals.config";
 import { site } from "@/config/site";
 import { Latest } from "@/lib/schema";
-import { compareByWeight, groupSignals, orderByWeight } from "@/components/evidence-model";
+import { ORDER_MODES, compareByWeight, groupSignals, orderByWeight } from "@/components/evidence-model";
 
 const board = Latest.parse(raw);
 const ctx = { copy: site.evidence, boardAsOf: board.asOf };
@@ -19,6 +19,14 @@ describe("orderByWeight", () => {
   it("numbers globalIndex 0..11 in that order, so the first 4 are the heaviest", () => {
     expect(cards.map((c) => c.globalIndex)).toEqual(Array.from({ length: 12 }, (_, i) => i));
     expect(cards.filter((c) => c.globalIndex < 4).map((c) => c.signal.id)).toEqual(["fedPath", "cpi", "spy", "yield10"]);
+  });
+  it("gives each card a weight rank that groupSignals keeps, whatever the mode (CR1)", () => {
+    expect(cards.map((c) => c.weightRank)).toEqual(Array.from({ length: 12 }, (_, i) => i));
+    const grouped = groupSignals(board.signals, configs, ctx).flatMap((g) => g.cards);
+    for (const g of grouped) expect(g.weightRank).toBe(WEIGHT_ORDER.indexOf(g.signal.id));
+  });
+  it("exports the order modes (TD3)", () => {
+    expect(ORDER_MODES).toEqual(["weight", "trend"]);
   });
   it("puts every weight-0 tile after every weighted one", () => {
     const firstZero = cards.findIndex((c) => c.config.weightBp === 0);

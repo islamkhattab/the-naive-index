@@ -106,3 +106,29 @@ describe("checklistModel guards", () => {
     expect(() => checklistModel(board, configs, bad)).toThrow(/math/i);
   });
 });
+
+describe("checklistModel guards (review round 1)", () => {
+  const src = () => board.signals.find((s) => s.id === "spy")!.source;
+  it("SF1: throws when a signal was read but has no source url", () => {
+    const b = withSignal("spy", { source: { ...src(), url: null } as BoardSignal["source"] });
+    expect(() => checklistModel(b, configs, ctx)).toThrow(/spy.*source/i);
+  });
+  it("SF2: throws a distinct error when board kind and config kind disagree", () => {
+    const cfg = withConfig("jobs", { scoring: configs.find((c) => c.id === "cpi")!.scoring });
+    expect(() => checklistModel(board, cfg, ctx)).toThrow(/jobs.*kind/i);
+  });
+  it("TD2: uses the shared config check, so a context tile with weight is rejected", () => {
+    expect(() => checklistModel(board, withConfig("jobs", { weightBp: 100 }), ctx)).toThrow(/jobs|weight/i);
+  });
+  it("SF4: a whitespace-only summary is rejected", () => {
+    expect(() => checklistModel(board, withConfig("cpi", { summary: "   " }), ctx)).toThrow(/cpi/);
+  });
+  it("TD3: an unread row has no as-of label and is never stale", () => {
+    const s = src();
+    const b = withSignal("spy", { asOf: null, status: "neutral", stale: true, source: { ...s, url: null, readAt: null, expiresAt: null } as BoardSignal["source"] });
+    const r = checklistModel(b, configs, ctx).rows.find((x) => x.id === "spy")!;
+    expect(r.unread).toBe(true);
+    expect(r.asOfLabel).toBeNull();
+    expect(r.stale).toBe(false);
+  });
+});

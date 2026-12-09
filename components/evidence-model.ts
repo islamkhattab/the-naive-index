@@ -9,6 +9,9 @@ export type EvidenceCopy = typeof site.evidence;
 
 export const STATUS_ORDER: readonly Status[] = ["bullish", "improving", "pending", "bearish", "neutral"];
 
+export const ORDER_MODES = ["weight", "trend"] as const;
+export type OrderMode = (typeof ORDER_MODES)[number];
+
 export type CardVariant = "data" | "human" | "event";
 
 export type CardModel = {
@@ -16,6 +19,8 @@ export type CardModel = {
   config: SignalConfig;
   variant: CardVariant;
   globalIndex: number;
+  /** Position in weight order, in every mode: the mobile "first 4" rule keys off this, not the per-mode index. */
+  weightRank: number;
   tiltDeg: number;
   weightLabel: string;
   asOfLabel: string | null; // null: never read
@@ -141,7 +146,7 @@ export function allStale(signals: readonly BoardSignal[]): boolean {
 type CardCtx = { copy: EvidenceCopy; boardAsOf: string };
 
 /** One card view model; `globalIndex` is the position in whichever order the caller shows. */
-function toCard(s: BoardSignal, config: SignalConfig, globalIndex: number, ctx: CardCtx): CardModel {
+function toCard(s: BoardSignal, config: SignalConfig, globalIndex: number, weightRank: number, ctx: CardCtx): CardModel {
   const { copy, boardAsOf } = ctx;
   const variant: CardVariant = s.kind === "event" ? "event" : s.source.kind === "human" ? "human" : "data";
   const last = s.spark && s.spark.length >= 2 ? s.spark[s.spark.length - 1] : null;
@@ -150,6 +155,7 @@ function toCard(s: BoardSignal, config: SignalConfig, globalIndex: number, ctx: 
     config,
     variant,
     globalIndex,
+    weightRank,
     tiltDeg: tiltFor(s.id, copy.tiltMaxDeg),
     weightLabel: weightLabel(s, config, copy),
     asOfLabel: s.asOf ? formatDate(s.asOf) : null,
@@ -180,7 +186,7 @@ export function orderByWeight(
   return signals
     .map((s) => ({ s, config: configFor(s.id, configs) }))
     .sort((a, b) => cmp(a.s.id, b.s.id))
-    .map(({ s, config }, i) => toCard(s, config, i, ctx));
+    .map(({ s, config }, i) => toCard(s, config, i, i, ctx));
 }
 
 export function groupSignals(
@@ -190,6 +196,8 @@ export function groupSignals(
 ): StatusGroup[] {
   const { copy } = ctx;
   const order = (id: string) => configs.findIndex((c) => c.id === id);
+  const byWeight = compareByWeight(configs);
+  const rankOf = new Map([...signals].sort((a, b) => byWeight(a.id, b.id)).map((s, i) => [s.id, i]));
   const groups: StatusGroup[] = [];
   let globalIndex = 0;
   for (const status of STATUS_ORDER) {
@@ -198,7 +206,7 @@ export function groupSignals(
       .map((s) => ({ s, config: configFor(s.id, configs) }))
       .sort((a, b) => order(a.s.id) - order(b.s.id));
     if (members.length === 0) continue;
-    const cards = members.map(({ s, config }) => toCard(s, config, globalIndex++, ctx));
+    const cards = members.map(({ s, config }) => toCard(s, config, globalIndex++, rankOf.get(s.id)!, ctx));
     groups.push({
       status,
       heading: fill(copy.groupHeading, { status: copy.statusName[status], count: cards.length }),
