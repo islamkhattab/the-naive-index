@@ -36,7 +36,7 @@ s5 does not edit these files. The hub applies them on `mvp` (escalated paths go 
 - HR-2, HR-3, HR-4: applied on `mvp` (37f87eb), synced into this branch.
 - HR-1 (`prebuild`): still waiting for the operator. s5 runs `npm run cards` by hand before every build and e2e run. T034's prebuild wiring is left to the hub.
 
-## HR-5: `tests/e2e/hero.spec.ts`, the "share" test assumes no sheet exists (s2-owned test, blocks the full e2e gate)
+## HR-5 (Applied by s5, hub-ratified): `tests/e2e/hero.spec.ts`, the "share" test assumes no sheet exists (s2-owned test, blocks the full e2e gate)
 
 **Why**: the test "share" in `tests/e2e/hero.spec.ts` clicks the trigger and expects `#share-status` to read "Link copied" and the clipboard to hold `site.url`. That was the s2 fallback while no sheet was registered. Now that `ShareSheet` handles `naive:share-open`, the click opens the dialog instead (the s2 contract working as designed), so the test fails on both projects. s5 did not edit s2's test file.
 
