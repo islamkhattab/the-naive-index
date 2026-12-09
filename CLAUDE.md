@@ -9,17 +9,18 @@ A one-page meme dashboard. Parody "the market will rip when…" posts are pinned
 - How work is built (software factory: hub, stations, gates, model routing): `docs/factory/README.md`. Ledger: `factory/board.md`.
 
 ## Layout
-- `app/`: the page and the share sheet.
-- `components/`: Gauge, SignalCard (front and back), Verdict, CautionTape, Mascot, StampLegend.
-- `lib/`: score.ts, status.ts, verdict.ts, calendar.ts. These stay pure: no I/O, no clock.
-- `config/`: signals.config.ts, zones.ts, site.ts, events.*.json, overrides.json.
-- `scripts/`: fetch.ts, build-data.ts, render-cards.ts.
+- `app/`: the page shell (hub-owned slots), `board.ts` (loads and validates `data/latest.json`), share meta.
+- `components/`: hero (HeroSection, PatienceMeter, Gauge, Verdict, CautionTape, RefreshChip, `mascot/` poses), evidence (Evidence, SignalCard front and back, Stamp, StampLegend, Sparkline), HowItMoves, Zones, Outro, ShareTrigger and ShareSheet.
+- `lib/`: score.ts, status.ts, verdict.ts, calendar.ts, history.ts, board.ts (the engine), hero.ts (view helpers), schema.ts (zod contract, hub-owned). All pure: no I/O, no clock.
+- `config/`: signals.config.ts, scoring.ts, zones.ts, site.ts (all copy), tokens.ts, events.*.json, holidays.json, overrides.json.
+- `scripts/`: build-data.ts (`npm run data`), factory.mjs and factory-merge.sh (the factory), serve-out.mjs. fetch.ts and render-cards come with 004 and 005.
 - `data/`: latest.json and history.json, kept on the `data` branch.
 - `.github/workflows/refresh.yml`: the cron job.
 
 ## Commands
 - `bash .claude/setup.sh`: run once per clone. It installs the Claude Code plugins listed in `.claude/settings.json`.
 - `npm run dev`: start the dev server.
+- `npm start`: serve the static build in `out/` (after `npm run build`).
 - `npm run check`: lint, typecheck and unit tests (about a minute, offline). Every station verifies against this.
 - `npm test`: unit tests only.
 - `npm run e2e`: Playwright, desktop and 390px.

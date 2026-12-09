@@ -59,7 +59,7 @@ export const site = {
   links: {
     linkedin: "https://www.linkedin.com/in/islamkhattab" as string | null,
     x: null as string | null,
-    github: null as string | null,
+    github: "https://github.com/islamkhattab/the-naive-index" as string | null,
   },
   disclaimer: "Entertainment and personal journaling. Not financial advice. Data may be delayed.",
   fredNotice:
