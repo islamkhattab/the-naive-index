@@ -5,9 +5,11 @@
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { ZodError } from "zod";
 import events from "@/config/events.2026-2027.json";
 import holidays from "@/config/holidays.json";
-import { scoring } from "@/config/scoring";
+import { engineTuning, scoring } from "@/config/scoring";
+import { site } from "@/config/site";
 import { HUMAN_READING_TTL_DAYS, signals } from "@/config/signals.config";
 import { zones } from "@/config/zones";
 import { buildBoard, type EngineConfig } from "@/lib/board";
@@ -47,12 +49,27 @@ export async function runFixture(opts: { fixtureDir: string; outDir: string }): 
     overrides: OverridesConfig.parse(readJson(opts.fixtureDir, "overrides.json")),
     scoring: ScoringConfig.parse(scoring),
     humanTtlDays: HUMAN_READING_TTL_DAYS,
+    notReadYet: site.evidence.notReadYet,
+    tuning: engineTuning,
+    mode: "fixture", // a frozen day: live mode (004) is the one that rejects expired calendars
   };
 
   const board = Latest.parse(buildBoard(input, history, cfg));
   mkdirSync(opts.outDir, { recursive: true });
   writeFileSync(join(opts.outDir, "latest.json"), JSON.stringify(board, null, 2) + "\n");
   return board;
+}
+
+const VALUE_FLAGS = ["--fixture-dir", "--out"];
+const KNOWN_FLAGS = ["--fixture", ...VALUE_FLAGS];
+
+/** The first argument that is not a known flag or the value of one, or undefined. */
+export function unknownArgument(args: readonly string[]): string | undefined {
+  for (let i = 0; i < args.length; i++) {
+    if (VALUE_FLAGS.includes(args[i])) i += 1; // its value; a missing value is reported by `flag`
+    else if (!KNOWN_FLAGS.includes(args[i])) return args[i];
+  }
+  return undefined;
 }
 
 function flag(args: string[], name: string, fallback: string): string {
@@ -64,6 +81,11 @@ function flag(args: string[], name: string, fallback: string): string {
 }
 
 async function main(args: string[]): Promise<number> {
+  const unknown = unknownArgument(args);
+  if (unknown !== undefined) {
+    console.error(`unknown argument "${unknown}"; usage: --fixture [--fixture-dir <dir>] [--out <dir>]`);
+    return 2;
+  }
   if (!args.includes("--fixture")) {
     console.error("live mode arrives with 004; run with --fixture");
     return 2;
@@ -76,7 +98,9 @@ async function main(args: string[]): Promise<number> {
     console.log(`latest.json: index ${board.index}, ${board.zone}, "${board.verdict.label}"`);
     return 0;
   } catch (error) {
-    console.error(error instanceof Error ? error.message : error);
+    // Invalid input reads fine as a message; anything else is a bug worth a stack.
+    if (error instanceof ZodError) console.error(error.message);
+    else console.error(error instanceof Error ? (error.stack ?? error.message) : error);
     return 1;
   }
 }

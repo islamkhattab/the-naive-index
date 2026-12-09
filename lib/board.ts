@@ -5,6 +5,7 @@
  */
 import {
   addDays,
+  calendarDaysBetween,
   formatEventDate,
   isStaleDaily,
   isStaleHuman,
@@ -35,6 +36,14 @@ import type {
 import { isImproving, pendingEvents, statusFor, type CalendarEvent } from "@/lib/status";
 import { countStatuses, reasonFor, verdictFor } from "@/lib/verdict";
 
+/** Tuning that has no home in the shared `ScoringConfig` schema yet; values live in config/scoring.ts. */
+export type EngineTuning = {
+  /** How many trading days before the 20-day target a saved board may be and still count for trend20d. */
+  trendToleranceTradingDays: number;
+  /** Events calendar is expired when `verifiedAt` is more than this many days before the board date. */
+  eventsVerifiedMaxAgeDays: number;
+};
+
 export type EngineConfig = {
   signals: readonly SignalConfig[];
   zones: readonly ZoneConfig[];
@@ -43,7 +52,28 @@ export type EngineConfig = {
   overrides: OverridesConfig;
   scoring: ScoringConfig;
   humanTtlDays: number;
+  /** Tile text for a signal that has never been read (`site.evidence.notReadYet`). */
+  notReadYet: string;
+  tuning: EngineTuning;
+  /** `live` throws on an expired holiday or events calendar; `fixture` replays a frozen day and does not. */
+  mode: "live" | "fixture";
 };
+
+/** Problems with the calendars at `now`: the holiday list expired, or the events list was verified too long ago. */
+export function calendarProblems(cfg: Pick<EngineConfig, "holidays" | "events" | "tuning">, now: string): string[] {
+  const today = nyDate(now);
+  const problems: string[] = [];
+  if (today > cfg.holidays.expires) {
+    problems.push(`config/holidays.json expired on ${cfg.holidays.expires}; extend the list (source: ${cfg.holidays.source})`);
+  }
+  const age = calendarDaysBetween(cfg.events.verifiedAt, today);
+  if (age > cfg.tuning.eventsVerifiedMaxAgeDays) {
+    problems.push(
+      `config/events.*.json was last verified ${cfg.events.verifiedAt}, ${age} days ago (limit ${cfg.tuning.eventsVerifiedMaxAgeDays}); re-verify (source: ${cfg.events.source})`,
+    );
+  }
+  return problems;
+}
 
 /** Overrides that have not expired at `now` (active iff now < expiresAt). */
 export function activeOverrides(overrides: OverridesConfig, now: string): OverridesConfig {
@@ -73,10 +103,35 @@ function overrideReceipt(o: { setAt: string; expiresAt: string; note?: string } 
   return o.note === undefined ? { setAt: o.setAt, expiresAt: o.expiresAt } : { setAt: o.setAt, expiresAt: o.expiresAt, note: o.note };
 }
 
+type ActiveOverride = NonNullable<OverridesConfig["signals"][keyof OverridesConfig["signals"]]>;
+
+/** The inputs a bands or rules signal is scored from. A bands signal's scored input must equal `value` (SF7). */
+function scoringInputs(config: SignalConfig, current: { value: number; inputs?: Record<string, number> }): Record<string, number> {
+  const s = config.scoring;
+  if (s.kind === "bands") {
+    const scored = current.inputs?.[s.input];
+    if (scored !== undefined && scored !== current.value) {
+      throw new Error(`${config.id}: scored input "${s.input}" is ${scored} but value is ${current.value}`);
+    }
+    return current.inputs ?? { [s.input]: current.value };
+  }
+  if (!current.inputs) throw new Error(`${config.id}: a rules signal needs inputs (${s.kind === "rules" ? s.inputs.join(", ") : ""})`);
+  return current.inputs;
+}
+
+function urlOf(config: SignalConfig): string {
+  if (config.source.url === undefined) throw new Error(`${config.id}: config/signals.config.ts has no source.url`);
+  return config.source.url;
+}
+
 export function buildBoard(input: BoardInput, history: History, cfg: EngineConfig): Latest {
   const { now } = input;
   const sc = cfg.scoring;
   const closed = cfg.holidays.closed;
+  if (cfg.mode === "live") {
+    const problems = calendarProblems(cfg, now);
+    if (problems.length > 0) throw new Error(problems.join("\n"));
+  }
   const active = activeOverrides(cfg.overrides, now);
   const calendar = calendarEvents(cfg.events, input.releases, sc);
   const boardDate = nyDate(now);
@@ -86,10 +141,8 @@ export function buildBoard(input: BoardInput, history: History, cfg: EngineConfi
   const build = (config: SignalConfig): BoardSignal => {
     const { id } = config;
     const scoringKind = config.scoring.kind;
-    const override = overrideReceipt(active.signals[id]);
-    const overrideScore = active.signals[id]?.score;
     const pending = pendingEvents(config.affectedBy, calendar, now, sc.eventWindowHours).length > 0;
-    const sourceUrl = config.source.url;
+    const sourceUrl = urlOf(config);
 
     if (config.scoring.kind === "event") {
       const next = nextOccurrence(config.scoring.event);
@@ -101,8 +154,8 @@ export function buildBoard(input: BoardInput, history: History, cfg: EngineConfi
         note: next ? copy.note.replaceAll("{month}", monthName(nyDate(next.at), -1)) : copy.note.replace(/\{month\}\s*/g, ""),
         score: null,
         status: statusFor({ score: null, pending: inWindow, improving: false }),
-        stale: false, asOf: boardDate, spark: null,
-        source: sourceUrl === undefined ? { kind: "calendar", name: config.source.name } : { kind: "calendar", name: config.source.name, url: sourceUrl },
+        stale: next === undefined, asOf: boardDate, spark: null,
+        source: { kind: "calendar", name: config.source.name, url: sourceUrl },
         override: null,
         nextEventAt: next?.at ?? null,
       };
@@ -110,19 +163,16 @@ export function buildBoard(input: BoardInput, history: History, cfg: EngineConfi
 
     if (config.scoring.kind === "human") {
       const reading = input.human[id as "spy" | "aiTrade" | "hySpread"];
-      const score = overrideScore ?? reading?.score ?? 0;
       if (!reading) {
-        if (sourceUrl === undefined) {
-          throw new Error(`${id}: never read by a human and config/signals.config.ts has no source.url to link; add one`);
-        }
         return {
-          id, kind: "scored", value: null, display: sc.human.missing, note: "", score,
-          status: statusFor({ score, pending, improving: false }),
-          stale: true, asOf: null, spark: null,
+          id, kind: "scored", value: null, display: cfg.notReadYet, note: "", score: null,
+          status: "neutral", stale: true, asOf: null, spark: null,
           source: { kind: "human", name: sc.human.sourceName, url: sourceUrl, readAt: null, expiresAt: null },
-          override, nextEventAt: null,
+          override: null, nextEventAt: null,
         };
       }
+      if (Date.parse(reading.readAt) > Date.parse(now)) throw new Error(`${id}: readAt ${reading.readAt} is after now ${now}`);
+      const score = reading.score;
       return {
         id, kind: "scored", value: null, display: reading.note, note: sc.human.trendNotes[reading.trend], score,
         status: statusFor({
@@ -132,58 +182,62 @@ export function buildBoard(input: BoardInput, history: History, cfg: EngineConfi
         stale: isStaleHuman(reading.readAt, now, cfg.humanTtlDays),
         asOf: nyDate(reading.readAt), spark: null,
         source: { kind: "human", name: sc.human.sourceName, url: reading.link, readAt: reading.readAt, expiresAt: addDays(reading.readAt, cfg.humanTtlDays) },
-        override, nextEventAt: null,
+        override: null, nextEventAt: null,
       };
     }
 
-    // FRED-derived: bands, rules or context
-    if (sourceUrl === undefined) throw new Error(`${id}: config/signals.config.ts has no source.url`);
+    // FRED-derived: bands, rules or context. An active override replaces the source reading (D2).
     const source = { kind: "fred" as const, name: config.source.name, url: sourceUrl };
     const kind = scoringKind === "context" ? ("context" as const) : ("scored" as const);
     const reading: Reading | null = input.readings[id] ?? null;
+    const ov: ActiveOverride | undefined = active.signals[id];
+    if (reading && reading.asOf > boardDate) throw new Error(`${id}: asOf ${reading.asOf} is after the board date ${boardDate}`);
+    if (ov && ov.setAt > boardDate) throw new Error(`${id}: override setAt ${ov.setAt} is after the board date ${boardDate}`);
 
-    if (!reading) {
-      const score = overrideScore ?? 0;
+    const current = ov ?? reading;
+    if (!current) {
       return {
-        id, kind, value: null, display: sc.missing.display, note: sc.missing.note, score,
-        status: statusFor({ score, pending, improving: false }),
-        stale: true, asOf: null, spark: null, source, override, nextEventAt: null,
+        id, kind, value: null, display: cfg.notReadYet, note: sc.missing.note, score: null,
+        status: "neutral", stale: true, asOf: null, spark: null, source, override: null, nextEventAt: null,
       };
     }
 
     let natural = 0;
     let score20d: number | null = null;
     if (config.scoring.kind === "bands") {
-      natural = scoreSignal(config, reading.inputs ?? { [config.scoring.input]: reading.value });
-      score20d = reading.value20d === null ? null : scoreSignal(config, { [config.scoring.input]: reading.value20d });
+      natural = scoreSignal(config, scoringInputs(config, current));
+      score20d = !reading || reading.value20d === null ? null : scoreSignal(config, { [config.scoring.input]: reading.value20d });
     } else if (config.scoring.kind === "rules") {
-      if (!reading.inputs) throw new Error(`${id}: a rules signal needs reading.inputs (${config.scoring.inputs.join(", ")})`);
-      natural = scoreSignal(config, reading.inputs);
-      score20d = reading.inputs20d ? scoreSignal(config, reading.inputs20d) : null;
+      natural = scoreSignal(config, scoringInputs(config, current));
+      score20d = reading?.inputs20d ? scoreSignal(config, reading.inputs20d) : null;
     }
-    const score = overrideScore ?? natural;
     const series = sc.monthly[id];
-    const stale = series
-      ? isStaleMonthly(reading.asOf, input.releases[series], now, closed, sc.staleTradingDays)
-      : isStaleDaily(reading.asOf, now, closed, sc.staleTradingDays);
+    const stale = ov
+      ? false
+      : series
+        ? isStaleMonthly(reading!.asOf, input.releases[series], now, closed, sc.staleTradingDays)
+        : isStaleDaily(reading!.asOf, now, closed, sc.staleTradingDays);
     return {
-      id, kind, value: reading.value, display: reading.display, note: reading.note, score,
+      id, kind, value: current.value, display: current.display, note: reading?.note ?? "", score: natural,
       status: statusFor({
-        score, pending,
-        improving: isImproving({ config, score, score20d, value: reading.value, value20d: reading.value20d }),
+        score: natural, pending,
+        improving: isImproving({ config, score: natural, score20d, value: current.value, value20d: reading?.value20d ?? null }),
       }),
-      stale, asOf: reading.asOf, spark: reading.spark.slice(-sc.sparkLength), source, override, nextEventAt: null,
+      stale, asOf: ov ? ov.setAt : reading!.asOf,
+      spark: reading ? reading.spark.slice(-sc.sparkLength) : null,
+      source, override: overrideReceipt(ov), nextEventAt: null,
     };
   };
 
   const signals = cfg.signals.map(build);
+  // Event tiles are never counted. A signal never read has score null and is left out too (D1).
   const counted = cfg.signals
     .map((config, i) => ({ config, signal: signals[i] }))
-    .filter((x) => x.signal.kind !== "event");
+    .filter((x) => x.signal.kind !== "event" && x.signal.score !== null);
 
-  const index = indexFromScores(counted.map((x) => ({ score: x.signal.score ?? 0, weightBp: x.config.weightBp })));
+  const index = indexFromScores(counted.map((x) => ({ score: x.signal.score, weightBp: x.config.weightBp })));
   const zone = zoneFor(index, cfg.zones);
-  const trend = trend20d(history, index, now, closed, sc.lookbackTradingDays);
+  const trend = trend20d(history, index, now, closed, sc.lookbackTradingDays, cfg.tuning.trendToleranceTradingDays);
   const counts = countStatuses(counted.map((x) => x.signal.status));
 
   const windowEvents = calendar.filter(
@@ -221,6 +275,6 @@ export function buildBoard(input: BoardInput, history: History, cfg: EngineConfi
     },
     events,
     signals,
-    lastFlip: lastFlip(history, signals.map((s) => ({ id: s.id, kind: s.kind, status: s.status })), now),
+    lastFlip: lastFlip(history, counted.map((x) => ({ id: x.signal.id, kind: x.signal.kind, status: x.signal.status })), now),
   };
 }

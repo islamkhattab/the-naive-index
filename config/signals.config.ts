@@ -17,6 +17,10 @@ const FRED = (series: string) => ({
 });
 
 const HUMAN = { name: "Read by a human (public chart)" };
+// The chart each human reading links to; shown while the signal has not been read yet.
+const SPY_CHART = { ...HUMAN, url: "https://www.google.com/finance/quote/SPY:NYSEARCA" };
+const AI_TRADE_CHART = { ...HUMAN, url: "https://www.google.com/finance/quote/SMH:NASDAQ" };
+const HY_SPREAD_CHART = { ...HUMAN, url: "https://fred.stlouisfed.org/series/BAMLH0A0HYM2" };
 
 export const signals = [
   {
@@ -176,7 +180,7 @@ export const signals = [
     why: "Price is the final vote. Higher lows mean buyers keep stepping in on dips.",
     watchFor: "A close under the last swing low breaks the pattern and turns this bearish.",
     weightBp: 1500,
-    source: HUMAN,
+    source: SPY_CHART,
     affectedBy: [],
     scoring: { kind: "human" },
     improvingMinMove: null,
@@ -190,7 +194,7 @@ export const signals = [
     why: "The AI trade carries the index. If it cracks, everything feels it.",
     watchFor: "Relative strength of NVDA, MSFT, AVGO and SMH against SPY.",
     weightBp: 1000,
-    source: HUMAN,
+    source: AI_TRADE_CHART,
     affectedBy: [],
     scoring: { kind: "human" },
     improvingMinMove: null,
@@ -204,7 +208,7 @@ export const signals = [
     why: "When lenders get nervous about risky companies, stocks usually feel it next.",
     watchFor: "A fast widening from tight levels is the warning sign.",
     weightBp: 500,
-    source: HUMAN,
+    source: HY_SPREAD_CHART,
     affectedBy: [],
     scoring: { kind: "human" },
     improvingMinMove: null,
