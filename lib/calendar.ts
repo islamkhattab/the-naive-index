@@ -116,6 +116,41 @@ export function formatDateList(dates: readonly string[]): string {
   return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 }
 
+/** Daily series: stale when more than `maxDays` US trading days passed since `asOf` (research R8). */
+export function isStaleDaily(asOf: string, now: string, holidays: readonly string[], maxDays: number): boolean {
+  return tradingDaysBetween(asOf, nyDate(now), holidays) > maxDays;
+}
+
+function monthIndex(date: string): number {
+  const [y, m] = date.split("-").map(Number);
+  return y * 12 + (m - 1);
+}
+
+/**
+ * Monthly series: take the latest release that is already more than `maxDays` trading days old; the
+ * observation month it reports is the month before its release. Stale if `asOf` is older than that.
+ */
+export function isStaleMonthly(
+  asOf: string,
+  releases: readonly string[],
+  now: string,
+  holidays: readonly string[],
+  maxDays: number,
+): boolean {
+  const today = nyDate(now);
+  const due = releases
+    .filter((r) => Date.parse(r) <= Date.parse(now) && tradingDaysBetween(nyDate(r), today, holidays) > maxDays)
+    .sort();
+  const latest = due[due.length - 1];
+  if (latest === undefined) return false;
+  return monthIndex(asOf) < monthIndex(nyDate(latest)) - 1;
+}
+
+/** Human-read: stale from `readAt` + `ttlDays` on. */
+export function isStaleHuman(readAt: string, now: string, ttlDays: number): boolean {
+  return Date.parse(now) >= Date.parse(addDays(readAt, ttlDays));
+}
+
 /** The English month name of `date` shifted by `offsetMonths`. */
 export function monthName(date: string, offsetMonths: number): string {
   const [y, m] = date.split("-").map(Number);
