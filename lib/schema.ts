@@ -235,6 +235,10 @@ export type Scoring = z.infer<typeof Scoring>;
 
 export const Avatar = z.enum(["highlighter", "improving", "manila", "zone-3", "zone-4", "paper"]);
 
+/** Longest one-line checklist summary (spec 006). One source for the schema and the checklist model. */
+export const SUMMARY_MAX = 80;
+
+// Note: the .refine below wraps SignalConfig, so .shape/.extend/.pick are not available on it (deliberate; nothing uses them).
 export const SignalConfig = z
   .object({
     id: SignalId,
@@ -252,7 +256,7 @@ export const SignalConfig = z
     bearIf: z.string(),
     why: z.string(),
     watchFor: z.string(),
-    summary: z.string().min(1).max(80).optional(), // one line for "The whole checklist" (spec 006); required unless an event tile
+    summary: z.string().trim().min(1).max(SUMMARY_MAX).optional(), // one line for "The whole checklist" (spec 006); required unless an event tile
     weightBp: z.number().int().min(0).max(10000), // basis points; scored weights sum to 10000
     source: z.object({ name: z.string(), url: httpsUrl.optional() }).strict(),
     affectedBy: z.array(EventId), // owned by 001
