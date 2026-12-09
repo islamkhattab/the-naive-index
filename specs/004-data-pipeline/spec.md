@@ -93,7 +93,7 @@ The Fed calendar, the CPI and jobs release dates, and the market holidays that d
 
 **Acceptance Scenarios**:
 
-1. **Given** the FRED release-dates source, **When** events are built, **Then** the upcoming CPI and jobs release times are included with the static FOMC dates for the year, each with a Tier-1 flag. (check: unit)
+1. **Given** the FRED release-dates source, **When** events are built, **Then** the board's event tiles are the upcoming CPI release and the static FOMC dates for the year, each with a Tier-1 flag; the upcoming jobs release dates are fetched and used for jobs staleness, but jobs has no event tile (001 lists only `fomc` and `cpiDate`; hub decision on s4 review TA2, 2026-12-09). (check: unit)
 2. **Given** the release-dates source fails, **When** events are built, **Then** the last known event list is used and the run is flagged but not blocked. (check: unit)
 
 ### Edge Cases

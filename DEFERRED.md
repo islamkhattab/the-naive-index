@@ -38,3 +38,6 @@ One list. Each item says what it is, why it is deferred, where it came from and 
 
 ## Hero freshness marker (s2 review SF1/SF2, rejected as new scope for 002)
 - The hero chip shows only "UPDATED 2:00 PM ET · NEXT DROP SOON". It has no date, so after a dead cron it still looks current. Add the date when `asOf` isn't today (ET), and a "data delayed since <date>" state after a configured grace period. Consider an "N of M signals stale" note by the gauge. Take this up with s4 (pipeline health) or v1.1.
+
+## Share-card golden hashes (s5 T031)
+- The byte-exact PNG SHA-256 goldens for the share cards need seeding on Linux (node:24 Docker, or from the first CI run), because font rasterisation differs on macOS. Until then, the card tests check structure and size, not pixels. Owner: s5 follow-up after the first CI run on mvp.
