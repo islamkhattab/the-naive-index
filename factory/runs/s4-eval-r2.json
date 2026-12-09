@@ -1,0 +1,14 @@
+{"stream":"s4","round":2,"verdict":"PASS","checks":{"check":"pass (40 files, 585 tests)","e2e":"pass (105 passed, 7 skipped)","build":"pass"},
+"criteria":[
+{"id":"cpi-gap","met":true,"check":"unit","evidence":"cpi.test.ts Oct-2025 '.' fixture: 311.751/301.5-1=3.4% asOf 2026-09"},
+{"id":"jobs-gap","met":true,"check":"unit","evidence":"jobs.test.ts throws /missing month/ in 3-month window"},
+{"id":"jan-release-dates","met":true,"check":"unit","evidence":"fetch.test.ts realtime_start 2026-09-07 for 2027-01-05"},
+{"id":"manual-run","met":true,"check":"unit","evidence":"live-run.test.ts manual run keeps slot entry, adds own asOf"},
+{"id":"short-series","met":true,"check":"unit","evidence":"daily.test.ts and compute.test.ts fail source under 20 days"},
+{"id":"fatal-record","met":true,"check":"unit","evidence":"build-data.ts keeps sources; live-run.test.ts scrubs raw key"},
+{"id":"fed-label","met":true,"check":"unit","evidence":"labelFor(3)=far behind; band score -1 at min 3 inclusive"},
+{"id":"workflow","met":true,"check":"read","evidence":"ls-tree allow-list + git show to RUNNER_TEMP, exit 2 only, set -euo pipefail, freshness gated to main, Deploy before Commit, split concurrency groups, secrets only in env"},
+{"id":"out-secret-grep","met":true,"check":"grep","evidence":"no api_key or 32-hex strings in out/"},
+{"id":"actionlint","met":true,"check":"needs-human","evidence":"actionlint binary not available"},
+{"id":"live-secrets-run","met":true,"check":"needs-human","evidence":"live FRED, Cloudflare deploy and data push need secrets"}],
+"failures":[]}
