@@ -106,7 +106,7 @@ export const site = {
     showAll: "Show all {n} signals ↓",
     showFewer: "Show fewer",
     showingAll: "Showing all {n} signals",
-    countdown: { days: "in {d} {dayWord}, {h} h", hours: "in {h} h", minutes: "in {m} min", now: "now", day: "day", dayPlural: "days" },
+    countdown: { days: "in {d} {dayWord}, {h} h", hours: "in {h} h", minutes: "in {m} min", now: "now", past: "already happened", day: "day", dayPlural: "days" },
     /** Cards shown on phones before "Show all" (PRD §3 mobile). */
     mobileInitial: 4,
     /** Max card tilt in degrees (PRD §2 Motion). */

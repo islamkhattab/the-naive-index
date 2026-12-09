@@ -23,8 +23,9 @@
 - Q: Improving flips on noise; which "20 days"? → A: Every 20-day lookback is 20 US trading days. Improving needs a move toward the bull line of at least the signal's `minMove` (0.05pp for yields and spreads, $1 for Brent, 0.1pp for CPI). `score_20d` applies today's bands to `value20d`.
 - Q: `trend20d` can be null, yet "Bull confirmed" needs a trend above 0. → A: A null trend never satisfies "> 0". Test: bullish = 5 with a null trend gives "Leaning bull, almost confirmed".
 - Q: Pending window bounds. → A: Pending iff 0 ≤ event.at − now ≤ 48h, where now is the injected clock (the board slot). Past events never count.
-- Q: What do overrides affect? → A: An overridden score replaces the computed score everywhere (status, index, counts) and is active iff now < `expiresAt`. A verdict override replaces only the label and reason; the counts stay computed.
-- Q: Spark and lastFlip with several boards per day? → A: `spark` holds the last board value of each of the last 5 trading days, today included. Dates are formatted in America/New_York. Fixture-mode tests write to a temp directory, not `data/`.
+- Q: What do overrides affect? → A: (Amended 2026-12-09, operator decision.) A signal override is a value entered by hand in place of the source reading (`value`, optional named `inputs`, `display`). The engine scores it with the signal's normal bands or rules, so status, Improving, index and counts follow from it like any reading; its `asOf` is `setAt` and it is not stale while active. It is active iff now < `expiresAt`. Human-read signals take a new human reading instead of an override. A verdict override replaces only the label and reason; the counts stay computed.
+- Q: What happens to a signal that has never been read? → A: (Amended 2026-12-09, operator decision.) It is left out: score `null`, not counted in the verdict counts, and the index is computed over the signals that have a value, with their weights rescaled to sum to 1. Its tile shows "not read yet". If no scored signal has a value, the build fails loudly.
+- Q: Spark and lastFlip with several boards per day? → A: `spark` is the reading's last 5 observations (amended by HR-5, see FR-007). Dates are formatted in America/New_York. Fixture-mode tests write to a temp directory, not `data/`.
 
 **Starting band and rule tables** (config, inclusive edges; ∪ = two-sided):
 
@@ -110,7 +111,7 @@ As the site owner, I can change a threshold, band, weight, copy line, parody pos
 **Acceptance Scenarios**:
 
 1. **Given** the signals config, **When** it is validated, **Then** the scored weights sum to 1 (±0.0001), every scored signal has a complete band table covering every value, and every signal has the PRD §5 copy fields. If any of this fails, the check fails. (check: unit)
-2. **Given** an active override for a signal's score or for the verdict, **When** the board is scored, **Then** the override value is used and the output carries the override with its `setAt` date, so the UI can show "set by human, <date>". (check: unit)
+2. **Given** an active override for a signal's value or for the verdict, **When** the board is scored, **Then** the signal is scored from the entered value through its normal bands or rules (or the verdict label and reason are replaced), and the output carries the override with its `setAt` date, so the UI can show "set by human, <date>". (check: unit)
 3. **Given** an override whose expiry has passed by the injected clock, **When** the board is scored, **Then** the override is ignored. (check: unit)
 
 ---
@@ -126,11 +127,11 @@ As a visitor, I can trust that a stale reading is flagged. When history exists, 
 **Acceptance Scenarios**:
 
 1. **Given** a daily-series reading whose observation date is more than 2 US trading days (America/New_York, weekends and listed holidays skipped) before the board date, **When** it is scored, **Then** it is `stale: true`. Exactly 2 trading days is fresh, and 3 is stale. **Given** a monthly series (CPI, payrolls), **Then** it is stale only when a scheduled release is more than 2 trading days past and the observation hasn't advanced. (check: unit)
-2. **Given** a history of previous boards, **When** the board is built, **Then** `delta1d` is the change since the last board of the previous trading day, `trend20d` is the index change over 20 trading days, each signal's `spark` holds its last 5 values, and `lastFlip` names the most recent status change. With no history, `delta1d` and `trend20d` are `null` and `lastFlip` is `null`. (check: unit)
+2. **Given** a history of previous boards, **When** the board is built, **Then** `delta1d` is the change since the last board of the previous trading day, `trend20d` is the index change over 20 trading days, each signal's `spark` holds its reading's last 5 observations, and `lastFlip` names the most recent status change. With no history, `delta1d` and `trend20d` are `null` and `lastFlip` is `null`. (check: unit)
 
 ### Edge Cases
 
-- A reading is missing for a scored signal. The previous value is kept and marked stale. With no previous value, the signal scores 0, is marked stale, and its weight still counts. This rule is shared with 004.
+- A reading is missing for a scored signal. The previous value is kept and marked stale. With no previous value, the signal is left out: score `null`, not in the counts, and the index rescales the remaining weights to sum to 1 (amended 2026-12-09, operator decision). If no scored signal has a value, the build fails. This rule is shared with 004.
 - A value lands exactly on a band boundary. The boundary belongs to the band documented in config, and a test covers each boundary.
 - Two Tier-1 events fall inside the window, or an event is exactly 48 hours away. Exactly 48 hours counts as inside.
 - An override pins the verdict while the counts would say otherwise. The verdict comes from the override, and the counts are still reported truthfully.
@@ -143,9 +144,9 @@ As a visitor, I can trust that a stale reading is flagged. When history exists, 
 
 - **FR-001**: The system MUST score every scored signal from −2 to +2 from config. Each signal declares named `inputs` and either `bands` (ordered thresholds with stated inclusive edges, covering −∞..+∞) or `rules` (first-match predicates over the inputs, ending in a catch-all 0). The middle values sit between the PRD §5 Bullish and Bearish lines.
 - **FR-002**: The system MUST compute each signal's status using the PRD §6 first-match order (Pending → Bullish → Bearish → Improving → Neutral), with the 48-hour Tier-1 window taken from the event calendar and an injected clock.
-- **FR-003**: The system MUST compute the index as `round((Σ score_i × weight_i + 2) / 4 × 100)` over the scored signals, and the zone from the PRD §4 ranges.
+- **FR-003**: The system MUST compute the index as `round((Σ score_i × weight_i / Σ weight_i + 2) / 4 × 100)` over the scored signals that have a value (a never-read signal is left out and the rest are rescaled; with all signals present this is the PRD formula), and the zone from the PRD §4 ranges.
 - **FR-004**: The system MUST compute the next-quarter verdict from the PRD §6 table (first match wins), including the counts per status, the reason text and the quarter label.
-- **FR-005**: The system MUST apply overrides from config (a signal score or the verdict) only before their expiry, and expose each active override with its date. It MUST score human-read signals (`spy`, `aiTrade`, `hySpread`) from their human reading: score as entered, Improving from the entered trend, `stale` when now ≥ `readAt` + the configured expiry (7 days), and `source.kind = "human"` with the chart link and read date.
+- **FR-005**: The system MUST apply overrides from config (a hand-entered signal value, scored through the normal bands or rules, or the verdict label and reason) only before their expiry, and expose each active override with its date. It MUST score human-read signals (`spy`, `aiTrade`, `hySpread`) from their human reading: score as entered, Improving from the entered trend, `stale` when now ≥ `readAt` + the configured expiry (7 days), and `source.kind = "human"` with the chart link and read date.
 - **FR-006**: The system MUST derive `stale` from the observation date and the trading-day calendar (daily series: more than 2 US trading days old; monthly series: a scheduled release is more than 2 trading days past and the observation hasn't advanced), using the holiday list and release calendar from config.
 - **FR-007**: The system MUST derive `delta1d`, `trend20d` and `lastFlip` from history when history exists, and return `null` for each when it does not. `spark` is the reading's last 5 observations (history stores no values, 004 FR-005).
 - **FR-008**: The system MUST keep all thresholds, bands/rules, `minMove`, weights, copy, parody posts, zones, playbook lines, the verdict reason template, events and overrides in config. Config validation MUST fail when the weights don't sum to 10000 bp, a band table leaves a gap, or a rules list lacks its catch-all.
@@ -160,7 +161,7 @@ As a visitor, I can trust that a stale reading is flagged. When history exists, 
 - **Reading**: One input value for one signal: its named inputs, value, display string, note, observation date, and the value 20 US trading days earlier (for monthly series, the latest print available on that date).
 - **Scored signal**: The output for one signal: id, value, display, note, score, status, `stale`, `asOf`, `spark`, and the override if one is active.
 - **Event**: An entry in the event calendar: id, name, timestamp, tier. FOMC dates come from the static yearly list; CPI and jobs dates come from release dates.
-- **Override**: A human pin: target (a signal score or the verdict), value, `setAt`, `expiresAt`.
+- **Override**: A human pin: target (a signal's value, entered in place of the source reading, or the verdict), value, `setAt`, `expiresAt`.
 - **Board (`latest.json`)**: `asOf`, `nextRefresh`, `index`, `delta1d`, `trend20d`, `zone`, verdict (quarter, label, counts, reason, override), events, signals, `lastFlip` (PRD §7).
 - **Zone**: range, slug, name, playbook line, mascot pose id (PRD §4).
 

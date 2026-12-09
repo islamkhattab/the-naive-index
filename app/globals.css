@@ -63,9 +63,9 @@
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    /* Off, not just fast: a 0.01ms transition still creates CSSTransition objects (s3 review). */
+    animation: none !important;
+    transition: none !important;
     scroll-behavior: auto !important;
   }
 }
