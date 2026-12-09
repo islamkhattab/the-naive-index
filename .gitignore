@@ -38,3 +38,6 @@ factory/evidence/*
 npm-debug.log*
 .vercel
 .wrangler/
+
+# playwright MCP snapshots (evaluator browser sessions)
+.playwright-mcp/

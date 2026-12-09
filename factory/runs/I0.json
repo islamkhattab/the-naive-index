@@ -1,0 +1,14 @@
+{
+  "stream": "I0",
+  "events": [
+    {
+      "verdict": "PASS",
+      "criteria": 7,
+      "passed": 7,
+      "model": "sonnet",
+      "note": "clean clone; check, e2e 10/10, build; 1280 verified by DOM probe only",
+      "at": "2026-12-09T14:56:15.235Z",
+      "station": "evaluator"
+    }
+  ]
+}
