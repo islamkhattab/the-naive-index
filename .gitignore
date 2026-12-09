@@ -44,3 +44,6 @@ npm-debug.log*
 
 # agent worktrees (local only)
 .claude/worktrees/
+
+# rendered share cards (s5, built by npm run cards)
+/public/cards/

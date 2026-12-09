@@ -88,7 +88,7 @@ The most recent stamp flip becomes a shareable verdict on a parody post. A black
 
 **Acceptance Scenarios**:
 
-1. **Given** a board whose `lastFlip` names `yield10` (improving → bearish), **When** the card renders, **Then** it is 1200×675 on black, with "Did this post age well?", the Bond Guy parody post with its "Overheard on X · parody" label and no handle, a receipt showing the value 5.03%, "NEEDED < 4.50%", "READS AS BEARISH", the sparkline and "SRC: FRED DGS10", a big BEARISH stamp, the domain and the disclaimer. (check: screenshot)
+1. **Given** a board whose `lastFlip` names `yield10` (improving → bearish), **When** the card renders, **Then** it is 1200×675 on black, with "Did this post age well?", the Bond Guy parody post with its "Overheard on X · parody" label and no handle, a receipt showing the value 5.03%, "NEEDED" followed by the signal's config `bullIf` copy (for example "NEEDED UNDER 4.5%"; hub decision on s5 HR-4, config wins over the design's literal), "READS AS BEARISH", the sparkline and "SRC: FRED DGS10", a big BEARISH stamp, the domain and the disclaimer. (check: screenshot)
 2. **Given** a board with no `lastFlip`, **When** the card renders, **Then** it uses the scored signal with the largest |score|, with ties broken by weight. (check: unit)
 
 ---
