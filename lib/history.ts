@@ -15,7 +15,7 @@ function indexChange(history: History, index: number, date: string): number | nu
   return past === null ? null : index - past.index;
 }
 
-/** Index minus the index of the last board of the previous trading day. */
+/** Index minus the index of the last board of the previous trading day; null when no board was saved that day (no fallback, unlike trend20d). */
 export function delta1d(history: History, index: number, now: string, holidays: readonly string[]): number | null {
   return indexChange(history, index, shiftTradingDays(nyDate(now), -1, holidays));
 }

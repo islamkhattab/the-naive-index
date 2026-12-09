@@ -28,3 +28,10 @@ One list. Each item says what it is, why it is deferred, where it came from and 
 ## Wave 2
 
 ## UAT
+
+## Override badge before the first override (from s2 review SF4, 2026-12-09)
+- An active signal override still shows the signal's FRED source and link, and no "set by human, <date>" line. The data carries `override` (setAt, expiresAt), but no component renders it (the badge UI was deferred to v1.1 in spec 001).
+- **Gate:** don't put a signal entry in `config/overrides.json` until the card shows "Set by human · <date>" and drops the source link. Constitution principle 3 requires the badge. `overrides.json` is empty today, so nothing is misleading yet.
+
+## Fixture board must not ship as live (s2 review SF10, owner s4)
+- The build parses whatever `data/latest.json` holds. s4 should fail the production build, or show a delayed banner, when `board.asOf` is older than a configured maximum.

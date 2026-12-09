@@ -134,7 +134,8 @@ function monthIndex(date: string): number {
 
 /**
  * Monthly series: take the latest release that is already more than `maxDays` trading days old; the
- * observation month it reports is the month before its release. Stale if `asOf` is older than that,
+ * observation month it reports is the month before its release. Stale when `asOf`'s month is before that
+ * observation month (month-granular: the day of `asOf` does not matter),
  * and stale when no release is due yet (nothing to prove the reading is current).
  */
 export function isStaleMonthly(

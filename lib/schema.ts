@@ -90,7 +90,7 @@ export const BoardSignal = z
     score: score.nullable(), // null for event tiles and for a signal never read (left out of the index); 0 for context
     status: Status,
     stale: z.boolean(),
-    asOf: isoDate.nullable(), // observation date (or read date); null only if never read (s1 HR-2)
+    asOf: isoDate.nullable(), // observation date; read date for human-read; setAt for an active override; board date for event tiles; null only if never read
     spark: z.array(z.number()).max(20).nullable(), // null for human-read and event tiles
     source: Source,
     override: Override.nullable(),
