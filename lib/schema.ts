@@ -252,13 +252,18 @@ export const SignalConfig = z
     bearIf: z.string(),
     why: z.string(),
     watchFor: z.string(),
+    summary: z.string().min(1).max(80).optional(), // one line for "The whole checklist" (spec 006); required unless an event tile
     weightBp: z.number().int().min(0).max(10000), // basis points; scored weights sum to 10000
     source: z.object({ name: z.string(), url: httpsUrl.optional() }).strict(),
     affectedBy: z.array(EventId), // owned by 001
     scoring: Scoring, // owned by 001
     improvingMinMove: z.number().nonnegative().nullable(), // owned by 001
   })
-  .strict();
+  .strict()
+  .refine((c) => c.scoring.kind === "event" || c.summary !== undefined, {
+    message: "Every scored and context signal needs a summary (spec 006)",
+    path: ["summary"],
+  });
 export type SignalConfig = z.infer<typeof SignalConfig>;
 
 export const ZoneConfig = z

@@ -22,6 +22,7 @@ export const signals = [
   {
     id: "fedPath",
     label: "Fed path",
+    summary: "What bond traders expect the Fed to do over the next 12 months.",
     post: { name: "Rate Uncle", initials: "RU", where: "X", text: "Fed’s almost done hiking. A pause is basically a pump.", avatar: "zone-4" },
     bullIf: "pause or cuts priced",
     bearIf: "3+ hikes priced",
@@ -47,6 +48,7 @@ export const signals = [
   {
     id: "cpi",
     label: "CPI",
+    summary: "Inflation. It decides whether the Fed can stop hiking.",
     post: { name: "Gas Station Economist", initials: "GE", where: "Facebook", text: "Two cooler CPI prints in a row and we are SO back.", avatar: "improving" },
     bullIf: "under 3% and falling",
     bearIf: "over 4% and rising",
@@ -71,6 +73,7 @@ export const signals = [
   {
     id: "yield10",
     label: "10Y yield",
+    summary: "The 10-year Treasury yield. Higher yields make stocks look expensive.",
     post: { name: "Bond Guy", initials: "BG", where: "X", text: "10Y back under 4.5% by Christmas. Stocks rip.", avatar: "highlighter" },
     bullIf: "under 4.5%",
     bearIf: "over 5.0%",
@@ -95,6 +98,7 @@ export const signals = [
   {
     id: "breakeven10",
     label: "10Y inflation expectations",
+    summary: "Inflation bond traders expect over 10 years. Cool gives the Fed room.",
     post: { name: "Breakeven Brenda", initials: "BB", where: "X", text: "Breakevens under 2.3% = Fed has room. Bullish.", avatar: "improving" },
     bullIf: "2.0–2.3%",
     bearIf: "above 2.6% (or below 2.0% = recession scare)",
@@ -122,6 +126,7 @@ export const signals = [
   {
     id: "realYield",
     label: "Real yield",
+    summary: "The cost of money after inflation. High real yields squeeze everything.",
     post: { name: "Real Rates Raj", initials: "RR", where: "Facebook", text: "Real yields above 2.5 and nothing works. Below 2 we party.", avatar: "zone-4" },
     bullIf: "under 2.0%",
     bearIf: "over 2.5%",
@@ -146,6 +151,7 @@ export const signals = [
   {
     id: "brent",
     label: "Brent oil",
+    summary: "Oil prices, which feed straight into inflation and consumer wallets.",
     post: { name: "Oil Dad", initials: "OD", where: "X", text: "Oil back in the $80s is a gift to the consumer.", avatar: "zone-3" },
     bullIf: "under $90",
     bearIf: "over $105",
@@ -170,6 +176,7 @@ export const signals = [
   {
     id: "spy",
     label: "SPY higher lows",
+    summary: "Higher lows in SPY: buyers keep stepping in on dips. Price is the final vote.",
     post: { name: "Chart Crayon", initials: "CR", where: "Facebook", text: "Higher lows. That is the whole post.", avatar: "improving" },
     bullIf: "holding higher lows, above the 50-week average",
     bearIf: "a lower low under the last swing low",
@@ -184,6 +191,7 @@ export const signals = [
   {
     id: "aiTrade",
     label: "AI trade",
+    summary: "Whether the AI leaders that carry the index keep beating SPY.",
     post: { name: "GPU Maxi", initials: "GM", where: "X", text: "AI trade still has legs. Buy every dip.", avatar: "highlighter" },
     bullIf: "leaders beating SPY over 20 days, near highs",
     bearIf: "leaders lagging SPY, more than 15% off highs",
@@ -198,6 +206,7 @@ export const signals = [
   {
     id: "hySpread",
     label: "HY credit spreads",
+    summary: "How nervous lenders are about risky companies. Fast widening is the warning.",
     post: { name: "Credit Card Carl", initials: "CC", where: "X", text: "Junk bonds are calm, so I’m calm. Credit always cracks first.", avatar: "manila" },
     bullIf: "tight and calm (under 4%)",
     bearIf: "blowing out (over 5%)",
@@ -212,6 +221,7 @@ export const signals = [
   {
     id: "jobs",
     label: "Jobs",
+    summary: "Monthly job growth. Gentle cooling is the sweet spot; too weak means recession.",
     post: { name: "Labor Larry", initials: "LL", where: "Facebook", text: "Bad jobs number = good for stocks. Fed has to stop.", avatar: "zone-4" },
     bullIf: "soft but not collapsing",
     bearIf: "strong (Fed keeps hiking) or collapsing (recession)",
