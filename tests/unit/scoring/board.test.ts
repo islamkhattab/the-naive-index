@@ -189,5 +189,43 @@ describe("a reading without a spark source", () => {
   });
 });
 
-const _types: SignalConfig[] = signals;
-void _types;
+describe("never-read signals (research R12)", () => {
+  it("a missing FRED reading scores 0, is stale and shows nothing, but its weight still counts", () => {
+    const i = input();
+    i.readings.yield10 = null;
+    const b = buildBoard(i, history, config());
+    expect(sig(b, "yield10")).toMatchObject({
+      value: null, spark: null, asOf: null, stale: true, score: 0, status: "neutral",
+      display: scoring.missing.display, note: scoring.missing.note,
+      source: { kind: "fred", name: "FRED DGS10", url: "https://fred.stlouisfed.org/series/DGS10" },
+    });
+    expect(b.index).toBe(48); // yield10 −1 → 0 on a 1000 bp weight
+    expect(() => Latest.parse(b)).not.toThrow();
+  });
+
+  it("an absent reading is treated the same as null", () => {
+    const i = input();
+    delete i.readings.brent;
+    expect(sig(buildBoard(i, history, config()), "brent")).toMatchObject({ stale: true, value: null, score: 0 });
+  });
+
+  it("a null human reading scores 0, is stale, has no read dates and keeps the config link", () => {
+    const withLink: SignalConfig[] = signals.map((s) =>
+      s.id === "spy" ? { ...s, source: { ...s.source, url: "https://example.com/spy-chart" } } : s,
+    );
+    const i = input();
+    i.human.spy = null;
+    const b = buildBoard(i, history, config({ signals: withLink }));
+    expect(sig(b, "spy")).toMatchObject({
+      score: 0, stale: true, asOf: null, value: null, spark: null, display: scoring.human.missing,
+      source: { kind: "human", name: "Read by a human", url: "https://example.com/spy-chart", readAt: null, expiresAt: null },
+    });
+    expect(() => Latest.parse(b)).not.toThrow();
+  });
+
+  it("a null human reading with no source.url in config fails loudly instead of inventing a link (HR-3 declined)", () => {
+    const i = input();
+    i.human.spy = null;
+    expect(() => buildBoard(i, history, config())).toThrow(/spy.*source\.url/);
+  });
+});
