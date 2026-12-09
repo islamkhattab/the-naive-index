@@ -100,6 +100,7 @@ export const site = {
     linkGlyph: "↗",
     chartLink: "chart",
     goodUntil: "Good until {date}",
+    notReadYet: "Not read yet",
     stale: "STALE · last updated {date}",
     allStale: "Data delayed: showing the last known receipts",
     showAll: "Show all {n} signals ↓",
