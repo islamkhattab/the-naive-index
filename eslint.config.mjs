@@ -18,6 +18,7 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     "docs/**", // designs ship vendored runtime JS; guidance only (CLAUDE.md)
     ".specify/**",
+    ".claude/**", // builder worktrees live in .claude/worktrees
     "factory/**",
     "playwright-report/**",
     "test-results/**",
