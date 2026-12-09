@@ -8,3 +8,7 @@ Record a problem here when the factory itself produced it: a wrong escalation, a
 ## 2026-12-09: hub sync onto stream branches
 - **What happened:** a multi-commit `git cherry-pick` stopped on a conflict, and a chained `git commit -a` committed conflict markers on s1-scoring. I caught it the same turn and repaired it by checking out the hub-owned files from `mvp`.
 - **Fix to the line:** sync hub-owned files onto a stream with `git checkout mvp -- <hub-owned paths>`, never with cherry-pick chains. Never chain a commit after a cherry-pick in one command. Afterwards, `git diff --stat mvp <branch>` must list only stream-owned files.
+
+## 2026-12-09: stale preview server gave a false evaluator FAIL
+- **What happened:** the round-1 evaluator left `serve-out.mjs 3013` running from its old clone. Playwright's `reuseExistingServer` picked that server up in round 2, so the round-2 e2e tested the old build: a false FAIL with 4 tests.
+- **Fix to the line:** `playwright.config.ts` now reuses a server only with `PW_REUSE_SERVER=1`. Evaluator briefs use a new port each round and stop their server before returning. Before trusting a disputed verdict, check the port (`lsof -iTCP:<port>`) against the clone's tip.

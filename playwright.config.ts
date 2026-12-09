@@ -23,7 +23,9 @@ export default defineConfig({
   webServer: {
     command: `npm run build && node scripts/serve-out.mjs ${port}`,
     url: baseURL,
-    reuseExistingServer: !process.env.CI,
+    // Never reuse: a leftover server on the port serves an old build (s3 round-2 false FAIL).
+    // Opt in with PW_REUSE_SERVER=1 for a quick local loop.
+    reuseExistingServer: process.env.PW_REUSE_SERVER === "1",
     timeout: 180_000,
   },
 });
