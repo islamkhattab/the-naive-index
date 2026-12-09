@@ -108,6 +108,7 @@ A square receipt card lists every signal as a line item with its mark, the count
 ### Edge Cases
 
 - **Many signals.** The Daily receipt still fits 12 line items at 1080×1080. Longer labels are truncated with an ellipsis, never overflowing the card.
+- **Never-read signals (hub note, 2026-12-09).** A signal whose score is `null` (never read) is never the featured signal. The Daily receipt lists it as "not read yet".
 - **Stale board.** If the board is stale, the cards show the board's `asOf` date and time, never the render time.
 - **Fonts.** Card fonts (Anton, Permanent Marker, Space Mono, Inter) are embedded at render time, so the PNGs look the same on every machine.
 - **No clipboard.** If clipboard access is denied, "Copy link" shows the URL in a selectable field instead.

@@ -99,6 +99,8 @@ The Fed calendar, the CPI and jobs release dates, and the market holidays that d
 ### Edge Cases
 
 - **Weekend or holiday run.** A manual run on a weekend or market holiday writes nothing new for market signals. The existing values age naturally toward stale.
+- **Never read yet (hub note, 2026-12-09).** A signal with no reading and no previous value (for example, the three human-read signals before the owner enters them) is left out of the index by 001, and the rest are rescaled. The pipeline doesn't block on it, and the tile shows "not read yet". Overrides are hand-entered *values* that 001 scores like a reading.
+- **Old board shipped as live (hub note, from s2 review SF10).** The production build MUST fail, or show a visible "data delayed" state, when `latest.json`'s `asOf` is older than a configured maximum, so the Dec 8 fixture can never go live by accident. The hero's freshness marker (DEFERRED.md) is a candidate to deliver this.
 - **Partial series.** FRED returns "." for a missing observation. That observation is skipped, and the latest valid one is used with its own date.
 - **Long history.** `history.json` grows without limit over a month (about 200 entries). Each entry is the compact board, so the file stays under 1 MB.
 - **Deploy failure.** If the deploy trigger fails after the data commit, the job exits non-zero. The data is still committed, and the next run deploys again.
