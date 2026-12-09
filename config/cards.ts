@@ -1,3 +1,5 @@
+import { site } from "@/config/site";
+
 /**
  * Share card and share sheet copy and tuning (spec 005, research R9). s5-owned.
  * Reused copy (disclaimer, domain, tagline, share text) stays in config/site.ts.
@@ -30,6 +32,9 @@ export const cards = {
     timestamp: "{date} · {time} ET",
     cashier: "CASHIER: SOME GUY ON X",
     receiptNo: "RECEIPT NO. {no}",
+    domainStrip: `${site.name.toUpperCase()} · {domain}`,
+    countsLeft: "BULL {bullish} · IMPROVING {improving}",
+    countsRight: "PENDING {pending} · BEAR {bearish}",
     total: "TOTAL VIBE",
     noRefunds: "NO REFUNDS. NOT FINANCIAL ADVICE.",
     more: "+{n} more",

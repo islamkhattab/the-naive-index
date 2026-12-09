@@ -7,6 +7,7 @@ import { ageWellModel, ogModel, receiptModel, shareText } from "@/cards/model";
 import { collectText } from "@/cards/text";
 import { cards } from "@/config/cards";
 import { site } from "@/config/site";
+import { fill } from "@/lib/hero";
 import { configs, dec8, humanFeatured, longConfigs, longLabels, noFlip, staleBoard } from "./fixtures";
 
 const og = collectText(OgCard({ m: ogModel(dec8, configs) }));
@@ -14,19 +15,30 @@ const age = collectText(AgeWellCard({ m: ageWellModel(dec8, configs) }));
 const receipt = collectText(ReceiptCard({ m: receiptModel(dec8, configs) }));
 
 describe("OG card text (AS-1.1)", () => {
-  it.each(["45", "47 Tabs Open", "Overheard on X · parody", "BEARISH", "me, today", site.tagline, site.disclaimer, site.fredNoticeShort, "Bond Guy"])(
+  it.each(["47 Tabs Open", "Overheard on X · parody", "me, today", site.tagline, site.disclaimer, site.fredNoticeShort, "Bond Guy"])(
     "contains %s",
     (t) => expect(og).toContain(t),
   );
   it("carries the domain", () => expect(og.join(" ").toLowerCase()).toContain(site.domainLabel));
+  it("shows the index as its own element and the stamp once", () => {
+    expect(og.filter((t) => t === "45")).toHaveLength(1);
+    expect(og.filter((t) => t === "BEARISH")).toHaveLength(1);
+  });
+  it("puts the brand and domain on the caution tape from config", () => {
+    expect(og).toContain(fill(cards.copy.domainStrip, { domain: site.domainLabel.toUpperCase() }));
+    expect(og).toContain(`${site.name.toUpperCase()} · ${site.domainLabel.toUpperCase()}`);
+  });
 });
 
 describe("age-well card text (AS-3.1)", () => {
-  it.each(["Did this post age well?".toUpperCase(), "Overheard on X · parody", "5.03%", "NEEDED", "UNDER 4.5%", "READS AS", "BEARISH", "SRC: FRED DGS10", site.disclaimer, site.fredNoticeShort])(
+  it.each(["Did this post age well?".toUpperCase(), "Overheard on X · parody", "5.03%", "NEEDED", "UNDER 4.5%", "READS AS", "SRC: FRED DGS10", site.disclaimer, site.fredNoticeShort])(
     "contains %s",
     (t) => expect(age).toContain(t),
   );
   it("carries the domain", () => expect(age.join(" ").toLowerCase()).toContain(site.domainLabel));
+  it("says BEARISH twice: the reading and the stamp", () => {
+    expect(age.filter((t) => t === "BEARISH")).toHaveLength(2);
+  });
 });
 
 describe("receipt card text (AS-4.1)", () => {
@@ -36,7 +48,10 @@ describe("receipt card text (AS-4.1)", () => {
   );
   it("lists 12 items and the counts", () => {
     expect(receipt.filter((t) => ["BULL", "BEAR", "IMPROVING", "PENDING"].includes(t)).length).toBeGreaterThanOrEqual(12);
+    expect(receipt).toContain(fill(cards.copy.countsLeft, { bullish: 2, improving: 3 }));
+    expect(receipt).toContain(fill(cards.copy.countsRight, { pending: 2, bearish: 3 }));
     expect(receipt).toContain("BULL 2 · IMPROVING 3");
+    expect(receipt).toContain("PENDING 2 · BEAR 3");
     expect(receipt.join(" ").toLowerCase()).toContain(site.domainLabel);
   });
 });

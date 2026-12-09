@@ -2,6 +2,7 @@
 import { poses } from "@/components/mascot/poses";
 import { cards } from "@/config/cards";
 import { colors } from "@/config/tokens";
+import { fill } from "@/lib/hero";
 import type { ReceiptModel } from "@/cards/model";
 import { FinePrint, MarkIcon, fontFamily } from "@/cards/parts";
 
@@ -117,8 +118,8 @@ export function ReceiptCard({ m }: { m: ReceiptModel }) {
 
         <div style={{ display: "flex", flexDirection: "column", borderTop: rule(), marginTop: 10, paddingTop: 10, fontSize: 18 }}>
           <div style={{ display: "flex", justifyContent: "space-between" }}>
-            <div style={{ display: "flex" }}>{`BULL ${c.bullish} · IMPROVING ${c.improving}`}</div>
-            <div style={{ display: "flex" }}>{`PENDING ${c.pending} · BEAR ${c.bearish}`}</div>
+            <div style={{ display: "flex" }}>{fill(cards.copy.countsLeft, { bullish: c.bullish, improving: c.improving })}</div>
+            <div style={{ display: "flex" }}>{fill(cards.copy.countsRight, { pending: c.pending, bearish: c.bearish })}</div>
           </div>
         </div>
 

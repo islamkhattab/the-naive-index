@@ -4,6 +4,7 @@ import { poses } from "@/components/mascot/poses";
 import { cards } from "@/config/cards";
 import { colors } from "@/config/tokens";
 import { zones } from "@/config/zones";
+import { fill } from "@/lib/hero";
 import type { OgModel } from "@/cards/model";
 import { CardStamp, CautionStrip, FinePrint, PinnedPost, fontFamily } from "@/cards/parts";
 
@@ -145,7 +146,7 @@ export function OgCard({ m }: { m: OgModel }) {
 
       {/* domain on caution tape */}
       <div style={{ display: "flex", position: "absolute", left: -40, top: 512 }}>
-        <CautionStrip text={`THE NAIVE INDEX · ${m.domain.toUpperCase()}`} width={1280} />
+        <CautionStrip text={fill(cards.copy.domainStrip, { domain: m.domain.toUpperCase() })} width={1280} />
       </div>
 
       {/* disclaimer band */}

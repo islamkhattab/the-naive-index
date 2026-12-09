@@ -34,6 +34,15 @@ describe("share helpers (Dec 8)", () => {
   it("etDate is the New York date of asOf", () => {
     expect(etDate(dec8.asOf)).toBe("2026-12-08");
   });
+  it("etDate rolls over at midnight ET, not UTC (EST)", () => {
+    expect(etDate("2026-12-09T04:59:00Z")).toBe("2026-12-08"); // 23:59 EST
+    expect(etDate("2026-12-09T05:01:00Z")).toBe("2026-12-09"); // 00:01 EST
+  });
+  it("etDate follows daylight time in summer (EDT)", () => {
+    expect(etDate("2026-07-09T03:59:00Z")).toBe("2026-07-08"); // 23:59 EDT
+    expect(etDate("2026-07-09T04:01:00Z")).toBe("2026-07-09"); // 00:01 EDT
+    expect(etDate("2026-07-08T16:00:00-04:00")).toBe("2026-07-08");
+  });
   it("shareText is the PRD text with no @", () => {
     expect(shareText(dec8)).toBe("Today's market vibe: 45 — 47 Tabs Open. 2 bullish, 3 bearish. naiveindex.com");
     expect(shareText(longLabels)).not.toContain("@");
