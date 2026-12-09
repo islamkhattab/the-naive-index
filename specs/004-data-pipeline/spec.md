@@ -123,8 +123,8 @@ The Fed calendar, the CPI and jobs release dates, and the market holidays that d
 - **FR-007**: One workflow MUST:
   1. check out `main`, plus the `data` branch into `data/`;
   2. fetch, score and render the cards into the build output;
-  3. commit the changed `data/*.json` files to the `data` branch;
-  4. build the static site and deploy it to Cloudflare Pages by direct upload (data is committed before the deploy, per s4 HR-3).
+  3. build the static site and deploy it to Cloudflare Pages by direct upload;
+  4. commit the changed `data/*.json` files to the `data` branch only after a successful deploy (hub decision on s4 review r1, 2026-12-09: a failed deploy leaves the slot unserved, so the next cron run in the window redoes it; supersedes the HR-3 order).
   PNGs are build artifacts and are never committed. Pushes to `main` run the same build and deploy.
 - **FR-008**: On a source failure, the job MUST still commit and deploy the partial board, then fail with a non-zero exit. If schema validation fails or a secret is missing, nothing is committed or deployed, and the job fails. A deploy failure also fails the job. The previously deployed site MUST keep serving the last good data.
 - **FR-009**: The secrets (`FRED_API_KEY`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`) MUST be read only from CI secrets. They MUST never be written to any file, log, error message (fetch errors redact `api_key` from URLs) or client bundle.
