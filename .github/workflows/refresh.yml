@@ -41,7 +41,7 @@ on:
           - away
         default: flat
       note:
-        description: One line describing the chart, 3 to 120 characters (hySpread: no copied figures)
+        description: One line describing the chart, 3 to 120 characters, with no copied figures for hySpread
         type: string
         default: ""
       link:
