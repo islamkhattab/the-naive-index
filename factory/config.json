@@ -1,0 +1,31 @@
+{
+  "base": "mvp",
+  "commands": {
+    "setup": "npm ci",
+    "check": "npm run check",
+    "e2e": "npm run e2e",
+    "build": "npm run build",
+    "screenshot": "npm run screenshot"
+  },
+  "maxDiffLines": 800,
+  "maxRounds": 3,
+  "escalate": [
+    "package.json",
+    "package-lock.json",
+    ".github/workflows/**",
+    "lib/score.ts",
+    "lib/status.ts",
+    "lib/verdict.ts",
+    "lib/schema.ts",
+    "config/signals.config.ts",
+    "config/overrides.json",
+    "scripts/fetch.ts",
+    ".claude/**",
+    ".mcp.json",
+    "factory/config.json",
+    "scripts/factory.mjs",
+    "scripts/factory-merge.sh",
+    ".specify/memory/constitution.md",
+    "docs/prd/spec.md"
+  ]
+}
