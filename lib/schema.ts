@@ -67,7 +67,7 @@ export type Override = z.infer<typeof Override>;
 
 export const Source = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("fred"), name: z.string(), url: httpsUrl }).strict(),
-  z.object({ kind: z.literal("calendar"), name: z.string(), url: httpsUrl.optional() }).strict(),
+  z.object({ kind: z.literal("calendar"), name: z.string(), url: httpsUrl }).strict(), // required: every tile links its receipt (CR5, operator-approved)
   z
     .object({
       kind: z.literal("human"),
