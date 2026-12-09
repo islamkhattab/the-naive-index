@@ -136,3 +136,13 @@ config (principle 3) and do not belong in per-signal `signals.config.ts`. The ne
 "the bull line is the score ≥ +1 region of the signal's bands or rules". Or reject, in which case
 s1 needs HR-1 to add `value` to `HistoryEntry.signals` and explicit config fields, and the I0
 fixture sparks change.
+
+---
+
+## Hub decisions (2026-12-09)
+
+- **HR-1: not approved yet.** The operator did not approve the additions to `lib/schema.ts`. Waiting on the operator; see the board.
+- **HR-2: applied** on `mvp` as `aba27ae` (operator-approved): `BoardSignal.asOf` and the human `readAt`/`expiresAt` are nullable.
+- **HR-3: declined** by the operator. A never-read human signal has no default chart link; it renders "not read yet" with the stale treatment.
+- **HR-4: applied** on `mvp` as `3776a4c`. The fixture `lastFlip.at` moved to 2026-12-04 (a Friday) in the same commit.
+- **HR-5: approved and applied** in `aba27ae`: FR-007 and the bull-line clarification are amended.
