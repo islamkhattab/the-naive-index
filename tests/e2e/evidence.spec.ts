@@ -25,7 +25,9 @@ async function gotoBoard(page: Page) {
 }
 /** Since spec 006 the default order is by weight, so "brent" is past the first 4 at 390px: reveal all cards. */
 async function revealAll(page: Page, info: TestInfo) {
-  if (isMobile(info)) await page.getByTestId("show-all").click();
+  if (!isMobile(info)) return;
+  await expect(card(page, "brent")).toBeHidden(); // collapsed first, so the click below is what reveals it
+  await page.getByTestId("show-all").click();
 }
 const card = (page: Page, id: string) => page.locator(`#card-${id}`);
 const flipButton = (c: Locator) => c.getByRole("button", { name: /^Flip/ });

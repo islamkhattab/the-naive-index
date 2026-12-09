@@ -130,8 +130,30 @@ test.describe("US1 evidence order", () => {
     await page.getByTestId("show-all").click();
     expect(await cardOrder(page, true)).toEqual(["fedPath", "cpi", "spy", "yield10"]);
     await page.getByTestId("order-trend").click();
-    expect(await cardOrder(page, true)).toEqual(["breakeven10", "spy", "brent", "hySpread"]);
+    // Collapsed hides by weight rank in both modes (CR1): the same four heaviest, in trend DOM order.
+    expect(await cardOrder(page, true)).toEqual(["spy", "fedPath", "cpi", "yield10"]);
     await expect(page.locator("#evidence-groups h3:visible")).toHaveCount(4);
+  });
+
+  test("390px: a flipped card stays visible after switching to trend, collapsed (CR1)", async ({ page }, info) => {
+    test.skip(!isMobile(info), "mobile only");
+    const flip = page.locator("#card-cpi button[aria-expanded]");
+    await flip.click();
+    await expect(flip).toHaveAttribute("aria-expanded", "true");
+    await page.getByTestId("order-trend").click();
+    await expect(page.getByTestId("show-all")).toHaveAttribute("aria-expanded", "false");
+    await expect(page.locator("#card-cpi")).toBeVisible();
+    await expect(flip).toHaveAttribute("aria-expanded", "true");
+  });
+
+  test("the choice is not stored: reload returns to By weight (TA2)", async ({ page }) => {
+    await page.getByTestId("order-trend").click();
+    await expect(page.getByTestId("order-trend")).toHaveAttribute("aria-pressed", "true");
+    await page.reload();
+    await expect(page.getByTestId("order-weight")).toBeEnabled();
+    await expect(page.getByTestId("order-weight")).toHaveAttribute("aria-pressed", "true");
+    expect(await page.evaluate(() => localStorage.length)).toBe(0);
+    expect(await page.evaluate(() => document.cookie)).toBe("");
   });
 
   test("real buttons, aria-pressed, 44px, keyboard focus ring, words, axe (US1-5)", async ({ page }) => {
@@ -205,7 +227,7 @@ test.describe("US2 checklist", () => {
       await expect(link).toContainText(s.source.name);
       expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     }
-    await expect(page.locator("[data-testid=checklist-row][data-id=jobs] [data-cell=weight]")).toHaveText(ledger.contextOnly);
+    await expect(page.locator("[data-testid=checklist-row][data-id=jobs] [data-cell=weight]")).toHaveText(`${ledger.columns.weight}: ${ledger.contextOnly}`);
     await expect(page.locator("[data-testid=checklist-row][data-id=cpi] [data-cell=value]")).toContainText("as of Oct 1");
   });
 
@@ -301,7 +323,7 @@ test.describe("US3 read the full math", () => {
   });
 
   for (const how of ["click", "Enter"] as const) {
-    test(`${how} jumps to the heading, focuses it and clears the sticky bar (US3-2)`, async ({ page }) => {
+    test(`${how} jumps to the heading, focuses it and clears the sticky bar (US3-2)`, async ({ page }, info) => {
       const link = page.getByTestId("read-full-math");
       await expect(link.locator("xpath=ancestor::section[@aria-labelledby='how-title']")).toHaveCount(1);
       expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
@@ -314,9 +336,10 @@ test.describe("US3 read the full math", () => {
       expect(await page.evaluate(() => location.hash)).toBe("#math-title");
       const top = await page.evaluate(() => document.getElementById("math-title")!.getBoundingClientRect().top);
       const bar = await page.evaluate(() => {
-        const b = document.querySelector("header");
+        const b = document.querySelector("[data-testid=mobile-top-bar]");
         return b && getComputedStyle(b).position === "sticky" ? b.getBoundingClientRect().bottom : 0;
       });
+      if (isMobile(info)) expect(bar).toBeGreaterThan(0); // the real sticky bar was measured
       expect(top).toBeGreaterThanOrEqual(bar);
       expect(top).toBeLessThan(await page.evaluate(() => innerHeight));
     });
