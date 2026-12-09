@@ -7,6 +7,9 @@ import { fill } from "@/lib/hero";
 export const SHARE_OPEN_EVENT = "naive:share-open";
 export const SHARE_STATUS_EVENT = "naive:share-status";
 
+/** Detail on the open event: the button that was activated, so the sheet can return focus to it (HR-6). */
+export type ShareOpenDetail = { trigger: HTMLElement | null };
+
 export type ShareTriggerProps = {
   variant: "button" | "pill";
   onOpen?: () => void;
@@ -26,10 +29,10 @@ async function copyLink() {
   }
 }
 
-async function activate(onOpen?: () => void) {
+async function activate(trigger: HTMLElement | null, onOpen?: () => void) {
   try {
     if (onOpen) return onOpen();
-    const free = window.dispatchEvent(new CustomEvent(SHARE_OPEN_EVENT, { cancelable: true }));
+    const free = window.dispatchEvent(new CustomEvent<ShareOpenDetail>(SHARE_OPEN_EVENT, { cancelable: true, detail: { trigger } }));
     // false: a listener handled it (s5 sheet). None is registered yet, so the clipboard path runs.
     if (!free) return;
   } catch (error) {
@@ -45,7 +48,7 @@ export function ShareTrigger({ variant, onOpen }: ShareTriggerProps) {
       type="button"
       aria-haspopup="dialog"
       aria-label={isPill ? site.share.pillLabel : undefined}
-      onClick={() => void activate(onOpen)}
+      onClick={(e) => void activate(e.currentTarget, onOpen)}
       className={
         isPill
           ? "inline-flex min-h-11 min-w-11 items-center justify-center border-2 border-ink bg-bear px-4 font-display text-lg tracking-wider text-ink"

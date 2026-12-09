@@ -1,5 +1,5 @@
 /** Share sheet and link-preview tags (spec 005). Runs on desktop (1280) and mobile (390). EVIDENCE=1 saves screenshots. */
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
@@ -30,7 +30,10 @@ test("opens as a labelled modal with three thumbnails and focus inside", async (
   await expect(page.locator(`#${label}`)).toHaveText("Share today's vibe");
   const imgs = sheet(page).locator("img");
   await expect(imgs).toHaveCount(3);
-  for (const img of await imgs.all()) expect(((await img.getAttribute("alt")) ?? "").length).toBeGreaterThan(5);
+  for (const img of await imgs.all()) {
+    expect(((await img.getAttribute("alt")) ?? "").length).toBeGreaterThan(5);
+    await expect.poll(() => img.evaluate((el) => (el as HTMLImageElement).naturalWidth), { message: "thumbnail decoded" }).toBeGreaterThan(0);
+  }
   expect(await page.evaluate(() => document.activeElement?.closest("dialog")?.id)).toBe("share-sheet");
   if (process.env.EVIDENCE === "1") {
     mkdirSync("factory/evidence/s5", { recursive: true });
@@ -58,6 +61,16 @@ test("Tab stays inside; Escape and Close return focus to the trigger", async ({ 
   await expect(t).toBeFocused();
 });
 
+test("focus returns to the trigger even when the click did not focus it", async ({ page }) => {
+  const t = trigger(page);
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await t.dispatchEvent("click"); // like Safari: a click that leaves focus elsewhere
+  await expect(sheet(page)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(sheet(page)).not.toBeVisible();
+  await expect(t).toBeFocused();
+});
+
 for (const [id, name] of [["og", "Link preview"], ["age-well", "Did this post age well?"], ["receipt", "Daily receipt"]] as const) {
   test(`downloads the ${id} card with a dated name`, async ({ page }) => {
     await open(page);
@@ -66,6 +79,9 @@ for (const [id, name] of [["og", "Link preview"], ["age-well", "Did this post ag
       sheet(page).getByRole("link", { name: `Download ${name}` }).click(),
     ]);
     expect(download.suggestedFilename()).toBe(`naive-index-${id}-2026-12-08.png`);
+    expect(await download.failure()).toBeNull();
+    const bytes = readFileSync(await download.path());
+    expect([...bytes.subarray(0, 8)]).toEqual([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
   });
 }
 

@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { shareMetadata, shareMetadataFor } from "@/app/share-meta";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { assertCardsBuilt, shareMetadata, shareMetadataFor } from "@/app/share-meta";
 import { cardSpecs } from "@/cards/model";
 import { site } from "@/config/site";
 import { dec8 } from "./fixtures";
@@ -38,5 +41,22 @@ describe("shareMetadataFor (AS-1.2)", () => {
   });
   it("the exported constant is the board's metadata", () => {
     expect(JSON.stringify(shareMetadata)).toContain("/cards/og.png?v=");
+  });
+});
+
+describe("assertCardsBuilt (build-time guard)", () => {
+  const dir = () => mkdtempSync(path.join(tmpdir(), "pub-"));
+  it("passes when every card file exists", () => {
+    const d = dir();
+    for (const f of ["og.png", "age-well.png", "receipt.png"]) writeFileSync(path.join(d, f), "x");
+    expect(() => assertCardsBuilt(d)).not.toThrow();
+  });
+  it("fails loudly, naming the missing files and the fix", () => {
+    const d = dir();
+    writeFileSync(path.join(d, "og.png"), "x");
+    expect(() => assertCardsBuilt(d)).toThrow(/age-well\.png, receipt\.png[\s\S]*npm run cards/);
+  });
+  it("fails when the folder is missing", () => {
+    expect(() => assertCardsBuilt(path.join(tmpdir(), "no-such-cards-dir"))).toThrow(/og\.png[\s\S]*npm run cards/);
   });
 });

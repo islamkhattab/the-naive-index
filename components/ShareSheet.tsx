@@ -8,7 +8,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { shareModel } from "@/cards/model";
-import { SHARE_OPEN_EVENT } from "@/components/ShareTrigger";
+import { SHARE_OPEN_EVENT, type ShareOpenDetail } from "@/components/ShareTrigger";
 import { cards } from "@/config/cards";
 import { fill } from "@/lib/hero";
 import type { Latest } from "@/lib/schema";
@@ -52,7 +52,7 @@ export function ShareSheet({ board }: { board: Latest }) {
     const onOpen = (event: Event) => {
       const dialog = dialogRef.current;
       if (!dialog) return;
-      invoker.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      invoker.current = (event as CustomEvent<ShareOpenDetail | undefined>).detail?.trigger ?? null;
       try {
         dialog.showModal();
       } catch (error) {

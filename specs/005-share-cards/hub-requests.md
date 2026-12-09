@@ -46,3 +46,9 @@ await trigger.click();
 await expect(page.locator("dialog#share-sheet")).toBeVisible();
 ```
 The old clipboard path can be checked by `page.evaluate(() => document.querySelector("dialog#share-sheet")?.remove())` before the click, then asserting `#share-status` "Link copied" and `navigator.clipboard.readText()` equals `site.url`.
+
+## HR-6 (Applied by s5, minimal): `components/ShareTrigger.tsx` passes the trigger element in the open event detail (s2-owned file)
+
+**Why**: `ShareSheet` returned focus to `document.activeElement` at open time. Safari and Firefox on macOS do not focus a button on click, so the "active element" was `body` and focus was lost on close (review CR5).
+
+**Change** (applied, 4 lines): `ShareTrigger` exports `type ShareOpenDetail = { trigger: HTMLElement | null }` and dispatches `new CustomEvent(SHARE_OPEN_EVENT, { cancelable: true, detail: { trigger: e.currentTarget } })`. The cancel contract is unchanged. `ShareSheet` reads `detail.trigger` and no longer uses `document.activeElement`. Covered by the e2e test "focus returns to the trigger even when the click did not focus it".
