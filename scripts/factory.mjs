@@ -8,7 +8,7 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 
 const root = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
 const cfg = JSON.parse(readFileSync(`${root}/factory/config.json`, "utf8"));
-const git = (...args) => execFileSync("git", ["-C", root, ...args], { encoding: "utf8" });
+const git = (...args) => execFileSync("git", ["-C", root, "-c", "core.quotePath=false", ...args], { encoding: "utf8" });
 const today = () => new Date().toISOString().slice(0, 10);
 
 const globToRegex = (g) =>
@@ -20,22 +20,25 @@ const globToRegex = (g) =>
         .replace(/\*/g, "[^/]*")
         .replace(/\u0000/g, ".*") +
       "$",
+    "i", // case-insensitive: macOS filesystems are, so Package.json must still escalate
   );
 
 function approve(branch) {
   if (!branch) throw new Error("usage: approve <branch>");
   const range = `${cfg.base}...${branch}`;
-  const files = git("diff", "--name-only", range).split("\n").filter(Boolean);
-  const lines = git("diff", "--numstat", range)
-    .split("\n")
+  // NUL-separated, renames off: every touched path (old and new side) is listed verbatim.
+  const files = git("diff", "-z", "--no-renames", "--name-only", range).split("\0").filter(Boolean);
+  const lines = git("diff", "-z", "--no-renames", "--numstat", range)
+    .split("\0")
     .filter(Boolean)
     .reduce((sum, l) => {
       const [a, d] = l.split("\t");
-      return sum + (Number(a) || 0) + (Number(d) || 0);
+      return sum + (a === "-" ? cfg.maxDiffLines + 1 : Number(a) || 0) + (Number(d) || 0); // binary counts as large
     }, 0);
   const rules = cfg.escalate.map((g) => [g, globToRegex(g)]);
   const hits = files.flatMap((f) => rules.filter(([, re]) => re.test(f)).map(([g]) => `${f} (rule ${g})`));
-  const reasons = [...hits];
+  const odd = files.filter((f) => !/^[\x21-\x7e]+$/.test(f)).map((f) => `${JSON.stringify(f)} (non-plain-ASCII path)`);
+  const reasons = [...hits, ...odd];
   if (lines > cfg.maxDiffLines) reasons.push(`diff is ${lines} lines (> maxDiffLines ${cfg.maxDiffLines})`);
   const result = { branch, base: cfg.base, files: files.length, lines, decision: reasons.length ? "ESCALATE" : "MERGE", reasons };
   console.log(JSON.stringify(result, null, 2));
@@ -58,18 +61,22 @@ function board(stream, status, note = "") {
   console.log(`board: ${stream} -> ${status}`);
 }
 
-function record(stream, station, json) {
-  if (!stream || !station) throw new Error("usage: record <stream> <station> '<json>'");
+function record(stream, station, json, ...kv) {
+  if (!/^(I0|s[1-9])$/.test(stream ?? "") || !station) throw new Error("usage: record <s1..s9|I0> <station> ['<json>'] [key=value ...]");
   const path = `${root}/factory/runs/${stream}.json`;
   const run = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : { stream, events: [] };
-  run.events.push({ at: new Date().toISOString(), station, ...(json ? JSON.parse(json) : {}) });
+  const extra = Object.fromEntries(kv.map((p) => [p.slice(0, p.indexOf("=")), p.slice(p.indexOf("=") + 1)]));
+  // caller data first, trusted fields last so they cannot be overridden
+  run.events.push({ ...(json ? JSON.parse(json) : {}), ...extra, at: new Date().toISOString(), station });
   writeFileSync(path, JSON.stringify(run, null, 2) + "\n");
   console.log(`recorded ${station} for ${stream}`);
 }
 
 const [cmd, ...args] = process.argv.slice(2);
 try {
-  ({ approve, board, record })[cmd]?.(...args) ?? (() => { throw new Error("commands: approve | board | record"); })();
+  const fn = { approve, board, record }[cmd];
+  if (!fn) throw new Error("commands: approve | board | record");
+  fn(...args);
 } catch (e) {
   console.error(e.message);
   process.exit(1);

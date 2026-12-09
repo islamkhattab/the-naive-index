@@ -11,13 +11,15 @@ base=$(python3 -I -c 'import json; print(json.load(open("factory/config.json"))[
 [ "$(git branch --show-current)" = "$base" ] || { echo "checkout $base first" >&2; exit 1; }
 [ -z "$(git status --porcelain)" ] || { echo "$base has uncommitted changes" >&2; exit 1; }
 
-decision=$(node scripts/factory.mjs approve "$branch" | python3 -I -c 'import json,sys; print(json.load(sys.stdin)["decision"])')
-if [ "$decision" != "MERGE" ] && [ "${FACTORY_OPERATOR_APPROVED:-}" != "$branch" ]; then
-  echo "approve says $decision for $branch. Re-run with FACTORY_OPERATOR_APPROVED=$branch once the operator has reviewed it." >&2
+# Bind everything to one commit: approval, merge and record all use this SHA.
+sha=$(git rev-parse --verify "$branch^{commit}")
+decision=$(node scripts/factory.mjs approve "$sha" | python3 -I -c 'import json,sys; print(json.load(sys.stdin)["decision"])')
+if [ "$decision" != "MERGE" ] && [ "${FACTORY_OPERATOR_APPROVED:-}" != "$sha" ]; then
+  echo "approve says $decision for $branch@$sha. Re-run with FACTORY_OPERATOR_APPROVED=$sha once the operator has reviewed that exact commit." >&2
   exit 1
 fi
 
-if ! git merge --no-ff --no-commit "$branch"; then
+if ! git merge --no-ff --no-commit "$sha"; then
   git merge --abort || true
   echo "merge conflict: rebase $branch onto $base and retry" >&2
   exit 1
@@ -29,7 +31,7 @@ run npm run check
 run npm run e2e
 run npm run build
 
-node scripts/factory.mjs record "${branch%%-*}" merge-queue "{\"branch\":\"$branch\",\"result\":\"merged\"}" >/dev/null
+node scripts/factory.mjs record "${branch%%-*}" merge-queue "" "branch=$branch" "sha=$sha" "result=merged" >/dev/null
 git add factory/runs
-git commit -q -m "Merge $branch into $base (factory merge queue: check, e2e, build green)"
-echo "{\"branch\":\"$branch\",\"result\":\"merged\",\"sha\":\"$(git rev-parse --short HEAD)\"}"
+git commit -q -m "Merge $branch ($sha) into $base (factory merge queue: check, e2e, build green)"
+python3 -I -c 'import json,sys; print(json.dumps({"branch":sys.argv[1],"sha":sys.argv[2],"result":"merged","merge":sys.argv[3]}))' "$branch" "$sha" "$(git rev-parse --short HEAD)"
