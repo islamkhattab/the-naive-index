@@ -1,12 +1,23 @@
 /** Signal ledger checks (stream s6, spec 006). Desktop (1280) and mobile (390) against the static export. */
 import AxeBuilder from "@axe-core/playwright";
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { createElement, type ReactElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
+import { Checklist } from "@/components/Checklist";
+import { fill } from "@/components/evidence-model";
+import { scoring } from "@/config/scoring";
+import raw from "@/data/latest.json";
+import { Latest, type BoardSignal } from "@/lib/schema";
 import { site } from "@/config/site";
 
+const fixture = Latest.parse(raw);
 const ledger = site.ledger;
 const WEIGHT_ORDER = [
   "fedPath", "cpi", "spy", "yield10", "breakeven10", "realYield", "brent", "aiTrade", "hySpread", "jobs", "fomc", "cpiDate",
 ];
+const CHECKLIST_ORDER = WEIGHT_ORDER.filter((id) => id !== "fomc" && id !== "cpiDate");
 
 // ---------- helpers ----------
 
@@ -22,6 +33,34 @@ const isMobile = (info: TestInfo) => info.project.name === "mobile";
 async function cardOrder(page: Page, visibleOnly = false): Promise<string[]> {
   const sel = visibleOnly ? "#evidence-groups article:visible" : "#evidence-groups article";
   return page.locator(sel).evaluateAll((els) => els.map((e) => e.id.replace(/^card-/, "")));
+}
+
+const noHorizontalScroll = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+
+function builtCss(): string {
+  const files: string[] = [];
+  const walk = (d: string) => {
+    for (const e of readdirSync(d, { withFileTypes: true })) {
+      const p = join(d, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (e.name.endsWith(".css")) files.push(p);
+    }
+  };
+  walk(join(process.cwd(), "out/_next/static"));
+  return files.map((f) => readFileSync(f, "utf8")).join("\n");
+}
+
+/** Render a React element to static markup with the built stylesheet (same pattern as spec 003). */
+async function renderVariant(page: Page, element: ReactElement, width = 360) {
+  const html = renderToStaticMarkup(element);
+  await page.setContent(
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>variant</title><style>${builtCss()}</style></head><body><main style="width:${width}px;padding:16px">${html}</main></body></html>`,
+  );
+}
+
+function boardWith(id: string, patch: Partial<BoardSignal>) {
+  return { ...fixture, signals: fixture.signals.map((s) => (s.id === id ? ({ ...s, ...patch } as BoardSignal) : s)) };
 }
 
 // ---------- US1: order toggle ----------
@@ -143,3 +182,112 @@ test.describe("US1 without JavaScript", () => {
   });
 });
 
+
+// ---------- US2: the checklist ----------
+
+test.describe("US2 checklist", () => {
+  test.beforeEach(async ({ page }) => gotoBoard(page));
+
+  test("ten rows in weight order with the five cells and receipts (US2-1)", async ({ page }) => {
+    const rows = page.getByTestId("checklist-row");
+    await expect(rows).toHaveCount(10);
+    expect(await rows.evaluateAll((els) => els.map((e) => e.getAttribute("data-id")))).toEqual(CHECKLIST_ORDER);
+    for (const id of CHECKLIST_ORDER) {
+      const row = page.locator(`[data-testid=checklist-row][data-id=${id}]`);
+      const s = fixture.signals.find((x) => x.id === id)!;
+      for (const cell of ["label", "summary", "weight", "value", "stamp"]) await expect(row.locator(`[data-cell=${cell}]`)).toHaveCount(1);
+      await expect(row.locator("[data-stamp]")).toHaveText(site.evidence.statusWord[s.status]);
+      await expect(row.locator("[data-cell=value]")).toContainText(s.display);
+      const link = row.locator("[data-cell=value] a");
+      await expect(link).toHaveAttribute("href", s.source.url!);
+      await expect(link).toHaveAttribute("target", "_blank");
+      await expect(link).toHaveAttribute("rel", /noopener/);
+      await expect(link).toContainText(s.source.name);
+      expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    }
+    await expect(page.locator("[data-testid=checklist-row][data-id=jobs] [data-cell=weight]")).toHaveText(ledger.contextOnly);
+    await expect(page.locator("[data-testid=checklist-row][data-id=cpi] [data-cell=value]")).toContainText("as of Oct 1");
+  });
+
+  test("total reads 100% and there is no never-read note (US2-2)", async ({ page }) => {
+    await expect(page.getByTestId("checklist-total")).toContainText(ledger.totalLabel);
+    await expect(page.getByTestId("checklist-total")).toContainText("100%");
+    await expect(page.getByTestId("never-read-note")).toHaveCount(0);
+  });
+
+  test("no horizontal scroll at 1280, 390 and 320; label and stamp share a line (US2-4)", async ({ page }) => {
+    for (const width of [1280, 390, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      expect(await noHorizontalScroll(page), `${width}`).toBe(true);
+      for (const row of await page.getByTestId("checklist-row").all()) {
+        const label = (await row.locator("[data-cell=label]").boundingBox())!;
+        const stamp = (await row.locator("[data-cell=stamp]").boundingBox())!;
+        const value = (await row.locator("[data-cell=value]").boundingBox())!;
+        expect(Math.abs(label.y - stamp.y)).toBeLessThanOrEqual(width < 640 ? 8 : 20);
+        if (width < 640) expect(value.y).toBeGreaterThan(label.y + label.height - 1);
+      }
+    }
+  });
+
+  test("sits after the evidence, directly before the outro, with an announced heading (US2-5)", async ({ page }) => {
+    const order = await page.evaluate(() => {
+      const ev = document.getElementById("evidence")!;
+      const ck = document.getElementById("checklist")!;
+      return {
+        after: !!(ev.compareDocumentPosition(ck) & Node.DOCUMENT_POSITION_FOLLOWING),
+        nextHasOutro: !!ck.nextElementSibling?.querySelector("#outro-title"),
+      };
+    });
+    expect(order).toEqual({ after: true, nextHasOutro: true });
+    await expect(page.getByRole("heading", { name: ledger.heading, level: 2 })).toBeVisible();
+    await expect(page.getByRole("region", { name: ledger.heading })).toBeVisible();
+  });
+
+  test("axe is clean on the checklist", async ({ page }) => {
+    const res = await new AxeBuilder({ page }).include("#checklist").analyze();
+    expect(res.violations).toEqual([]);
+  });
+});
+
+test.describe("US2 checklist variants", () => {
+  test("long text wraps inside the row at 320px", async ({ page }) => {
+    // Labels and summaries come from config (capped at 80); the long board value is the field that can overflow.
+    const board = boardWith("fedPath", { display: "d".repeat(120) });
+    await renderVariant(page, createElement(Checklist, { board }), 288);
+    expect(await noHorizontalScroll(page)).toBe(true);
+    for (const row of await page.getByTestId("checklist-row").all()) {
+      const r = (await row.boundingBox())!;
+      for (const cell of await row.locator("[data-cell]").all()) {
+        const b = (await cell.boundingBox())!;
+        expect(b.x + b.width).toBeLessThanOrEqual(r.x + r.width + 1);
+      }
+    }
+  });
+
+  test("a stale row says STALE in words and is marked", async ({ page }) => {
+    await renderVariant(page, createElement(Checklist, { board: boardWith("cpi", { stale: true }) }), 600);
+    const row = page.locator("[data-testid=checklist-row][data-id=cpi]");
+    await expect(row).toHaveAttribute("data-stale", "true");
+    await expect(row.locator("[data-cell=stale]")).toContainText(ledger.stale);
+    const res = await new AxeBuilder({ page }).withRules(["color-contrast"]).analyze();
+    expect(res.violations).toEqual([]);
+  });
+
+  test("a never-read row: not read yet, no link, Neutral stamp, and the note", async ({ page }) => {
+    const src = fixture.signals.find((s) => s.id === "spy")!.source;
+    const board = boardWith("spy", {
+      asOf: null,
+      status: "neutral",
+      source: { ...src, url: null, readAt: null, expiresAt: null } as BoardSignal["source"],
+    });
+    await renderVariant(page, createElement(Checklist, { board }), 600);
+    const row = page.locator("[data-testid=checklist-row][data-id=spy]");
+    await expect(row).toHaveAttribute("data-unread", "true");
+    await expect(row.locator("[data-cell=value]")).toContainText(site.evidence.notReadYet);
+    await expect(row.locator("a")).toHaveCount(0);
+    await expect(row.locator("[data-stamp=neutral]")).toHaveText("NEUTRAL");
+    await expect(page.getByTestId("never-read-note")).toContainText(ledger.neverReadNote);
+  });
+});
+
+void [fill, scoring];
