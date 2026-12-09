@@ -1,0 +1,52 @@
+{
+  "stream": "s3",
+  "events": [
+    {
+      "stream": "s3",
+      "round": 1,
+      "verdict": "PASS",
+      "checks": {
+        "check": "pass",
+        "e2e": "pass",
+        "build": "pass"
+      },
+      "criteria": [
+        {
+          "id": "US1",
+          "met": true,
+          "check": "e2e",
+          "evidence": "12 cards grouped, post/receipt/human-read tests pass; never-read Not read yet test passes"
+        },
+        {
+          "id": "US2",
+          "met": true,
+          "check": "e2e",
+          "evidence": "probe: aria-expanded false->true, sibling unchanged, focus kept, inert, no aria-live"
+        },
+        {
+          "id": "US3",
+          "met": true,
+          "check": "e2e",
+          "evidence": "stale/neutral/context/event/legend tests pass; stamps opacity 1"
+        },
+        {
+          "id": "US4",
+          "met": true,
+          "check": "e2e",
+          "evidence": "390: 4 shown, button 44px, 12 after, role=status, focus on article, no h-scroll at 320/390/1280"
+        },
+        {
+          "id": "lighthouse",
+          "met": true,
+          "check": "lighthouse",
+          "evidence": "Accessibility 100 mobile; Performance not reported by tool (needs-human)"
+        }
+      ],
+      "failures": [
+        "note: e2e reduced-motion test (evidence.spec.ts:183, getAnimations=2) failed once in first run, passed on 2 reruns (flaky)"
+      ],
+      "at": "2026-12-09T16:23:11.710Z",
+      "station": "evaluator"
+    }
+  ]
+}
