@@ -1,13 +1,40 @@
-node_modules/
-.next/
-out/
-coverage/
-playwright-report/
-test-results/
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+/playwright-report/
+/test-results/
+
+# next.js
+/.next/
+/out/
+/build
+next-env.d.ts
+*.tsbuildinfo
+
+# env and secrets
 .env
 .env.*
 !.env.example
+*.pem
+
+# claude (local only)
 .claude/settings.local.json
+
+# factory evidence is collected per run, not committed (except the folder marker)
+factory/evidence/*
+!factory/evidence/.gitkeep
+
+# misc
 .DS_Store
-*.tsbuildinfo
-next-env.d.ts
+npm-debug.log*
+.vercel
+.wrangler/
