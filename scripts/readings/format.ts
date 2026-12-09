@@ -19,7 +19,6 @@ export type ReadingCtx = {
 };
 
 const MINUS = "−";
-export const NOT_AVAILABLE = "n/a";
 
 /** `toFixed` with a true minus sign, and no "-0.00". */
 export function fixed(n: number, decimals: number): string {
@@ -56,17 +55,22 @@ export function sparkOffsets(lookback: number, length: number): number[] {
 }
 
 /**
- * Evaluates `valueAt(date)` at the 20-day date and at each spark date; points before the series starts are dropped.
- * `valueAt` returns null when it has no value on or before the date.
+ * Evaluates `valueAt(date)` at the 20-day date and at each spark date. `valueAt` returns null when it has
+ * no value on or before the date. A series shorter than the lookback throws: a truncated response is a
+ * failed source (cache fallback, reported failed), never a reading with a missing 20-day value or a short spark.
  */
 export function lookbackAndSpark(
   asOf: string,
   ctx: ReadingCtx,
   valueAt: (date: string) => number | null,
-): { value20d: number | null; spark: number[] } {
+): { value20d: number; spark: number[] } {
   const at = (n: number) => valueAt(n === 0 ? asOf : shiftTradingDays(asOf, n, ctx.closed));
   const spark = sparkOffsets(ctx.lookbackTradingDays, ctx.sparkLength)
     .map(at)
     .filter((v): v is number => v !== null);
-  return { value20d: at(-ctx.lookbackTradingDays), spark };
+  const value20d = at(-ctx.lookbackTradingDays);
+  if (value20d === null || spark.length < ctx.sparkLength) {
+    throw new Error(`series is shorter than the ${ctx.lookbackTradingDays}-trading-day lookback before ${asOf}`);
+  }
+  return { value20d, spark };
 }

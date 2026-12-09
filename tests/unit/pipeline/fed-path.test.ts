@@ -29,10 +29,10 @@ describe("fedPathReading", () => {
     expect(r.value20d).toBe(1.6); // still 4.00 back then
   });
 
-  it("has no DFEDTARU before the first DGS2 date: null 20-day value", () => {
+  it("throws when there is no DFEDTARU 20 trading days back, so the source fails", () => {
     const dgs2 = fixtureObs("DGS2");
     const target = fixtureObs("DFEDTARU").filter((o) => o.date >= "2026-12-01");
-    expect(fedPathReading(dgs2, target, ctx).value20d).toBeNull();
+    expect(() => fedPathReading(dgs2, target, ctx)).toThrow(/lookback/);
   });
 });
 

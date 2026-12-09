@@ -1,6 +1,6 @@
 /** Fed path: hikes priced = (DGS2 - DFEDTARU) / 0.25 (PRD §5, data-model.md "Reading"). Pure. */
 import type { Reading } from "@/lib/schema";
-import { fill, fixed, lookbackAndSpark, NOT_AVAILABLE, round1, valueOnOrBefore, type ReadingCtx } from "@/scripts/readings/format";
+import { fill, fixed, lookbackAndSpark, round1, valueOnOrBefore, type ReadingCtx } from "@/scripts/readings/format";
 import type { Observation } from "@/scripts/readings/observations";
 
 /** One standard Fed move in percentage points (PRD §5 definition, not a tuning knob). */
@@ -30,7 +30,7 @@ export function fedPathReading(dgs2: readonly Observation[], target: readonly Ob
     value,
     value20d,
     display: show(value),
-    note: fill(copy.note, { display20d: value20d === null ? NOT_AVAILABLE : show(value20d) }),
+    note: fill(copy.note, { display20d: show(value20d) }),
     asOf: last.date,
     spark,
   };

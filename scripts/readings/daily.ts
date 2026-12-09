@@ -1,6 +1,6 @@
 /** Daily FRED signals: yield10, breakeven10, realYield and brent (data-model.md "Reading"). Pure. */
 import type { Reading } from "@/lib/schema";
-import { fill, fixed, lookbackAndSpark, NOT_AVAILABLE, valueOnOrBefore, type ReadingCtx } from "@/scripts/readings/format";
+import { fill, fixed, lookbackAndSpark, valueOnOrBefore, type ReadingCtx } from "@/scripts/readings/format";
 import type { Observation } from "@/scripts/readings/observations";
 
 export type DailySignal = "yield10" | "breakeven10" | "realYield" | "brent";
@@ -15,7 +15,7 @@ export function dailyReading(signal: DailySignal, obs: readonly Observation[], c
     value: last.value,
     value20d,
     display: show(last.value),
-    note: fill(copy.note, { display20d: value20d === null ? NOT_AVAILABLE : show(value20d) }),
+    note: fill(copy.note, { display20d: show(value20d) }),
     asOf: last.date,
     spark,
   };

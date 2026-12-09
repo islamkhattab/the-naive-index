@@ -39,16 +39,12 @@ describe("dailyReading", () => {
     expect(r.spark[3]).toBe(4.88); // the -5 day (12-01) is missing, so 11-30 counts: 5.00 - 6 * 0.02
   });
 
-  it("returns a null 20-day value and a shorter spark when the history is short", () => {
-    const obs = fixtureObs("DGS10").slice(-5);
-    const r = dailyReading("yield10", obs, ctx);
-    expect(r.value20d).toBeNull();
-    expect(r.spark).toEqual([5]);
-    expect(r.note).toBe("20 days ago: n/a");
+  it("throws when the history is shorter than the 20-day lookback, so the source fails", () => {
+    expect(() => dailyReading("yield10", fixtureObs("DGS10").slice(-5), ctx)).toThrow(/lookback/);
   });
 
   it("uses a true minus sign for a negative value", () => {
-    const obs = [{ date: "2026-12-08", value: -0.2 }];
+    const obs = fixtureObs("T10YIE").map((o) => ({ ...o, value: o.value - 2.5 }));
     expect(dailyReading("breakeven10", obs, ctx).display).toBe("−0.20%");
   });
 });

@@ -10,7 +10,7 @@ import type { RawSeries } from "@/scripts/fetch";
 import { cpiReading } from "@/scripts/readings/cpi";
 import { dailyReading } from "@/scripts/readings/daily";
 import { fedPathReading } from "@/scripts/readings/fed-path";
-import type { ReadingCtx } from "@/scripts/readings/format";
+import { fill, type ReadingCtx } from "@/scripts/readings/format";
 import { jobsReading } from "@/scripts/readings/jobs";
 import type { ReadingsCache, ReleasesCache } from "@/scripts/readings/store";
 
@@ -65,6 +65,15 @@ function build(signal: FredSignal, obs: (id: string) => RawSeries["observations"
   }
 }
 
+/**
+ * A cached CPI or jobs reading keeps its value and `asOf`, but its "Next print" note is rebuilt from the
+ * current release list: the cached date may already be in the past. The cache itself keeps the old entry.
+ */
+function refreshNote(signal: FredSignal, cached: Reading | null, ctx: ReadingCtx): Reading | null {
+  if (cached === null || (signal !== "cpi" && signal !== "jobs")) return cached;
+  return { ...cached, note: fill(ctx.readings[signal].note, { nextRelease: ctx.nextRelease }) };
+}
+
 export function computeReadings(
   raw: Readonly<Record<string, RawSeries>>,
   cache: ReadingsCache,
@@ -81,8 +90,8 @@ export function computeReadings(
     const bad = ids.filter((id) => raw[id]?.status !== "ok");
     for (const id of bad) failed.push({ id, error: raw[id]?.error ?? `${id}: not fetched` });
     let reading: Reading | null = null;
+    const ctx: ReadingCtx = { ...base, nextRelease: signal === "jobs" ? nextRelease.jobs : nextRelease.cpi };
     if (bad.length === 0) {
-      const ctx: ReadingCtx = { ...base, nextRelease: signal === "jobs" ? nextRelease.jobs : nextRelease.cpi };
       try {
         reading = build(signal, (id) => raw[id].observations, ctx);
       } catch (error) {
@@ -93,7 +102,7 @@ export function computeReadings(
       readings[signal] = reading;
       nextCache[signal] = reading;
     } else {
-      readings[signal] = cache[signal] ?? null;
+      readings[signal] = refreshNote(signal, cache[signal] ?? null, ctx);
       fallback.push(signal);
     }
   }

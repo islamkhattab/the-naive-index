@@ -72,7 +72,44 @@ describe("computeReadings", () => {
     expect(r.readings.cpi).toBeNull();
     expect(r.failed).toHaveLength(1);
     expect(r.failed[0].id).toBe("CPIAUCSL");
-    expect(r.failed[0].error).toMatch(/15/);
+    expect(r.failed[0].error).toMatch(/year-over-year/);
+  });
+});
+
+describe("computeReadings, truncated daily series (finding 8)", () => {
+  it("a daily series shorter than the 20-day lookback fails its source and falls back to the cache", () => {
+    const good = computeReadings(rawFromFixtures(), {}, base, next).cache;
+    const old = { ...good.yield10!, asOf: "2026-12-01", value: 4.9 };
+    const raw = rawFromFixtures();
+    raw.DGS10 = { ...raw.DGS10, observations: raw.DGS10.observations.slice(-5) };
+    const r = computeReadings(raw, { ...good, yield10: old }, base, next);
+    expect(r.readings.yield10).toEqual(old);
+    expect(r.fallback).toEqual(["yield10"]);
+    expect(r.failed.map((f) => f.id)).toEqual(["DGS10"]);
+    expect(r.failed[0].error).toMatch(/lookback/);
+  });
+
+  it("a fed path without a policy rate 20 days back fails DGS2 and falls back", () => {
+    const raw = rawFromFixtures();
+    raw.DFEDTARU = { ...raw.DFEDTARU, observations: raw.DFEDTARU.observations.filter((o) => o.date >= "2026-12-01") };
+    const r = computeReadings(raw, {}, base, next);
+    expect(r.readings.fedPath).toBeNull();
+    expect(r.fallback).toEqual(["fedPath"]);
+    expect(r.failed.map((f) => f.id)).toEqual(["DGS2"]);
+  });
+});
+
+describe("computeReadings, cached note on fallback (finding 15)", () => {
+  it("recomputes the 'Next print' note of a cached CPI reading from the current release list", () => {
+    const good = computeReadings(rawFromFixtures(), {}, base, next).cache;
+    const old = { ...good.cpi!, note: "Next print Nov 13, 8:30am" };
+    const raw = rawFromFixtures();
+    raw.CPIAUCSL = { id: "CPIAUCSL", status: "failed", observations: [], error: "x" };
+    raw.PAYEMS = { id: "PAYEMS", status: "failed", observations: [], error: "x" };
+    const r = computeReadings(raw, { ...good, cpi: old, jobs: { ...good.jobs!, note: "Next report Dec 4, 8:30am" } }, base, next);
+    expect(r.readings.cpi).toEqual({ ...old, note: "Next print Dec 10, 8:30am" });
+    expect(r.readings.jobs?.note).toBe("Next report Jan 8, 8:30am");
+    expect(r.readings.cpi?.asOf).toBe(old.asOf);
   });
 });
 
