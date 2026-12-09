@@ -78,12 +78,15 @@ function mergeIntervals(list: Interval[]): Interval[] {
       out.push({ ...cur });
       continue;
     }
+    if (last.min !== undefined && cur.min === last.min) last.minInclusive = Boolean(last.minInclusive || cur.minInclusive);
     if (cur.max === undefined) {
       delete last.max;
       delete last.maxInclusive;
-    } else if (last.max !== undefined && cur.max >= last.max) {
+    } else if (last.max !== undefined && cur.max > last.max) {
       last.max = cur.max;
       last.maxInclusive = cur.maxInclusive;
+    } else if (last.max !== undefined && cur.max === last.max) {
+      last.maxInclusive = Boolean(last.maxInclusive || cur.maxInclusive);
     }
   }
   return out;
@@ -122,7 +125,7 @@ export function bullRegion(config: SignalConfig): Interval[] {
   throw new Error(`${config.id}: ${s.kind} signals have no bull region`);
 }
 
-/** 0 inside the bull region, otherwise the gap to its nearest edge. */
+/** 0 inside the bull region, otherwise the gap to its nearest edge. An edge point counts as inside, whether or not the band includes it. */
 export function distanceToBull(config: SignalConfig, value: number): number {
   let best = Infinity;
   for (const r of bullRegion(config)) {
@@ -135,11 +138,23 @@ export function distanceToBull(config: SignalConfig, value: number): number {
 
 /**
  * Index 0–100 from scores in −2…+2 and weights in basis points.
- * index = round-half-up((Σ score·weightBp + 20000) / 400), all in integers.
+ * index = round-half-up((Σ score·w / Σ w + 2) / 4 × 100) over the items that have a score (D1, FR-003).
+ * A `null` score is a signal never read: it is left out and the other weights are rescaled.
+ * With every signal present Σ w is 10000 and this is the PRD formula. Integers only.
+ * Throws when no item with weight has a score.
  */
-export function indexFromScores(items: ReadonlyArray<{ score: number; weightBp: number }>): number {
-  const sumBp = items.reduce((sum, i) => sum + i.score * i.weightBp, 0);
-  return Math.min(100, Math.max(0, Math.floor((sumBp + 20000 + 200) / 400)));
+export function indexFromScores(items: ReadonlyArray<{ score: number | null; weightBp: number }>): number {
+  let sumBp = 0;
+  let totalBp = 0;
+  for (const i of items) {
+    if (i.score === null) continue;
+    sumBp += i.score * i.weightBp;
+    totalBp += i.weightBp;
+  }
+  if (totalBp === 0) throw new Error("no scored signal has a value; cannot compute the index");
+  const num = (sumBp + 2 * totalBp) * 100; // index = num / (4 · totalBp)
+  const den = 4 * totalBp;
+  return Math.min(100, Math.max(0, Math.floor((2 * num + den) / (2 * den))));
 }
 
 function checkBands(id: string, bands: readonly Band[]): string[] {

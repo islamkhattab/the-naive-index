@@ -99,6 +99,27 @@ describe("indexFromScores (integer basis points, half up)", () => {
     expect(indexFromScores([{ score: 1, weightBp: 10000 }, { score: -2, weightBp: 0 }])).toBe(base);
   });
 
+  it("leaves out never-read signals (score null) and rescales the rest (D1)", () => {
+    // yield10 −1 (1000 bp) never read: the other 9000 bp all score 0 → 50, not 53/48
+    expect(indexFromScores([{ score: null, weightBp: 1000 }, { score: 0, weightBp: 9000 }])).toBe(50);
+    // one signal left: its score decides alone. +1 → (1+2)/4 = 75
+    expect(indexFromScores([{ score: null, weightBp: 5000 }, { score: 1, weightBp: 5000 }])).toBe(75);
+    // rescaled: (−1·1000 + 1·3000) / 4000 = 0.5 → (0.5+2)/4 = 62.5 → 63 (half up)
+    expect(indexFromScores([{ score: -1, weightBp: 1000 }, { score: 1, weightBp: 3000 }, { score: null, weightBp: 6000 }])).toBe(63);
+  });
+
+  it("matches the old formula when every signal has a value", () => {
+    const items = all(1).map((i, n) => ({ ...i, score: (n % 5) - 2 }));
+    const old = Math.floor((items.reduce((a, i) => a + i.score * i.weightBp, 0) + 20000 + 200) / 400);
+    expect(indexFromScores(items)).toBe(old);
+  });
+
+  it("throws when no signal has a value", () => {
+    expect(() => indexFromScores([])).toThrow(/no scored signal/);
+    expect(() => indexFromScores([{ score: null, weightBp: 10000 }])).toThrow(/no scored signal/);
+    expect(() => indexFromScores([{ score: 2, weightBp: 0 }])).toThrow(/no scored signal/);
+  });
+
   it("computes the Dec 8 board as 45", () => {
     const scores = { fedPath: 0, cpi: -1, yield10: -1, breakeven10: 1, realYield: -1, brent: 0, spy: 1, aiTrade: -1, hySpread: 0, jobs: 0 };
     const items = signals
@@ -175,5 +196,33 @@ describe("bullRegion and distanceToBull (research R1, R3)", () => {
   it("throws for human and event signals", () => {
     expect(() => bullRegion(byId("spy"))).toThrow();
     expect(() => bullRegion(byId("fomc"))).toThrow();
+  });
+});
+
+describe("bullRegion merges bull bands with the right inclusive edges (CR7)", () => {
+  const withBands = (bands: Band[]): SignalConfig =>
+    ({ ...byId("yield10"), scoring: { kind: "bands", input: "value", bands } }) as SignalConfig;
+  const bull = (bands: Band[]) => bullRegion(withBands(bands));
+
+  it("keeps an edge inclusive when either interval includes it", () => {
+    const open: Band = { score: 1, min: 2, minInclusive: false, max: 3, maxInclusive: false };
+    const closed: Band = { score: 2, min: 2, minInclusive: true, max: 3, maxInclusive: true };
+    const want = [{ min: 2, minInclusive: true, max: 3, maxInclusive: true }];
+    expect(bull([open, closed])).toEqual(want);
+    expect(bull([closed, open])).toEqual(want);
+  });
+
+  it("joins intervals that touch at an included edge and splits them at an excluded one", () => {
+    const a: Band = { score: 1, min: 1, minInclusive: true, max: 2, maxInclusive: true };
+    const b: Band = { score: 2, min: 2, minInclusive: false, max: 3, maxInclusive: false };
+    expect(bull([a, b])).toEqual([{ min: 1, minInclusive: true, max: 3, maxInclusive: false }]);
+    const c: Band = { score: 1, min: 1, minInclusive: true, max: 2, maxInclusive: false };
+    expect(bull([c, b])).toHaveLength(2);
+  });
+
+  it("a longer interval swallows a shorter one that ends inside it", () => {
+    const long: Band = { score: 1, min: 0, minInclusive: true, max: 5, maxInclusive: false };
+    const short: Band = { score: 2, min: 1, minInclusive: true, max: 2, maxInclusive: true };
+    expect(bull([long, short])).toEqual([{ min: 0, minInclusive: true, max: 5, maxInclusive: false }]);
   });
 });
