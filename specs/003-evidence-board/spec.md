@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-09
 
-**Status**: Draft
+**Status**: Approved by the operator (2026-12-09)
 
 **Input**: User description: "The evidence: stamp legend with counts and a grid of signal cards, each a pinned parody post plus its receipt, flipping in place to 'why it matters', with Neutral and stale states and a mobile 'Show all signals'."
 
@@ -35,6 +35,10 @@
 - Q: Text on cork? → A: The "The evidence" H2 sits on an ink or paper plate (white on cork is about 3.3:1, which fails).
 - Wow (accepted): each receipt's sparkline draws the bullish line across it as a dashed ink threshold, using `spark` plus the config threshold, so the distance to "BULLISH IF" is readable without color.
 
+### Session 2026-12-09b (data licensing: human-read signals)
+
+- Q: How does a human-read receipt look? → A: The same paper receipt. "READ BY A HUMAN · Dec 8" replaces the source row, and the note becomes the value line. The "chart ↗" link is the 44px source row. "Good until Dec 15" sits in the small print. It has no sparkline (the threshold wow skips these cards). The card back shows the config reading guide ("Bullish if…").
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Rumor next to receipt (Priority: P1)
@@ -50,7 +54,7 @@ A visitor scrolls to "The evidence" and sees, for every signal, the parody post 
 1. **Given** the Dec 8 fixture, **When** the evidence section renders, **Then** there is one card per signal in the data, grouped by status in the order Bullish, Improving, Pending, Bearish, Neutral. (check: e2e)
 2. **Given** any card, **When** the post renders, **Then** it shows the cartoon-initials avatar, the parody name, "Overheard on X · parody" or "Overheard on Facebook · parody", and the rumor text. No @handle and no photo appear. (check: e2e)
 3. **Given** any receipt, **When** it renders, **Then** it shows the label, the stamp word on its status color, the big value and note, "▲ BULLISH IF …" and "▼ BEARISH IF …", the source name linked to its URL, and "as of <date>". (check: e2e)
-4. **Given** the HY credit spread signal, **When** its receipt renders, **Then** it shows only the current value and a short sparkline: no table, no download, no longer series. (check: e2e)
+4. **Given** a human-read signal (`spy`, `aiTrade`, `hySpread`), **When** its receipt renders, **Then** it shows a "READ BY A HUMAN · <date>" label, the owner's note, a 44px "chart ↗" link and the expiry date, and it shows no value, sparkline or copied figure. An expired reading uses the stale treatment. (check: e2e)
 
 ---
 
@@ -122,7 +126,7 @@ On a 390px phone, the cards stack in a single column with the same flip behavior
 - **FR-007**: Context (jobs) and event tiles (`fomc`, `cpiDate`) MUST render with their own labeling instead of a percentage weight: jobs shows "CONTEXT ONLY"; an event tile shows its date and a countdown ("in 1 day, 4 h"), plus a parody post from config (for example "Calendar Bro").
 - **FR-008**: A stamp legend with today's count per status MUST come before the grid, followed by "= what it means for stocks".
 - **FR-009**: At 390px, the cards MUST be a single column showing the first 4, with a "Show all signals" control that reveals the rest and moves focus to the first newly shown card.
-- **FR-010**: The HY spread MUST show only its current value and a short sparkline (licensing, PRD §7). Every interactive element MUST be at least 44px, and colors MUST come from the theme tokens.
+- **FR-010**: Human-read signals MUST render the human-read receipt (label, note, chart link, read date, expiry) with no value or sparkline (licensing, PRD §5 and §7). Every interactive element MUST be at least 44px, and colors MUST come from the theme tokens.
 
 ### Key Entities
 
@@ -143,7 +147,7 @@ On a 390px phone, the cards stack in a single column with the same flip behavior
 ## Assumptions
 
 - Avatar colors come from the design's persona palette, mapped per signal in config.
-- The sparkline is a small hand-drawn SVG (no chart library) showing the `spark` values. It appears on every receipt that has spark data, not only the HY spread.
+- The sparkline is a small hand-drawn SVG (no chart library) showing the `spark` values. It appears on every receipt that has spark data, which excludes human-read signals.
 - The page slot and the section heading position belong to I0's page shell (hub-owned).
 - Weight is shown as a percentage, for example "WEIGHT 10%".
 

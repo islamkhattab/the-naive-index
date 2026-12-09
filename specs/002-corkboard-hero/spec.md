@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-09
 
-**Status**: Draft
+**Status**: Approved by the operator (2026-12-09)
 
 **Input**: User description: "The corkboard page around the evidence: header, intro band, Patience-o-Meter gauge, mascot polaroid, verdict sticky note, event caution tape, how-the-needle-moves note, zones card, outro and footer, on desktop and mobile."
 
@@ -32,6 +32,10 @@
 - Q: Where does the mobile short intro come from? → A: A `config/site.ts` field, not a truncation of the PRD copy.
 - Q: Landmarks and alt text? → A: One `<h1>` (the torn title as real text); a skip link to the evidence; `<header>`, `<main>` and `<footer>`; the caution tape as `role="note"` with decorative stripes `aria-hidden`, never a marquee. The outro photo uses `alt="Islam, the culprit"` when it is the real photo and `alt=""` for the placeholder.
 - Wow (accepted): the needle sweeps once on load from BEAR to the index (600 ms ease-out with a tiny wobble) and nothing else on the page moves. With reduced motion, it is drawn at its final angle.
+
+### Session 2026-12-09b (data licensing: human-read signals)
+
+- Q: Footer sources line after the licensing change? → A: "Data: FRED® (St. Louis Fed). SPY, AI trade and HY spread: read by a human from public charts." It's a `config/site.ts` field.
 
 ## User Scenarios & Testing *(mandatory)*
 

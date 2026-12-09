@@ -61,7 +61,7 @@ A one-page meme dashboard. Parody "the market will rip when…" posts are pinned
    - Color never carries meaning on its own.
    - Red is for pins and yarn only.
    - Respect `prefers-reduced-motion`.
-9. **Secrets.** `FRED_API_KEY` and the market-feed key live only in GitHub Actions secrets. They never reach the client bundle.
+9. **Secrets.** `FRED_API_KEY` and the Cloudflare deploy token live only in GitHub Actions secrets. They never reach the client bundle.
 10. **Git.** Agents may commit on stream branches and on the `mvp` integration branch. Merging to `main`, pushing, deploying, secrets and DNS need the human's explicit OK. Changes to the `escalate` paths in `factory/config.json` always go to the human.
 11. **Verify before claiming done.**
     - `npm run check`, `npm run e2e` and `npm run build` all pass.

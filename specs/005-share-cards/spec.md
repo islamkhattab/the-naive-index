@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-09
 
-**Status**: Draft
+**Status**: Approved by the operator (2026-12-09)
 
 **Input**: User description: "Render the OG link preview, the 'Did this post age well?' card and the Daily receipt card as static PNGs from latest.json, set the link-preview meta tags, and let visitors share today's vibe through a share sheet (download, copy link, post to X, post to LinkedIn)."
 
@@ -37,6 +37,10 @@
 - Q: PRD prefilled text vs the X `url` parameter? → A: The PRD text is kept exactly, with the domain in the text. No separate `url` parameter is sent, so the link isn't duplicated.
 - Q: FRED attribution on the cards? → A: Cards that show FRED values carry the short notice "Data: FRED®, not endorsed by the St. Louis Fed" next to the disclaimer.
 - Wow (accepted): the Daily receipt looks like a real thermal receipt: perforated zigzag edges, a barcode drawn from the date and index, and a deterministic "receipt no." derived from `asOf`. Its output is identical for the same board.
+
+### Session 2026-12-09b (data licensing: human-read signals)
+
+- Q: Human-read signals on cards? → A: The Daily receipt lists them with their mark and a "(human-read)" suffix, with no figure. If the featured signal is human-read, the age-well card shows its note and "READ BY A HUMAN · <date>" in place of value and sparkline.
 
 ## User Scenarios & Testing *(mandatory)*
 

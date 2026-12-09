@@ -15,12 +15,17 @@ Rationale: this is a one-month public experiment built in a weekend. Shipping be
 
 ### 2. Receipts, Not Vibes
 
-- Every displayed number MUST carry its source link and an `asOf` timestamp.
+- Every displayed number MUST carry its source link and an `asOf` timestamp. A human-read signal
+  carries a link to the public chart it was read from, its read date, and a "READ BY A HUMAN" label.
 - Data older than 2 US trading days MUST render greyed out with a "stale" note. "Trading days" is
   computed from the market-holiday list.
 - FRED attribution MUST appear wherever FRED data is shown.
-- The ICE BofA HY spread (`BAMLH0A0HYM2`) MUST be shown only as the current value plus a short
-  sparkline, never as a full series or download.
+- Only data the site may publicly display MUST be fetched: public-domain or citation-only FRED
+  series. Licensed data (ICE BofA, S&P, Nasdaq, market-data vendors on free plans) MUST NOT be
+  fetched, stored or shown. Those signals (`spy`, `aiTrade`, `hySpread`) are human-read: entered
+  by the owner as a score, trend, descriptive note (no copied figures) and chart link. They expire
+  after the configured period (7 days) and then render stale.
+- Human readings MUST NOT be produced by scraping or by an LLM reading third-party pages.
 
 Rationale: the tone is meme-y, but the honesty underneath is the product. A number without a
 receipt is just another hot take.
@@ -65,7 +70,7 @@ drift silently.
 - There MUST be no server runtime, API routes, database, auth or paid service.
 - Data MUST be JSON (`data/latest.json`, `data/history.json`) committed to the `data` branch by a
   GitHub Actions cron.
-- `FRED_API_KEY` and the market-feed key MUST stay in GitHub Actions secrets. No key, and no request
+- `FRED_API_KEY` and the deploy token MUST stay in GitHub Actions secrets. No key, and no request
   that needs one, may reach the client bundle.
 - Analytics MUST be Cloudflare Web Analytics only, with no cookies and no third-party trackers.
 
@@ -98,7 +103,8 @@ publish garbage.
   MUST appear on every view and every share or OG card.
 - v1 MUST have no monetization (tips, donations, ads, affiliate links).
 - The public site MUST NOT show personal holdings, balances or account data.
-- Before launch, the chosen market feed's terms MUST be confirmed to allow public display.
+- Before launch, every fetched source's terms MUST be confirmed to allow public display (checked
+  2026-12-09 for the FRED series in use).
 
 Rationale: the joke only works if it can't be mistaken for advice or for a real person's words.
 
@@ -180,8 +186,9 @@ owns what ships.
   - Playwright for the 390px layout, card flips and accessibility checks.
 - **Data**
   - FRED series `DGS2`, `DFEDTARU`, `CPIAUCSL`, `DGS10`, `T10YIE`, `DFII10`, `DCOILBRENTEU`,
-    `BAMLH0A0HYM2` and `PAYEMS`, plus the FRED release-dates API.
-  - One market feed: Stooq, Finnhub or Twelve Data.
+    and `PAYEMS`, plus the FRED release-dates API.
+  - No market feed. `spy`, `aiTrade` and `hySpread` are human-read through `workflow_dispatch`
+    inputs stored in `data/human.json`.
   - FOMC dates come from a static yearly list; US market holidays come from a static list.
 - **Hosting**
   - Cloudflare Pages, with the domain on Cloudflare Registrar.
@@ -216,5 +223,6 @@ Adding any of the following is a constitution amendment:
 - Reviews MUST check compliance on every PR.
 - Runtime agent guidance lives in `CLAUDE.md`. It MUST NOT contradict this file.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-09 | **Last Amended**: 2026-12-09 (1.1.0: principle 10
-expanded for the software factory; I0 exemption; share cards moved into the MVP via PRD §10)
+**Version**: 1.2.0 | **Ratified**: 2026-12-09 | **Last Amended**: 2026-12-09 (1.2.0: principle 2
+expanded with human-read signals and the licensed-data ban; market feed removed. 1.1.0: principle
+10 expanded for the software factory; I0 exemption; share cards moved into the MVP via PRD §10)

@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-09
 
-**Status**: Draft
+**Status**: Approved by the operator (2026-12-09)
 
 **Input**: User description: "Scoring engine: turn raw signal readings into the scored board (scores, statuses, index, zone, verdict), with all tuning in config and a Dec 8 golden fixture."
 
@@ -40,6 +40,11 @@
 | aiTrade (rel20 = basket − SPY 20d return, pp; dd = % off 52-week high) | rel20 > +3 and dd ≤ 5 | rel20 > 0 and dd ≤ 10 | else | rel20 < 0 and dd > 15 | rel20 < −3 and dd > 25 |
 | hySpread (%) | < 3.0 | [3.0, 4.0) | [4.0, 5.0] | (5.0, 6.5] | > 6.5 |
 | jobs (3-month average Δ, k) | — | — | always 0; Improving toward [100, 250] by ≥ 15k | — | — |
+
+### Session 2026-12-09b (data licensing: human-read signals)
+
+- Q: There's no licensed source for `spy`, `aiTrade` or `hySpread`. → A: They are human-read (PRD §5, constitution 1.2.0). A human reading is `{score, trend: toward|flat|away, note, link, readAt}`, validated by the schema: an https link, a note of at most 120 characters, and no `%` or decimal figures in the `hySpread` note. Improving iff score ≤ 0 and trend = toward. Stale iff now ≥ readAt + 7 days. They have no `spark` or `value20d`. Their band and rule tables stay in config as the owner's reading guide, shown on the card back.
+- Q: Does the Dec 8 golden test change? → A: No. The fixture's human readings are spy +1 (flat), aiTrade −1 (away) and hySpread 0 (toward), giving the same 45 and 2/3/2/3.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -140,7 +145,7 @@ As a visitor, I can trust that a stale reading is flagged. When history exists, 
 - **FR-002**: The system MUST compute each signal's status using the PRD §6 first-match order (Pending → Bullish → Bearish → Improving → Neutral), with the 48-hour Tier-1 window taken from the event calendar and an injected clock.
 - **FR-003**: The system MUST compute the index as `round((Σ score_i × weight_i + 2) / 4 × 100)` over the scored signals, and the zone from the PRD §4 ranges.
 - **FR-004**: The system MUST compute the next-quarter verdict from the PRD §6 table (first match wins), including the counts per status, the reason text and the quarter label.
-- **FR-005**: The system MUST apply overrides from config (a signal score or the verdict) only before their expiry, and expose each active override with its date.
+- **FR-005**: The system MUST apply overrides from config (a signal score or the verdict) only before their expiry, and expose each active override with its date. It MUST score human-read signals (`spy`, `aiTrade`, `hySpread`) from their human reading: score as entered, Improving from the entered trend, `stale` when now ≥ `readAt` + the configured expiry (7 days), and `source.kind = "human"` with the chart link and read date.
 - **FR-006**: The system MUST derive `stale` from the observation date and the trading-day calendar (daily series: more than 2 US trading days old; monthly series: a scheduled release is more than 2 trading days past and the observation hasn't advanced), using the holiday list and release calendar from config.
 - **FR-007**: The system MUST derive `delta1d`, `trend20d`, `spark` (last 5 values) and `lastFlip` from history when history exists, and return `null` for each when it does not.
 - **FR-008**: The system MUST keep all thresholds, bands/rules, `minMove`, weights, copy, parody posts, zones, playbook lines, the verdict reason template, events and overrides in config. Config validation MUST fail when the weights don't sum to 10000 bp, a band table leaves a gap, or a rules list lacks its catch-all.
@@ -181,6 +186,7 @@ As a visitor, I can trust that a stale reading is flagged. When history exists, 
   - Weighted sum: 0.10 + 0.15 − 0.15 − 0.10 − 0.10 − 0.10 = −0.20, so index 45. "Dec 9 and 10 can flip two" refers to `fedPath` and `cpi`. The fixture history gives `trend20d` = 6 (PRD §7).
 - **Counts.** The verdict counts cover the 9 scored signals plus `jobs`. They include Bullish, Improving, Pending and Bearish; Neutral is reported as its own `neutral` count of 0 or more, and event tiles are never counted.
 - **How Improving is tested.** "Moved toward the bullish line" is measured as `|value_now − bullLine| < |value_20d − bullLine|` for one-sided bands. For two-sided `breakeven10`, the distance is measured to the 2.0–2.3% target range.
+- **Human-read inputs.** `spy`, `aiTrade` and `hySpread` come from `data/human.json` (written by 004's manual inputs), never from a fetch.
 - **Who builds what.** The `fedPath` reading is the PRD proxy `DGS2 − DFEDTARU`, mapped to "hikes priced". Its exact mapping to hikes is a config table. 004 computes the raw readings; this slice only scores them.
 - **Hub-owned contract.** `lib/schema.ts` and the fixture shape come from the I0 walking skeleton (hub-owned). Changing either goes through `hub-requests.md`.
 - **Rounding.** Weights are stored as integer basis points that sum to 10000, and the raw sum is computed in integers so float error can't move .5 cases. Half rounds up: raw +0.10 gives 52.5, which rounds to 53, and raw −0.10 gives 47.5, which rounds to 48.

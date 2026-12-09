@@ -1,7 +1,8 @@
 # The Naive Index — product spec
 
 > A one-page meme dashboard. Every "the market will rip when…" take from X and Facebook gets pinned to a corkboard, checked against real data every 2 hours, and summed into one 0–100 needle.
-> Status: v1.0 spec, Dec 8, 2026. Personal side project. Not financial advice.
+> Status: v1.1 spec, Dec 9, 2026 (human-read signals, §5 and §7).
+> Previously v1.0, Dec 8, 2026. Personal side project. Not financial advice.
 > Design reference (Claude Design canvas): https://claude.ai/artifact/6jTedspBnjFeNzocUx5Syv
 
 ---
@@ -122,13 +123,25 @@ Each signal scores **−2 … +2**. All thresholds, weights, copy and parody pos
 | `breakeven10` | 10Y inflation expectations | FRED `T10YIE` | 2.0–2.3% | >2.6%, or <2.0% (recession scare) | 10% |
 | `realYield` | Real yield (10Y TIPS) | FRED `DFII10` | <2.0% | >2.5% | 10% |
 | `brent` | Brent oil | FRED `DCOILBRENTEU` | <$90 | >$105 | 10% |
-| `spy` | SPY higher lows | Market feed, daily bars | Higher lows, above 50-wk MA | Lower low (below the last swing low) | 15% |
-| `aiTrade` | AI trade (NVDA, MSFT, AVGO, SMH) | Market feed | Basket beats SPY over 20d, near highs | Basket lags SPY, >15% off highs | 10% |
-| `hySpread` | HY credit spreads | FRED `BAMLH0A0HYM2` | <4% | >5% | 5% |
+| `spy` | SPY higher lows | **Human-read** (see below) | Higher lows, above 50-wk MA | Lower low (below the last swing low) | 15% |
+| `aiTrade` | AI trade (NVDA, MSFT, AVGO, SMH) | **Human-read** | Basket beats SPY over 20d, near highs | Basket lags SPY, >15% off highs | 10% |
+| `hySpread` | HY credit spreads | **Human-read** (ICE BofA HY OAS, read on a public chart) | <4% | >5% | 5% |
 | `jobs` | Jobs (payrolls, 3-mo avg) | FRED `PAYEMS` | Context only (two-sided) | — | 0% |
 | `fomc` / `cpiDate` | Event tiles | Fed calendar (static yearly list), FRED release dates | Always shown as Pending inside the 48h window | — | 0% |
 
 The full −2…+2 band table per signal goes in config. The middle bands sit between the Bullish and Bearish lines above.
+
+**Human-read signals (`spy`, `aiTrade`, `hySpread`).** No free data source allows public display of these, as checked on 2026-12-09:
+- Twelve Data, Tiingo and Alpha Vantage free plans are internal or personal use only.
+- S&P 500 and NASDAQ-100 on FRED need the index owner's written permission.
+- ICE BofA's `BAMLH0A0HYM2` says "Reproduction of this data in any form is prohibited" without ICE's permission.
+
+So the owner reads them by eye on a public chart and enters each one through the refresh workflow's manual inputs:
+- `score` (−2…+2) and `trend` (toward bull / flat / away);
+- a short note that describes, never copies, figures (e.g. "Higher low held, above the 50-wk MA");
+- a link to the public chart as the receipt.
+
+The pipeline never fetches or stores their data. A human reading expires after 7 days (config) and then shows as stale. The card says "READ BY A HUMAN · <date>" instead of a data source.
 
 **Copy per signal** (config fields):
 ```ts
@@ -185,16 +198,16 @@ index = round((raw + 2) / 4 × 100)     // 0 … 100
   - Every 2h, 9:30am–4pm ET, weekdays, plus one run after the close.
   - Every run is idempotent.
 - **Pipeline:**
-  1. Fetch the data (FRED and the market feed).
+  1. Fetch the data (FRED only; human-read signals come from `data/human.json`).
   2. Score the signals and build the verdict.
   3. Write `latest.json` and append to `history.json`.
   4. Render the share PNGs (section 8).
   5. Commit to the `data` branch.
   6. Trigger a Cloudflare Pages deploy.
 - **Calendar:** FOMC dates are a static list for the year. CPI and jobs dates come from the FRED release-dates API. A US market-holiday list drives the staleness check.
-- **Keys:** `FRED_API_KEY` and the market-feed key are stored as GitHub Actions secrets. They never reach the client.
-- **Market feed:** Stooq CSV (no key) or Finnhub/Twelve Data free tier. **Check the terms allow public display before launch.**
-- **Licensing:** FRED requires attribution. ICE BofA spreads can only be redistributed in limited form, so show the current value plus a short sparkline only.
+- **Keys:** `FRED_API_KEY` (and the Cloudflare deploy token) are stored as GitHub Actions secrets. They never reach the client.
+- **Market feed:** none. See the human-read signals in §5. A manual `workflow_dispatch` run takes one signal's `score`, `trend`, `note` and `link`, validates them, writes `data/human.json` on the `data` branch and rebuilds.
+- **Licensing:** FRED requires attribution ("This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis."). Only public-domain or citation-only FRED series are fetched. ICE, S&P and Nasdaq data are never fetched, stored or shown.
 - **Failure handling:**
   - If a fetch fails, keep the last value and mark the tile stale.
   - The job fails loudly (non-zero exit), but the site keeps serving the previous JSON.

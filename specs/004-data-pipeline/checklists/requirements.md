@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain (1 open: market feed choice, asked to the operator)
+- [x] No [NEEDS CLARIFICATION] markers remain (market feed resolved 2026-12-09: human-read signals)
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)

@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-09
 
-**Status**: Draft
+**Status**: Approved by the operator (2026-12-09)
 
 **Input**: User description: "Fetch real data on a schedule, score it with the engine, write latest.json and history.json to the data branch, refresh the share images, and redeploy the static site, failing loudly but always serving the last good data."
 
@@ -24,6 +24,12 @@
 - Q: FRED attribution. → A: The footer (002) and the cards (005) show "This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis."
 - Q: Which 9:30 data? → A: A 9:30 run reads the previous close for FRED series and for daily bars.
 
+### Session 2026-12-09b (data licensing: human-read signals)
+
+- Q: Market feed? → A: None. Twelve Data, Tiingo and Alpha Vantage free plans forbid public display. S&P and Nasdaq on FRED, and ICE BofA `BAMLH0A0HYM2`, need the owner's written permission. `spy`, `aiTrade` and `hySpread` become human-read. US3-AS3/AS4 now cover the manual input path; the SPY and AI-trade computations are removed. This supersedes the earlier ICE-history answer, since no ICE data is stored at all.
+- Q: How does the owner enter readings? → A: `refresh.yml` takes `workflow_dispatch` inputs: `signal` (choice: spy/aiTrade/hySpread), `score` (choice: −2…+2), `trend` (choice: toward/flat/away), `note` (string) and `link` (string). Run it from the Actions tab or with `gh workflow run refresh.yml -f signal=spy -f score=1 -f trend=flat -f note="…" -f link="…"`. Inputs are read from `${{ inputs.* }}` through `env:`, never interpolated into `run:` scripts (script-injection guard). Scheduled runs keep the existing human readings.
+- Q: Could an LLM agent fetch these values? → A: No (constitution principle 2). It would still reproduce licensed data, scraping breaks the source sites' terms, and a model can misread a number, which breaks the receipt.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The board updates itself (Priority: P1)
@@ -36,7 +42,7 @@ Every 2 hours during US market hours on weekdays, plus once after the close, the
 
 **Acceptance Scenarios**:
 
-1. **Given** valid source data, **When** the pipeline runs, **Then** it fetches every FRED series and the market feed, builds the board with the scoring engine, writes `latest.json`, appends one entry to `history.json`, renders the share images, commits to the `data` branch and triggers a site deploy. (check: unit)
+1. **Given** valid source data, **When** the pipeline runs, **Then** it fetches every FRED series, reads `data/human.json`, builds the board with the scoring engine, writes `latest.json`, appends one entry to `history.json`, renders the share images, commits to the `data` branch and triggers a site deploy. (check: unit)
 2. **Given** the schedule, **When** it is evaluated in US Eastern time across a daylight-saving change, **Then** runs happen at about 9:30, 11:30, 13:30 and 15:30 ET plus one after 16:00 ET on weekdays that are not market holidays, and at no other times. (check: unit)
 3. **Given** a full run against live sources on the CI runner, **When** it completes, **Then** the whole job takes less than 2 minutes. (check: manual)
 4. **Given** the same inputs, **When** the pipeline runs twice in the same schedule slot, **Then** `latest.json` is byte-identical (`asOf` is the slot time, not the wall-clock time) and the second run produces no new commit. (check: unit)
@@ -71,8 +77,8 @@ The readings that feed the engine are computed correctly from raw source data, e
 
 1. **Given** the raw CPI index series, **When** the CPI reading is computed, **Then** it is the year-over-year % change of the latest print, and the "falling for 2 prints" trend is derived from the last 3 prints. (check: unit)
 2. **Given** `DGS2` and `DFEDTARU`, **When** the Fed-path reading is computed, **Then** it is the PRD proxy (2Y minus the upper target), mapped to "hikes priced" using the config table. (check: unit)
-3. **Given** SPY daily bars, **When** the SPY reading is computed, **Then** it reports the latest close, the last swing low, whether that low is higher than the previous one, and the position against the 50-week moving average. (check: unit)
-4. **Given** daily bars for NVDA, MSFT, AVGO, SMH and SPY, **When** the AI-trade reading is computed, **Then** it reports the basket's 20-day return against SPY's and its distance from the basket's high. (check: unit)
+3. **Given** a manual run with inputs `signal=spy score=1 trend=flat note="Higher low held" link=https://…`, **When** it completes, **Then** `data/human.json` holds that reading with `readAt` set to the run time, the board is rebuilt and deployed, and the other human readings are unchanged. (check: unit)
+4. **Given** a manual run with invalid input (non-https link, a note over 120 characters, a figure such as "3.1%" in a `hySpread` note), **When** it validates, **Then** nothing is written or deployed, and the run fails with the reason. (check: unit)
 5. **Given** `PAYEMS`, **When** the jobs reading is computed, **Then** it is the 3-month average of monthly payroll changes. (check: unit)
 
 ---
@@ -107,7 +113,7 @@ The Fed calendar, the CPI and jobs release dates, and the market holidays that d
   - Because CI cron is UTC-only, frequent UTC crons cover both DST offsets.
   - A pure `shouldRun(nowUtc, lastSlot)` gate picks the nearest unserved slot within ±45 minutes; otherwise the run exits 0 without doing anything.
   - Runs never overlap (concurrency group).
-- **FR-002**: The pipeline MUST fetch these FRED series: `DGS2`, `DFEDTARU`, `CPIAUCSL`, `DGS10`, `T10YIE`, `DFII10`, `DCOILBRENTEU`, `BAMLH0A0HYM2` and `PAYEMS`, plus the CPI and jobs release dates. It MUST fetch daily bars for SPY, NVDA, MSFT, AVGO and SMH from the market feed. Fetches MUST use timeouts and a bounded retry.
+- **FR-002**: The pipeline MUST fetch these FRED series: `DGS2`, `DFEDTARU`, `CPIAUCSL`, `DGS10`, `T10YIE`, `DFII10`, `DCOILBRENTEU` and `PAYEMS`, plus the CPI and jobs release dates. Fetches MUST use timeouts and a bounded retry. It MUST NOT fetch any licensed data (ICE BofA, S&P, Nasdaq, market-data vendors). Human-read signals MUST come only from `data/human.json`, written by a manual `workflow_dispatch` run with typed inputs (`signal` choice, `score` choice −2…+2, `trend` choice, `note`, `link`) that are validated before anything is written.
 - **FR-003**: The pipeline MUST compute each signal's reading from the raw data (value, display, note, as-of date, value 20 days earlier), following the PRD §5 definitions.
 - **FR-004**: The pipeline MUST validate every reading. If a fetch fails or a value is invalid, it MUST keep that signal's previous reading (with its original observation date, read from the `data` branch's `latest.json`) and continue with the others. `stale` is derived by 001's calendar rule, not set by the fetcher. The run record lists the failed sources.
 - **FR-005**: The pipeline MUST build the board with the scoring engine (001), applying active overrides, then validate it against the schema and write `latest.json`. It MUST append one compact entry per slot to `history.json`. Entries contain `index`, `zone`, counts, and each signal's `score` and `status`, but never the `hySpread` value or spark (ICE licensing).
@@ -119,7 +125,7 @@ The Fed calendar, the CPI and jobs release dates, and the market holidays that d
   4. commit the changed `data/*.json` files to the `data` branch.
   PNGs are build artifacts and are never committed. Pushes to `main` run the same build and deploy.
 - **FR-008**: On a source failure, the job MUST still commit and deploy the partial board, then fail with a non-zero exit. If schema validation fails or a secret is missing, nothing is committed or deployed, and the job fails. A deploy failure also fails the job. The previously deployed site MUST keep serving the last good data.
-- **FR-009**: The secrets (`FRED_API_KEY`, the market-feed key, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`) MUST be read only from CI secrets. They MUST never be written to any file, log, error message (fetch errors redact `api_key` from URLs) or client bundle.
+- **FR-009**: The secrets (`FRED_API_KEY`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`) MUST be read only from CI secrets. They MUST never be written to any file, log, error message (fetch errors redact `api_key` from URLs) or client bundle.
 - **FR-010**: A complete scheduled run MUST finish in under 2 minutes of workflow time. Budget: fetch, score and render ≤ 60 s; cached install ≤ 20 s; build and deploy ≤ 40 s.
 
 ### Key Entities
@@ -141,11 +147,11 @@ The Fed calendar, the CPI and jobs release dates, and the market holidays that d
 
 ## Assumptions
 
-- **Market feed.** `[NEEDS CLARIFICATION: Which market feed: Stooq CSV (no key, terms for public display unclear), Finnhub free tier (key, attribution required) or Twelve Data free tier (key, 800 calls/day)? Principle 7 requires that the terms allow public display before launch.]`
+- **Market feed.** None (resolved 2026-12-09). `spy`, `aiTrade` and `hySpread` are human-read, because no free source allows public display.
 - **How data reaches the site.** The deploy builds the site with the `data` branch files copied into `data/` before the static build. Hosting is Cloudflare Pages, triggered by a deploy hook or a direct upload from the job.
 - **Events and holidays.** FOMC dates for 2026–2027 and the US market holidays are static lists in config, owned by 001.
 - **History source.** Each reading's 20-trading-day-earlier value comes from the fetched series itself, so the first run is complete. `delta1d` and `trend20d` come from `history.json` and stay `null` until enough entries exist.
-- **Licensing.** The ICE BofA HY series is stored only as the values the receipt and sparkline need, not as a full series.
+- **Licensing.** No licensed series is fetched or stored. Every fetched FRED series is public domain or citation-only (checked on 2026-12-09).
 
 ## Out of Scope
 
