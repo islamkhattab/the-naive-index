@@ -22,7 +22,7 @@ It exports `pipeline` with `satisfies PipelineConfig`. The zod schema `PipelineC
   },
   schedule: { slotsET: ["09:30", "11:30", "13:30", "15:30", "16:30"], windowMinutes: 45 },
   readings: {               // display and note copy, operator-tunable
-    fedPath:     { decimals: 1, labels: [ /* { max, label } ascending; last has no max */ ], note: "20 days ago: {display20d}" },
+    fedPath:     { decimals: 1, labels: [ /* { max, maxInclusive?, label } ascending; last has no max */ ], note: "20 days ago: {display20d}" },
     cpi:         { decimals: 1, display: "{value}%", note: "Next print {nextRelease}" },
     yield10:     { decimals: 2, display: "{value}%", note: "20 days ago: {display20d}" },
     breakeven10: { decimals: 2, display: "{value}%", note: "20 days ago: {display20d}" },
@@ -39,7 +39,7 @@ Rules enforced by the unit test:
 - Every series is one of the 8 permitted ids; no other host or series appears.
 - `range[0] < range[1]`.
 - `slotsET` is sorted `HH:MM`.
-- The `fedPath.labels` maxima ascend.
+- The `fedPath.labels` maxima ascend, and each edge is a fedPath band edge with the same inclusivity (labels default to inclusive).
 - Note templates use only the tokens `{display20d}`, `{nextRelease}`, `{value}`, `{signed}`.
 
 The copy is a proposed default. The operator can change any string here with no code change.
