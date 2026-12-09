@@ -26,7 +26,8 @@ export function SignalCard({ card, copy }: { card: CardModel; copy: EvidenceCopy
   const { signal: s, config: c, variant } = card;
   const labelId = `label-${s.id}`;
   const backId = `back-${s.id}`;
-  const stale = s.stale;
+  const unread = card.asOfLabel === null;
+  const stale = s.stale || unread;
   const src = s.source;
 
   const face = "[grid-area:1/1] min-w-0 motion-safe:transition-[opacity,transform,visibility] motion-safe:duration-300";
@@ -72,7 +73,7 @@ export function SignalCard({ card, copy }: { card: CardModel; copy: EvidenceCopy
           {stale && (
             <p className="flex items-start gap-1.5 border-b-2 border-dashed border-ink pb-1 font-mono text-xs font-bold">
               <span aria-hidden="true">{copy.staleGlyph}</span>
-              <span>{fill(copy.stale, { date: card.asOfLabel })}</span>
+              <span>{unread ? copy.notReadYet : fill(copy.stale, { date: card.asOfLabel ?? "" })}</span>
             </p>
           )}
           <div className="flex items-start justify-between gap-2">
@@ -85,7 +86,7 @@ export function SignalCard({ card, copy }: { card: CardModel; copy: EvidenceCopy
           {variant === "human" ? (
             <>
               <p className="font-mono text-xs font-bold">
-                {fill(copy.humanReadRow, { label: site.humanReadLabel, date: card.readAtLabel ?? "" })}
+                {fill(copy.humanReadRow, { label: site.humanReadLabel, date: card.readAtLabel ?? copy.notReadYet })}
               </p>
               <p className="text-base font-semibold break-words">{s.display}</p>
               <p className="text-sm break-words">{s.note}</p>
@@ -110,10 +111,16 @@ export function SignalCard({ card, copy }: { card: CardModel; copy: EvidenceCopy
           <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 border-t-2 border-dashed border-ink pt-1">
             {src.kind === "human" ? (
               <>
-                <a href={src.url} className={LINK}>
-                  {copy.chartLink} {copy.linkGlyph}
-                </a>
-                <span className="font-mono text-xs">{fill(copy.goodUntil, { date: card.expiresLabel ?? "" })}</span>
+                {src.url ? (
+                  <a href={src.url} className={LINK}>
+                    {copy.chartLink} {copy.linkGlyph}
+                  </a>
+                ) : (
+                  <span className="inline-flex min-h-11 items-center font-mono text-sm">{src.name}</span>
+                )}
+                {card.expiresLabel && (
+                  <span className="font-mono text-xs">{fill(copy.goodUntil, { date: card.expiresLabel })}</span>
+                )}
               </>
             ) : (
               <>
@@ -124,7 +131,7 @@ export function SignalCard({ card, copy }: { card: CardModel; copy: EvidenceCopy
                 ) : (
                   <span className="inline-flex min-h-11 items-center font-mono text-sm">{src.name}</span>
                 )}
-                <span className="font-mono text-xs">{fill(copy.asOf, { date: card.asOfLabel })}</span>
+                <span className="font-mono text-xs">{card.asOfLabel ? fill(copy.asOf, { date: card.asOfLabel }) : copy.notReadYet}</span>
               </>
             )}
           </div>

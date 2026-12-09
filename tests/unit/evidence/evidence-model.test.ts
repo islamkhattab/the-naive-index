@@ -163,3 +163,19 @@ describe("allStale", () => {
     expect(allStale([{ ...sig("jobs"), stale: true }, sig("cpi")])).toBe(false);
   });
 });
+
+describe("never-read signals (nullable asOf)", () => {
+  it("gives null labels without crashing", () => {
+    const spy = {
+      ...sig("spy"),
+      asOf: null,
+      stale: true,
+      source: { kind: "human" as const, name: "Read by a human", url: "https://example.com/c", readAt: null, expiresAt: null },
+    };
+    const card = groupSignals([spy], configs, { copy, boardAsOf: board.asOf })[0].cards[0];
+    expect(card.asOfLabel).toBeNull();
+    expect(card.readAtLabel).toBeNull();
+    expect(card.expiresLabel).toBeNull();
+    expect(copy.notReadYet).toBe("Not read yet");
+  });
+});

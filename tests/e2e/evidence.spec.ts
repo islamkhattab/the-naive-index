@@ -307,6 +307,22 @@ test.describe("US4 mobile evidence", () => {
   });
 });
 
+test("never-read human signal renders 'Not read yet' as stale, with no link", async ({ page }) => {
+  const spy = fixture.signals.find((s) => s.id === "spy")!;
+  await renderVariant(
+    page,
+    variantCard("spy", {
+      asOf: null,
+      stale: true,
+      source: { ...spy.source, kind: "human", name: "Read by a human", url: "" as never, readAt: null, expiresAt: null },
+    }),
+  );
+  const front = page.locator("#card-spy [data-face=front]");
+  await expect(front).toContainText("Not read yet");
+  await expect(front).toHaveCSS("background-color", "rgb(226, 217, 195)");
+  await expect(front.getByRole("link")).toHaveCount(0);
+});
+
 // ---------- polish ----------
 
 test.describe("edge cases", () => {

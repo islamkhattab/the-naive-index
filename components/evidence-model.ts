@@ -18,7 +18,7 @@ export type CardModel = {
   globalIndex: number;
   tiltDeg: number;
   weightLabel: string;
-  asOfLabel: string;
+  asOfLabel: string | null; // null: never read
   countdown: string | null;
   readAtLabel: string | null;
   expiresLabel: string | null;
@@ -149,10 +149,10 @@ export function groupSignals(
         globalIndex: globalIndex++,
         tiltDeg: tiltFor(s.id, copy.tiltMaxDeg),
         weightLabel: weightLabel(s, config, copy),
-        asOfLabel: formatDate(s.asOf),
+        asOfLabel: s.asOf ? formatDate(s.asOf) : null,
         countdown: variant === "event" && s.nextEventAt ? formatCountdown(boardAsOf, s.nextEventAt, copy.countdown) : null,
-        readAtLabel: s.source.kind === "human" ? formatDateTimeET(s.source.readAt) : null,
-        expiresLabel: s.source.kind === "human" ? formatDateTimeET(s.source.expiresAt) : null,
+        readAtLabel: s.source.kind === "human" && s.source.readAt ? formatDateTimeET(s.source.readAt) : null,
+        expiresLabel: s.source.kind === "human" && s.source.expiresAt ? formatDateTimeET(s.source.expiresAt) : null,
         threshold: last === null ? null : bullThreshold(config.scoring, last),
       };
     });
