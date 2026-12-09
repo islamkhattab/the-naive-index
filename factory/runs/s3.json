@@ -108,6 +108,13 @@
       "failures": [],
       "at": "2026-12-09T16:33:09.191Z",
       "station": "evaluator"
+    },
+    {
+      "branch": "s3-evidence",
+      "sha": "45fd0ccb035c2c6601ed3126c0a0a24994fb8ab8",
+      "result": "merged",
+      "at": "2026-12-09T21:17:26.253Z",
+      "station": "merge-queue"
     }
   ]
 }
