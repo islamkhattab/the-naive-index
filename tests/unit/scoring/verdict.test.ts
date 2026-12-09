@@ -46,6 +46,26 @@ describe("verdictFor: first match wins (PRD §6)", () => {
     expect(v(19, counts(0, 0, 0, 0), null)).toBe(L.bear);
     expect(v(20, counts(0, 0, 0, 0), null)).toBe(L.mixed);
   });
+  // TA10: rows whose order matters, where a later row would also match
+  it("Euphoria beats every other row, even a bear-looking count", () => {
+    expect(v(80, counts(0, 0, 0, 5), null)).toBe(L.euphoria);
+  });
+  it("Bull confirmed beats Bear in charge", () => {
+    expect(v(70, counts(4, 0, 0, 5), 1)).toBe(L.confirmed); // bearish ≥ 5 also holds
+    expect(v(10, counts(4, 0, 0, 1), 1)).toBe(L.confirmed); // index < 20 also holds
+  });
+  it("Leaning bull beats Bear in charge", () => {
+    expect(v(70, counts(3, 0, 0, 5), null)).toBe(L.leaning);
+    expect(v(10, counts(3, 0, 0, 0), null)).toBe(L.leaning);
+  });
+  it("Leaning bull-moderate beats Bear in charge", () => {
+    expect(v(70, counts(1, 5, 0, 5), null)).toBe(L.moderate); // 6 ≥ 5 + 1, and bearish ≥ 5
+    expect(v(10, counts(1, 1, 0, 1), null)).toBe(L.moderate); // index < 20 too
+    expect(v(70, counts(1, 4, 0, 5), null)).toBe(L.bear); // 5 < 6, so the bear row is reached
+  });
+  it("Bull confirmed needs the trend; without it Leaning bull takes the row", () => {
+    expect(v(70, counts(4, 0, 0, 5), 0)).toBe(L.leaning);
+  });
   it("Mixed otherwise", () => {
     expect(v(50, counts(0, 0, 0, 0, 10), null)).toBe(L.mixed);
   });

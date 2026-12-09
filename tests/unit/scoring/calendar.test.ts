@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import holidaysFile from "@/config/holidays.json";
 import {
   addDays,
@@ -85,6 +85,21 @@ describe("formatEventDate", () => {
     expect(formatEventDate("2026-12-09T19:00:00Z", false)).toBe("Dec 9");
     expect(formatEventDate("2026-12-10T13:30:00Z", true)).toBe("Dec 10, 8:30am");
     expect(formatEventDate("2026-12-09T19:00:00Z", true)).toBe("Dec 9, 2:00pm");
+  });
+});
+
+describe("formatEventDate: no hour part (SF10)", () => {
+  it("throws instead of printing NaN", () => {
+    const spy = vi.spyOn(Intl.DateTimeFormat.prototype, "formatToParts").mockReturnValue([{ type: "minute", value: "30" }]);
+    try {
+      expect(() => formatEventDate("2026-12-10T13:30:00Z", true)).toThrow(/no hour part/);
+    } finally {
+      spy.mockRestore();
+    }
+    expect(formatEventDate("2026-12-10T13:30:00Z", true)).toBe("Dec 10, 8:30am");
+  });
+  it("does not need the hour when the time is hidden", () => {
+    expect(formatEventDate("2026-12-10T13:30:00Z", false)).toBe("Dec 10");
   });
 });
 

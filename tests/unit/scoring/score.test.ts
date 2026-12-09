@@ -44,6 +44,55 @@ describe("scoreSignal: every band edge scores as the config states", () => {
   });
 });
 
+// TA1: the spec table (specs/001-scoring-engine/spec.md, "Starting band and rule tables") typed out by hand, so a
+// config edit that moves an edge fails here instead of being echoed back by a test that reads the same config.
+describe("scoreSignal: the literal edges of the spec table", () => {
+  const table: Record<string, Array<[number, number]>> = {
+    fedPath: [[-3, 2], [-2, 2], [-1.99, 1], [0.5, 1], [0.51, 0], [2.99, 0], [3, -1], [3.99, -1], [4, -2], [6, -2]],
+    yield10: [[3.99, 2], [4.0, 1], [4.49, 1], [4.5, 0], [5.0, 0], [5.01, -1], [5.5, -1], [5.51, -2]],
+    breakeven10: [
+      [2.1, 2], [2.25, 2], [2.26, 1], [2.3, 1], [2.31, 0], [2.6, 0], [2.61, -1], [2.8, -1], [2.81, -2],
+      [2.0, 1], [2.09, 1], [1.99, -1], [1.75, -1], [1.74, -2],
+    ],
+    realYield: [[1.49, 2], [1.5, 1], [1.99, 1], [2.0, 0], [2.5, 0], [2.51, -1], [3.0, -1], [3.01, -2]],
+    brent: [[74.99, 2], [75, 1], [89.99, 1], [90, 0], [105, 0], [105.01, -1], [120, -1], [120.01, -2]],
+  };
+  const inputName = (id: string) => (id === "fedPath" ? "hikes" : "value");
+  for (const [id, rows] of Object.entries(table)) {
+    it(`${id}: ${rows.length} literal points`, () => {
+      for (const [x, want] of rows) expect(scoreSignal(byId(id), { [inputName(id)]: x }), `${id} at ${x}`).toBe(want);
+    });
+  }
+});
+
+describe("scoreSignal: cpi edges and flat prints (TA2)", () => {
+  const cpi = byId("cpi");
+  const s = (yoy: number, yoyPrev: number, yoyPrev2: number) => scoreSignal(cpi, { yoy, yoyPrev, yoyPrev2 });
+
+  it("scores the yoy thresholds on the side the spec table states", () => {
+    expect(s(2.49, 2.6, 2.7)).toBe(2); // < 2.5 and falling 2 prints
+    expect(s(2.5, 2.6, 2.7)).toBe(1); // 2.5 itself is not < 2.5
+    expect(s(2.99, 3.1, 3.2)).toBe(1);
+    expect(s(3.0, 3.1, 3.2)).toBe(0); // 3.0 itself is not < 3.0
+    expect(s(4.0, 3.9, 3.8)).toBe(0); // 4.0 itself is not > 4.0
+    expect(s(4.01, 3.9, 3.8)).toBe(-1);
+    expect(s(5.0, 4.9, 4.8)).toBe(-1); // 5.0 itself is not > 5.0
+    expect(s(5.01, 4.9, 4.8)).toBe(-2);
+  });
+
+  it("a flat print is neither falling nor rising", () => {
+    expect(s(2.4, 2.4, 2.5)).toBe(0); // flat on the newest pair
+    expect(s(2.4, 2.5, 2.5)).toBe(0); // falling once, flat before that
+    expect(s(2.8, 2.8, 2.8)).toBe(0);
+    expect(s(4.5, 4.5, 4.4)).toBe(0); // above 4 but flat, not rising
+    expect(s(5.5, 5.5, 5.0)).toBe(0);
+  });
+
+  it("rejects a missing print", () => {
+    expect(() => scoreSignal(cpi, { yoy: 2.4, yoyPrev: 2.5 })).toThrow(/yoyPrev2/);
+  });
+});
+
 describe("scoreSignal: cpi rules", () => {
   const cpi = byId("cpi");
   const s = (yoy: number, yoyPrev: number, yoyPrev2: number) => scoreSignal(cpi, { yoy, yoyPrev, yoyPrev2 });

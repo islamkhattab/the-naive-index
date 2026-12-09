@@ -18,6 +18,19 @@ describe("checkSignalsConfig (FR-008)", () => {
     expect(has(checkSignalsConfig(c), /weights.*10000/i)).toBe(true);
   });
 
+  it("checks the weight total at its edges (TA6)", () => {
+    const withTotal = (total: number): SignalConfig[] => {
+      const c = copy();
+      find(c, "fedPath").weightBp += total - 10000;
+      return c;
+    };
+    expect(has(checkSignalsConfig(withTotal(10000)), /weights/i)).toBe(false);
+    expect(checkSignalsConfig(withTotal(9999))).toEqual(["weights sum to 9999 bp, expected 10000"]);
+    expect(has(checkSignalsConfig(withTotal(10001)), /sum to 10001/)).toBe(true);
+    expect(has(checkSignalsConfig(withTotal(9000)), /sum to 9000/)).toBe(true);
+    expect(has(checkSignalsConfig(withTotal(0)), /sum to 0/)).toBe(true);
+  });
+
   it("reports a band gap", () => {
     const c = copy();
     const y = find(c, "yield10").scoring as Extract<SignalConfig["scoring"], { kind: "bands" }>;

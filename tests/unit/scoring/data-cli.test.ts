@@ -3,7 +3,7 @@ import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSy
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import { runFixture } from "@/scripts/build-data";
+import { runFixture, unknownArgument } from "@/scripts/build-data";
 
 const tmp = () => mkdtempSync(join(tmpdir(), "naive-index-"));
 const golden = readFileSync("data/latest.json", "utf8");
@@ -50,6 +50,21 @@ describe("npm run data -- --fixture", () => {
     expect(r.stderr).toMatch(/live mode arrives with 004/);
   });
 
+  it("rejects an unknown argument and writes nothing (SF4)", () => {
+    const outDir = tmp();
+    const r = run("--fixture", "--out", outDir, "--fixtur");
+    expect(r.status).toBe(2);
+    expect(r.stderr).toMatch(/unknown argument "--fixtur"/);
+    expect(existsSync(join(outDir, "latest.json"))).toBe(false);
+  });
+
+  it("prints a stack for an error that is not a validation error (SF9)", () => {
+    const r = run("--fixture", "--fixture-dir", join(tmp(), "missing"), "--out", tmp());
+    expect(r.status).toBe(1);
+    expect(r.stderr).toMatch(/ENOENT/);
+    expect(r.stderr).toMatch(/\n\s+at /);
+  });
+
   it("exits 1 and writes nothing for an invalid fixture", () => {
     const dir = tmp();
     cpSync("data/fixtures/dec8", dir, { recursive: true });
@@ -57,10 +72,23 @@ describe("npm run data -- --fixture", () => {
     const outDir = tmp();
     const r = run("--fixture", "--fixture-dir", dir, "--out", outDir);
     expect(r.status).toBe(1);
+    expect(r.stderr).not.toMatch(/\n\s+at /); // a validation error is a message, not a stack
     expect(existsSync(join(outDir, "latest.json"))).toBe(false);
   });
 
   it("leaves data/latest.json untouched", () => {
     expect(readFileSync("data/latest.json", "utf8")).toBe(latestBefore);
+  });
+});
+
+describe("unknownArgument", () => {
+  it("accepts the known flags and their values", () => {
+    expect(unknownArgument(["--fixture", "--fixture-dir", "a", "--out", "b"])).toBeUndefined();
+    expect(unknownArgument([])).toBeUndefined();
+  });
+  it("names the first unknown token, including a stray positional", () => {
+    expect(unknownArgument(["--fixture", "--live"])).toBe("--live");
+    expect(unknownArgument(["--fixture", "extra"])).toBe("extra");
+    expect(unknownArgument(["--out", "x", "--oops", "--fixture"])).toBe("--oops");
   });
 });
