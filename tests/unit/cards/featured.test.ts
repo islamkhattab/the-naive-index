@@ -1,0 +1,53 @@
+import { describe, expect, it } from "vitest";
+import { pickFeaturedSignal } from "@/lib/featured";
+import type { Latest } from "@/lib/schema";
+import { allUnread, configs, dec8, noFlip, tieBoard } from "./fixtures";
+
+function clone(b: Latest): Latest {
+  return JSON.parse(JSON.stringify(b)) as Latest;
+}
+
+describe("pickFeaturedSignal", () => {
+  it("returns the lastFlip signal (Dec 8: yield10)", () => {
+    expect(pickFeaturedSignal(dec8, configs)?.id).toBe("yield10");
+  });
+  it("falls back to the largest |score| when there is no flip", () => {
+    const s = pickFeaturedSignal(noFlip, configs);
+    expect(s).not.toBeNull();
+    const max = Math.max(...noFlip.signals.filter((x) => x.score !== null).map((x) => Math.abs(x.score!)));
+    expect(Math.abs(s!.score!)).toBe(max);
+  });
+  it("breaks |score| ties by weightBp", () => {
+    expect(pickFeaturedSignal(tieBoard, configs)?.id).toBe("cpi");
+  });
+  it("breaks full ties by config order", () => {
+    const b = clone(tieBoard);
+    b.signals.find((s) => s.id === "cpi")!.score = 0;
+    b.signals.find((s) => s.id === "yield10")!.score = 0;
+    b.signals.find((s) => s.id === "fedPath")!.score = 2; // 1500
+    b.signals.find((s) => s.id === "spy")!.score = -2; // 1500, later in config
+    expect(pickFeaturedSignal(b, configs)?.id).toBe("fedPath");
+  });
+  it("skips a lastFlip signal that was never read", () => {
+    const b = clone(dec8);
+    b.signals.find((s) => s.id === "yield10")!.score = null;
+    const s = pickFeaturedSignal(b, configs);
+    expect(s).not.toBeNull();
+    expect(s?.id).not.toBe("yield10");
+  });
+  it("never returns event tiles or unread signals", () => {
+    for (const b of [dec8, noFlip, tieBoard]) {
+      const s = pickFeaturedSignal(b, configs)!;
+      expect(s.kind).not.toBe("event");
+      expect(s.score).not.toBeNull();
+    }
+  });
+  it("returns null when every scored signal is unread", () => {
+    expect(pickFeaturedSignal(allUnread, configs)).toBeNull();
+  });
+  it("does not mutate the board", () => {
+    const before = JSON.stringify(dec8);
+    pickFeaturedSignal(dec8, configs);
+    expect(JSON.stringify(dec8)).toBe(before);
+  });
+});
