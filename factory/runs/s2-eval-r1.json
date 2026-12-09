@@ -1,0 +1,15 @@
+{"stream":"s2","round":1,"verdict":"PASS",
+"checks":{"check":"pass (21 files, 355 tests)","e2e":"pass (92 passed, 6 skipped)","build":"pass"},
+"lighthouse":{"mobile":{"accessibility":100,"bestPractices":100,"seo":100,"performance":"not measurable by the tool (excludes perf); proxy: LCP 68ms, 4KB transfer, 12 requests, local unthrottled"},"desktop":{"accessibility":100,"bestPractices":100,"seo":100,"performance":"same proxy"}},
+"criteria":[
+{"id":"US1-AS1..4","met":true,"check":"e2e","evidence":"hero.spec.ts passes; gauge aria-label measured 'Patience-o-Meter: 45 of 100, 47 Tabs Open'"},
+{"id":"US1-AS3 poses","met":"needs-human","check":"screenshot","evidence":"five-pose visuals not inspected by me"},
+{"id":"US2","met":true,"check":"e2e","evidence":"hero.spec.ts tape tests pass; no overflow at 390"},
+{"id":"US3","met":true,"check":"e2e","evidence":"hero.spec.ts and skeleton.spec.ts pass"},
+{"id":"US4-AS1-3,5","met":true,"check":"e2e","evidence":"overflow/targets 390 and 768, motion, axe tests pass; my probe: scrollWidth 1280/1280 and 390/390, all visible targets >=44 (only the sr-only skip link is 1x1 until focused)"},
+{"id":"US4-AS4","met":true,"check":"lighthouse","evidence":"A11y 100 mobile and desktop; Performance only proxied"},
+{"id":"SC-001","met":true,"check":"browser","evidence":"1280x800: h1 bottom 113, verdict 550, gauge 652, mascot 760, all <800"},
+{"id":"focus/disclaimer","met":true,"check":"browser","evidence":"3px outline on skip link and SHARE; disclaimer present"},
+{"id":"tokens/red/handles","met":true,"check":"grep","evidence":"hex only in globals.css theme; pin red not used in components; no @handles in config"}],
+"failures":[],
+"notes":["T044 and T046 are unchecked in tasks.md and no hand-off doc exists.","ShareTrigger onOpen warning: onOpen is optional and unset by the page, default copy-link runs; build and 92 e2e pass, no runtime effect observed.","Lighthouse Performance score could not be run: chrome-devtools tool excludes it and an npx lighthouse run was denied. Needs a performance_start_trace or human run.","Reduced motion confirmed via the e2e test only; my emulation did not read back."]}

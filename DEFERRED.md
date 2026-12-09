@@ -35,3 +35,6 @@ One list. Each item says what it is, why it is deferred, where it came from and 
 
 ## Fixture board must not ship as live (s2 review SF10, owner s4)
 - The build parses whatever `data/latest.json` holds. s4 should fail the production build, or show a delayed banner, when `board.asOf` is older than a configured maximum.
+
+## Hero freshness marker (s2 review SF1/SF2, rejected as new scope for 002)
+- The hero chip shows only "UPDATED 2:00 PM ET · NEXT DROP SOON". It has no date, so after a dead cron it still looks current. Add the date when `asOf` isn't today (ET), and a "data delayed since <date>" state after a configured grace period. Consider an "N of M signals stale" note by the gauge. Take this up with s4 (pipeline health) or v1.1.
