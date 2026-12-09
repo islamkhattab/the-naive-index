@@ -40,7 +40,8 @@ export function redact(text: string): string {
   return text.replace(/(api_key=)[^&\s"'#)]*/g, `$1${REDACTED}`);
 }
 
-function scrub(text: string, apiKey: string): string {
+/** `redact`, then every occurrence of the raw key itself. */
+export function scrub(text: string, apiKey: string): string {
   const cleaned = redact(text);
   return apiKey === "" ? cleaned : cleaned.split(apiKey).join(REDACTED);
 }
@@ -50,6 +51,11 @@ const defaultSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(r
 const failed = (id: string, error: string): RawSeries => ({ id, status: "failed", observations: [], error });
 
 type Outcome = { body: unknown } | { error: string };
+
+function isAbort(error: unknown): boolean {
+  const name = error instanceof Error || error instanceof DOMException ? error.name : "";
+  return name === "TimeoutError" || name === "AbortError";
+}
 
 /** One GET with the timeout, retrying network errors, timeouts, 429 and 5xx. */
 async function getJson(url: string, deps: FetchDeps, cfg: FredConfig): Promise<Outcome> {
@@ -66,15 +72,15 @@ async function getJson(url: string, deps: FetchDeps, cfg: FredConfig): Promise<O
       if (!res.ok) return { error: `HTTP ${res.status}` };
       try {
         return { body: await res.json() };
-      } catch {
-        return { error: "response is not JSON" };
+      } catch (error) {
+        // The timeout signal also covers reading the body: an abort here is a timeout, and is retried.
+        if (!isAbort(error)) return { error: "response is not JSON" };
+        last = `timed out after ${cfg.timeoutMs} ms`;
       }
     } catch (error) {
-      const name = error instanceof Error ? error.name : "";
-      last =
-        name === "TimeoutError" || name === "AbortError"
-          ? `timed out after ${cfg.timeoutMs} ms`
-          : `network error: ${scrub(error instanceof Error ? error.message : String(error), deps.apiKey)}`;
+      last = isAbort(error)
+        ? `timed out after ${cfg.timeoutMs} ms`
+        : `network error: ${scrub(error instanceof Error ? error.message : String(error), deps.apiKey)}`;
     }
   }
   return { error: `${last} (after ${cfg.retries + 1} attempts)` };
@@ -110,6 +116,9 @@ export async function fetchReleaseDates(kind: "cpi" | "jobs", deps: FetchDeps): 
     api_key: deps.apiKey,
     file_type: "json",
     include_release_dates_with_no_data: "true",
+    // FRED defaults realtime_start to Jan 1 of the current year, which in January drops last year's
+    // releases; start at the oldest date the release window keeps.
+    realtime_start: isoDate(Date.parse(deps.now) - cfg.releases.keepPastDays * DAY_MS),
     sort_order: "desc",
     limit: String(cfg.releases.limit),
   });

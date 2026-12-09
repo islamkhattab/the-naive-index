@@ -31,7 +31,13 @@ const FILES = ["latest", "history", "human", "readings", "releases"] as const;
 function readOne<T>(dir: string, name: string, schema: z.ZodType<T>, fallback: T): T {
   const path = join(dir, `${name}.json`);
   if (!existsSync(path)) return fallback;
-  const parsed = schema.safeParse(JSON.parse(readFileSync(path, "utf8")));
+  let json: unknown;
+  try {
+    json = JSON.parse(readFileSync(path, "utf8"));
+  } catch (error) {
+    throw new Error(`${name}.json is not valid JSON: ${error instanceof Error ? error.message : String(error)}`);
+  }
+  const parsed = schema.safeParse(json);
   if (!parsed.success) throw new Error(`${name}.json is invalid: ${parsed.error.message}`);
   return parsed.data;
 }

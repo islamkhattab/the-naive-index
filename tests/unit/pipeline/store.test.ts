@@ -48,6 +48,12 @@ describe("readDataDir", () => {
     writeFileSync(join(dir, "history.json"), '{"not":"an array"}');
     expect(() => readDataDir(dir)).toThrow(/history\.json/);
   });
+
+  it("names the file when it is not JSON at all", () => {
+    const dir = tmp();
+    writeFileSync(join(dir, "readings.json"), "{ truncated");
+    expect(() => readDataDir(dir)).toThrow(/readings\.json is not valid JSON/);
+  });
 });
 
 describe("writeJsonStable / writeDataDir", () => {

@@ -18,7 +18,13 @@ export function ageInTradingDays(boardAsOf: string, now: string, closed: readonl
 export function checkFresh(opts: { dataDir: string; now: string }): { ok: boolean; ageTradingDays: number } {
   const path = join(opts.dataDir, "latest.json");
   if (!existsSync(path)) throw new Error(`${path} does not exist; nothing to prove fresh`);
-  const board = Latest.parse(JSON.parse(readFileSync(path, "utf8")));
+  let json: unknown;
+  try {
+    json = JSON.parse(readFileSync(path, "utf8"));
+  } catch (error) {
+    throw new Error(`latest.json is not valid JSON: ${error instanceof Error ? error.message : String(error)}`);
+  }
+  const board = Latest.parse(json);
   const ageTradingDays = ageInTradingDays(board.asOf, opts.now, holidays.closed);
   return { ok: ageTradingDays <= pipeline.freshness.maxTradingDays, ageTradingDays };
 }

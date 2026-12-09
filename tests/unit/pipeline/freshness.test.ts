@@ -47,6 +47,12 @@ describe("checkFresh", () => {
     const empty = mkdtempSync(join(tmpdir(), "tni-fresh-"));
     expect(() => checkFresh({ dataDir: empty, now: "2026-12-10T15:00:00Z" })).toThrow(/latest\.json/);
   });
+
+  it("names latest.json when it is not JSON", () => {
+    const dir = mkdtempSync(join(tmpdir(), "tni-fresh-"));
+    writeFileSync(join(dir, "latest.json"), "<html>");
+    expect(() => checkFresh({ dataDir: dir, now: "2026-12-10T15:00:00Z" })).toThrow(/latest\.json is not valid JSON/);
+  });
 });
 
 describe("npm run data -- --check-fresh", () => {

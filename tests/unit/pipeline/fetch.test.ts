@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { pipeline } from "@/config/pipeline";
-import { fetchAll, fetchReleaseDates, fetchSeries, redact, type FetchDeps } from "@/scripts/fetch";
+import { fetchAll, fetchReleaseDates, fetchSeries, redact, scrub, type FetchDeps } from "@/scripts/fetch";
 
 const KEY = "TEST_KEY_do_not_use_0123456789";
 const NOW = "2026-12-09T14:37:00Z";
@@ -32,6 +32,13 @@ describe("redact", () => {
       "https://x.test/a?series_id=DGS2&api_key=REDACTED&file_type=json",
     );
     expect(redact("https://x.test/a?api_key=abc")).toBe("https://x.test/a?api_key=REDACTED");
+  });
+});
+
+describe("scrub", () => {
+  it("removes the raw key anywhere, not only after api_key=", () => {
+    expect(scrub(`token ${KEY} leaked`, KEY)).toBe("token REDACTED leaked");
+    expect(scrub("nothing here", "")).toBe("nothing here");
   });
 });
 
@@ -107,6 +114,23 @@ describe("fetchSeries", () => {
     expect(JSON.stringify(r)).not.toContain("503");
   });
 
+  it("retries a timeout that fires while the body is being read", async () => {
+    const abortingBody = () =>
+      ({ status: 200, ok: true, json: async () => Promise.reject(new DOMException("The operation timed out.", "TimeoutError")) }) as unknown as Response;
+    const f = vi.fn().mockResolvedValueOnce(abortingBody()).mockResolvedValueOnce(ok(fixture("DGS10")));
+    const r = await fetchSeries("DGS10", deps(f as unknown as typeof fetch));
+    expect(r.status).toBe("ok");
+    expect(f).toHaveBeenCalledTimes(2);
+  });
+
+  it("reports a body-read timeout on the last attempt as timed out", async () => {
+    const f = vi.fn(async () => ({ status: 200, ok: true, json: async () => Promise.reject(new DOMException("aborted", "AbortError")) }) as unknown as Response);
+    const r = await fetchSeries("DGS10", deps(f as unknown as typeof fetch, { cfg: { ...pipeline.fred, retries: 1 } }));
+    expect(r.status).toBe("failed");
+    expect(r.error).toMatch(/timed out/);
+    expect(f).toHaveBeenCalledTimes(2);
+  });
+
   it("fails on a body that is not JSON", async () => {
     const r = await fetchSeries("DGS10", deps((async () => ok("<html>")) as unknown as typeof fetch));
     expect(r.status).toBe("failed");
@@ -136,9 +160,17 @@ describe("fetchReleaseDates", () => {
       api_key: KEY,
       file_type: "json",
       include_release_dates_with_no_data: "true",
+      realtime_start: "2026-08-11", // now minus keepPastDays (120)
       sort_order: "desc",
       limit: "24",
     });
+  });
+
+  it("in early January still asks for last year's releases (FRED's default realtime_start is Jan 1)", async () => {
+    const f = routed();
+    await fetchReleaseDates("jobs", deps(f, { now: "2027-01-05T14:37:00Z" }));
+    const url = new URL(String((f as unknown as ReturnType<typeof vi.fn>).mock.calls[0][0]));
+    expect(url.searchParams.get("realtime_start")).toBe("2026-09-07");
   });
 });
 
