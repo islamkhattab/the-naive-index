@@ -16,3 +16,7 @@ Record a problem here when the factory itself produced it: a wrong escalation, a
 ## 2026-12-09: a stream carried the hub ledger and blocked its own merge
 - **What happened:** s1 synced `factory/board.md` from mvp in an early hub sync. The ledger moved on mvp afterwards, so the merge queue hit a conflict on a file the stream never meant to change. The fix (re-sync the ledger on the branch) produced a new SHA, so the operator had to approve twice.
 - **Fix to the line:** hub syncs onto a stream never include `factory/**`. Before the merge queue runs, the hub checks `git diff --stat mvp <branch> -- factory/` and restores any factory file on the branch from mvp *before* asking the operator for approval, so the approved SHA is the one that merges.
+
+## 2026-12-09: hub edits to a file a stream replaces cause merge conflicts
+- **What happened:** the hub patched the I0 `components/Evidence.tsx` placeholder twice after s3 had branched. s3 rewrote the file, so the merge conflicted. The fix was to restore the placeholder to its branch-point version just before the merge.
+- **Fix to the line:** once a stream owns a placeholder file, the hub doesn't edit it. If a hub contract change breaks the placeholder, the hub loosens it in the smallest way outside that file. If it can't, it records the change in the stream's hub-requests so the stream's version absorbs it.
