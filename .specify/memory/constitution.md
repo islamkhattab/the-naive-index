@@ -139,16 +139,24 @@ Rationale: a loud design still has to be readable by everyone, including on a ph
 Rationale: the designs were sketched before the spec settled. One source of truth prevents
 arguments mid-weekend.
 
-### 10. Verification and Human-Held Git
+### 10. Verification, Independent Inspection and Branch-Scoped Git
 
 - A spec is done only when all of the following hold:
-  - `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` all pass;
-  - the page has been checked in a browser at 1280px and at 390px;
+  - `npm run check` (lint, typecheck, unit tests), `npm run e2e` and `npm run build` all pass;
+  - an independent, read-only evaluator agent has returned PASS for every acceptance criterion,
+    each backed by evidence it collected itself (test output, screenshots at 1280px and 390px,
+    Lighthouse); the agent that built a change MUST NOT grade it;
   - every PRD §12 acceptance check that applies is ticked.
-- `/speckit-plan` and `/speckit-tasks` MUST run in a fresh session after the spec is saved.
-- Agents MUST NOT stage, commit or push unless the human explicitly says so.
+- Every acceptance scenario in a spec MUST name its check (unit, e2e, screenshot, lighthouse or
+  manual).
+- `/speckit-plan` and `/speckit-tasks` MUST run in a fresh session after the spec is committed.
+- Agents MAY commit on stream branches and on the integration branch. Merging to `main`, pushing,
+  deploying, setting secrets and DNS changes MUST have the human's explicit OK.
+- Changes to the paths listed under `escalate` in `factory/config.json` MUST be reviewed by the
+  human before they merge. The factory method is described in `docs/factory/README.md`.
 
-Rationale: green tests are not proof the page works, and the human owns the history.
+Rationale: green tests are not proof the page works, a builder praises its own work, and the human
+owns what ships.
 
 ## Technology & Constraints
 
@@ -195,6 +203,8 @@ Adding any of the following is a constitution amendment:
 ## Governance
 
 - This constitution overrides every other practice in the repo.
+- The I0 walking skeleton is built without a spec and has no Constitution Check, but what it creates
+  MUST satisfy principles 2–8.
 - Every plan MUST pass a Constitution Check twice: before research and again after design. The
   check covers principles 1–10, Technology & Constraints and Left Out.
 - A deviation MUST be recorded in the plan's Complexity Tracking table, together with the simpler
@@ -206,4 +216,5 @@ Adding any of the following is a constitution amendment:
 - Reviews MUST check compliance on every PR.
 - Runtime agent guidance lives in `CLAUDE.md`. It MUST NOT contradict this file.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-09 | **Last Amended**: 2026-12-09
+**Version**: 1.1.0 | **Ratified**: 2026-12-09 | **Last Amended**: 2026-12-09 (1.1.0: principle 10
+expanded for the software factory; I0 exemption; share cards moved into the MVP via PRD §10)

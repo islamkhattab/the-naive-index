@@ -273,12 +273,12 @@ Repo layout:
 - Outro with author note and LinkedIn / X / GitHub links.
 - Cron pipeline.
 - OG card.
+- "Did this post age well?" and Daily receipt cards, plus the share sheet (moved from v1.1, 2026-12-09).
+- Stale states (the cron failure handling in §7 and the acceptance checks in §12 depend on them).
 - Footer.
 
 **v1.1:**
-- "Did this post age well?" and Daily receipt cards, plus the share sheet.
 - History chart with event markers.
-- Stale states.
 - `overrides.json` badge.
 
 **Later:**

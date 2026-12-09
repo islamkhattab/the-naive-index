@@ -6,6 +6,7 @@ A one-page meme dashboard. Parody "the market will rip when…" posts are pinned
 - Principles (binding): `.specify/memory/constitution.md`.
 - Designs: `docs/designs/The Naive Index-project/`. To view them, serve that folder with `python3 -I -m http.server` and open a `*.dc.html` file. Designs are guidance only. When a design disagrees with the PRD, the PRD wins.
 - Deferred work: `DEFERRED.md`.
+- How work is built (software factory: hub, stations, gates, model routing): `docs/factory/README.md`. Ledger: `factory/board.md`.
 
 ## Layout
 - `app/`: the page and the share sheet.
@@ -19,7 +20,10 @@ A one-page meme dashboard. Parody "the market will rip when…" posts are pinned
 ## Commands
 - `bash .claude/setup.sh`: run once per clone. It installs the Claude Code plugins listed in `.claude/settings.json`.
 - `npm run dev`: start the dev server.
-- `npm test`: run the tests.
+- `npm run check`: lint, typecheck and unit tests (about a minute, offline). Every station verifies against this.
+- `npm test`: unit tests only.
+- `npm run e2e`: Playwright, desktop and 390px.
+- `npm run screenshot`: PNGs at 1280 and 390 into `factory/evidence/`.
 - `npm run typecheck`
 - `npm run lint`
 - `npm run build`: static export to `out/`.
@@ -58,8 +62,9 @@ A one-page meme dashboard. Parody "the market will rip when…" posts are pinned
    - Red is for pins and yarn only.
    - Respect `prefers-reduced-motion`.
 9. **Secrets.** `FRED_API_KEY` and the market-feed key live only in GitHub Actions secrets. They never reach the client bundle.
-10. **Git.** Don't stage or commit unless the human says so. Never push.
+10. **Git.** Agents may commit on stream branches and on the `mvp` integration branch. Merging to `main`, pushing, deploying, secrets and DNS need the human's explicit OK. Changes to the `escalate` paths in `factory/config.json` always go to the human.
 11. **Verify before claiming done.**
-    - `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` all pass.
+    - `npm run check`, `npm run e2e` and `npm run build` all pass.
+    - A read-only evaluator agent, not the builder, has returned PASS with its own evidence.
     - Check UI changes in a browser at 1280px and at 390px, with no horizontal scroll.
     - Run Lighthouse through chrome-devtools: Performance ≥ 90, Accessibility ≥ 95.
