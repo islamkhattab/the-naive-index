@@ -47,6 +47,67 @@
       ],
       "at": "2026-12-09T16:23:11.710Z",
       "station": "evaluator"
+    },
+    {
+      "stream": "s3",
+      "round": 2,
+      "verdict": "FAIL",
+      "checks": {
+        "check": "pass",
+        "e2e": "fail",
+        "build": "pass"
+      },
+      "criteria": [],
+      "failures": [
+        "e2e: 4 fail (flip-back aria-label stays \"Flip: why it matters, Brent oil\" after flip, no \"Flip back to receipt\"; reduced-motion transition-property is \"all\", not none), desktop+mobile, deterministic in 3 runs"
+      ],
+      "at": "2026-12-09T16:30:32.861Z",
+      "station": "evaluator"
+    },
+    {
+      "stream": "s3",
+      "round": 3,
+      "verdict": "PASS",
+      "checks": {
+        "check": "pass",
+        "e2e": "pass",
+        "build": "pass"
+      },
+      "criteria": [
+        {
+          "id": "flip-a11y",
+          "met": true,
+          "check": "probe",
+          "evidence": "aria-label contains visible text both states; aria-expanded false->true"
+        },
+        {
+          "id": "reduced-motion",
+          "met": true,
+          "check": "e2e",
+          "evidence": "evidence.spec reduced motion asserts transition none + 0 animations, with no-preference control; passed x2"
+        },
+        {
+          "id": "mobile-targets",
+          "met": true,
+          "check": "probe",
+          "evidence": "0 targets under 44px at 390; no h-scroll at 320/390/1280"
+        },
+        {
+          "id": "lighthouse",
+          "met": true,
+          "check": "lighthouse",
+          "evidence": "a11y 100; performance not reported by tool"
+        },
+        {
+          "id": "r1-spotcheck",
+          "met": true,
+          "check": "screenshot",
+          "evidence": "r3-1280.png r3-390.png; legend 2/3/2/3, groups, stamp words"
+        }
+      ],
+      "failures": [],
+      "at": "2026-12-09T16:33:09.191Z",
+      "station": "evaluator"
     }
   ]
 }

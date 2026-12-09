@@ -1,0 +1,44 @@
+{
+  "stream": "s1",
+  "events": [
+    {
+      "stream": "s1",
+      "round": 1,
+      "verdict": "PASS",
+      "checks": {
+        "check": "pass",
+        "e2e": "pass",
+        "build": "pass"
+      },
+      "criteria": [
+        {
+          "id": "golden",
+          "met": true,
+          "check": "unit",
+          "evidence": "fixture output identical to data/latest.json; 45 tabs-open 2/3/2/3 neutral 0"
+        },
+        {
+          "id": "purity",
+          "met": true,
+          "check": "grep",
+          "evidence": "no I/O or clock in lib/"
+        },
+        {
+          "id": "config",
+          "met": true,
+          "check": "read",
+          "evidence": "weightBp sum 10000"
+        },
+        {
+          "id": "fomc2027",
+          "met": true,
+          "check": "fetch",
+          "evidence": "matches federalreserve.gov"
+        }
+      ],
+      "failures": [],
+      "at": "2026-12-09T16:32:50.825Z",
+      "station": "evaluator"
+    }
+  ]
+}
