@@ -63,11 +63,11 @@
    - Patience-o-Meter sheet: a semicircle gauge in 5 zone arcs, needle, big number, zone name, and the zone's playbook line plus the next event.
    - Mascot polaroid captioned "me, today".
    - **Verdict sticky note:** quarter, label, counts per status, and the confirmation rule.
-4. **Event caution tape:** shown when a Tier-1 event is within 48h. Example: "Fed decision Dec 9 · CPI Dec 10, 8:30am · Do not trade the headline".
-5. **The evidence:**
+4. **How the needle moves** (lined-paper note) and **The zones** (manila card), right below the hero row (moved up by the operator, 2026-12-09).
+5. **Event caution tape:** shown when a Tier-1 event is within 48h. Example: "Fed decision Dec 9 · CPI Dec 10, 8:30am · Do not trade the headline".
+6. **The evidence:**
    - A stamp legend comes first ("= what it means for stocks").
    - Then a grid of signal cards: `repeat(auto-fill, minmax(270px, 1fr))`.
-6. **How the needle moves** (lined-paper note) and **The zones** (manila card).
 7. **Outro, "Who pinned all this?":**
    - A polaroid photo slot captioned "the culprit", next to a taped note.
    - Copy (fixed text):
@@ -94,7 +94,7 @@
 
 ### Mobile (390px)
 - Sticky black top bar: logo and a **SHARE** pill.
-- Order: intro (short form) → gauge card → verdict card with mascot avatar → caution tape → "The evidence" with status counts → single-column cards (same flip behaviour) → **Show all signals** after the first 4 → zones → outro (80px photo, short copy, 3 links) → footer.
+- Order: intro (short form) → gauge card → verdict card with mascot avatar → how the needle moves → zones → caution tape → "The evidence" with status counts → single-column cards (same flip behaviour) → **Show all signals** after the first 4 → outro (80px photo, short copy, 3 links) → footer.
 - Nothing scrolls horizontally. The caution tape may bleed past the edges but is clipped.
 
 ---
