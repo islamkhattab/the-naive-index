@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { pipeline } from "@/config/pipeline";
 import { jobsReading } from "@/scripts/readings/jobs";
+import { parseObservations } from "@/scripts/readings/observations";
 import { ctx, fixtureObs } from "./helpers";
 
 describe("jobsReading", () => {
@@ -28,5 +31,21 @@ describe("jobsReading", () => {
 
   it("fails with fewer than 4 observations", () => {
     expect(() => jobsReading(fixtureObs("PAYEMS").slice(-3), ctx)).toThrow(/4/);
+  });
+
+  it("throws on a missing month inside the last 3-month window, so the cache is used", () => {
+    const body = JSON.parse(readFileSync("tests/fixtures/sources/PAYEMS-gap.json", "utf8")); // 2026-08 removed
+    const parsed = parseObservations(body, pipeline.fred.series.PAYEMS.range);
+    if (parsed.status !== "ok") throw new Error("fixture should parse");
+    expect(() => jobsReading(parsed.observations, ctx)).toThrow(/missing month/);
+  });
+
+  it("never pairs months across an older gap: only the contiguous recent months count", () => {
+    const obs = fixtureObs("PAYEMS").filter((o) => o.date !== "2026-03-01");
+    const r = jobsReading(obs, ctx);
+    expect(r.value).toBe(60);
+    expect(r.value20d).toBe(70);
+    // Contiguous from 2026-04: averages end at Jul (90), Aug (80), Sep (70), Oct (60)
+    expect(r.spark).toEqual([90, 80, 70, 60]);
   });
 });
