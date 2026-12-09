@@ -55,8 +55,15 @@ describe("refresh.yml triggers", () => {
 });
 
 describe("refresh.yml job settings", () => {
-  it("serialises runs without cancelling one in progress", () => {
-    expect(text).toMatch(/concurrency:\s*\n\s*group: refresh\s*\n\s*cancel-in-progress: false/);
+  it("serialises the data-writing runs (schedule, dispatch) and gives push runs their own group", () => {
+    expect(text).toContain("  group: refresh-${{ github.ref }}-${{ github.event_name == 'push' && 'deploy' || 'data' }}\n  cancel-in-progress: false");
+  });
+
+  it("runs every step in bash, and every multi-line step with set -euo pipefail", () => {
+    expect(text).toMatch(/\ndefaults:\s*\n {2}run:\s*\n {4}shell: bash\n/);
+    const multi = runBodies().filter((b) => b.split("\n").filter((l) => l.trim() !== "").length > 1);
+    expect(multi.length).toBeGreaterThan(5);
+    for (const b of multi) expect(b.trim().split("\n")[0].trim(), b).toBe("set -euo pipefail");
   });
 
   it("grants only contents: write", () => {
@@ -103,19 +110,31 @@ describe("refresh.yml script-injection and secret hygiene", () => {
 describe("refresh.yml step order", () => {
   const order = [
     "Check secrets are present",
+    "Prepare the data branch",
     "Fetch and score",
+    "Copy the data into the build",
     "Check the board is fresh",
+    "Render share cards",
     "Build",
     "Scan for secrets",
-    "Commit data",
     "Deploy",
+    "Commit data",
+    "Summarise the publish",
     "Fail if a source failed",
   ];
 
-  it("is data, check-fresh, build, secret scan, commit, deploy, fail-if-partial", () => {
+  it("is data, copy, check-fresh, cards, build, secret scan, deploy, commit, summary, fail-if-partial", () => {
     const at = order.map(indexOfStep);
     expect(at).toEqual([...at].sort((a, b) => a - b));
     expect(new Set(at).size).toBe(order.length);
+  });
+
+  it("copies the data before the build", () => {
+    expect(indexOfStep("Copy the data into the build")).toBeLessThan(indexOfStep("Build"));
+  });
+
+  it("deploys before it commits, so every data commit has been deployed (no redeploy needed on skip)", () => {
+    expect(indexOfStep("Deploy")).toBeLessThan(indexOfStep("Commit data"));
   });
 
   it("checks secrets before the data step", () => {
@@ -134,9 +153,16 @@ describe("refresh.yml step order", () => {
     expect(commit).toContain("github.event_name != 'push'");
   });
 
-  it("applies the freshness guard to production (main) deploys", () => {
+  it("commits nothing when nothing changed (the no-op guard)", () => {
+    const commit = stepNamed("Commit data");
+    expect(commit).toMatch(/if \[ -z "\$\(git status --porcelain\)" \]; then\s*\n\s*echo "committed=false" >> "\$GITHUB_OUTPUT"\s*\n\s*exit 0\s*\n\s*fi/);
+    expect(commit.indexOf("git status --porcelain")).toBeLessThan(commit.indexOf("git -c user.name"));
+  });
+
+  it("applies the freshness guard to main, even when the data step skipped", () => {
     const fresh = stepNamed("Check the board is fresh");
-    expect(fresh).toContain("github.ref == 'refs/heads/main'");
+    expect(fresh).toContain("if: github.ref == 'refs/heads/main'");
+    expect(fresh).not.toContain("skip");
     expect(fresh).toContain("--check-fresh");
   });
 
@@ -147,10 +173,64 @@ describe("refresh.yml step order", () => {
     expect(last).toContain("exit 1");
   });
 
-  it("skips every step after the data step when the run was skipped", () => {
-    for (const name of order.slice(2, -1).concat(["Render share cards"])) {
+  it("skips cards, build, scan, deploy, commit and summary when the run was skipped", () => {
+    for (const name of order.slice(5, -1)) {
       expect(stepNamed(name), name).toContain("steps.data.outputs.skip != 'true'");
     }
+  });
+});
+
+describe("refresh.yml data step", () => {
+  const data = () => stepNamed("Fetch and score");
+
+  it("passes --manual only on a workflow_dispatch", () => {
+    expect(data()).toContain("MANUAL: ${{ github.event_name == 'workflow_dispatch' && '--manual' || '' }}");
+    expect(data()).toContain('npm run data -- --live --data-dir "$DATA_DIR" $MANUAL');
+  });
+
+  it("maps exit codes: 0 ok, 3 partial, 10 skip, anything else fails the step", () => {
+    const body = data();
+    expect(body).toMatch(/case "\$code" in\s*\n\s*0\) ;;\s*\n\s*3\) echo "partial=true" >> "\$GITHUB_OUTPUT" ;;\s*\n\s*10\) echo "skip=true" >> "\$GITHUB_OUTPUT" ;;\s*\n\s*\*\) exit "\$code" ;;\s*\n\s*esac/);
+  });
+});
+
+describe("refresh.yml copy step", () => {
+  const copy = () => stepNamed("Copy the data into the build");
+
+  it("runs on a skip too, so the freshness guard sees the data branch board", () => {
+    expect(copy()).not.toMatch(/\n\s*if:/);
+  });
+
+  it("fails when an expected file is missing after a data step that did not skip", () => {
+    expect(copy()).toContain("DATA_RAN: ${{ steps.data.outcome == 'success' && steps.data.outputs.skip != 'true' }}");
+    expect(copy()).toMatch(/elif \[ "\$DATA_RAN" = "true" \]; then\s*\n\s*echo "::error::[^"]*"\s*\n\s*exit 1/);
+  });
+});
+
+describe("refresh.yml data branch handling", () => {
+  const prep = () => stepNamed("Prepare the data branch");
+
+  it("never checks the data branch out inside the workspace", () => {
+    expect(text).not.toContain("_data");
+    expect(prep()).toContain('data_dir="$RUNNER_TEMP/data"');
+    expect(stepNamed("Commit data")).toContain('wt="$RUNNER_TEMP/data-worktree"');
+  });
+
+  it("treats only ls-remote exit 2 as 'no data branch'; any other failure fails the job", () => {
+    expect(prep()).toMatch(/git_auth ls-remote --exit-code --heads origin data > \/dev\/null \|\| code=\$\?/);
+    expect(prep()).toMatch(/\n\s*2\)\s/);
+    expect(prep()).toMatch(/\n\s*\*\) echo "::error::[^"]*"; exit "\$code" ;;/);
+  });
+
+  it("allows only the 5 expected JSON files, as mode 100644 blobs, and extracts them with git show", () => {
+    expect(prep()).toContain('git ls-tree "$ref"');
+    expect(prep()).toContain('[ "$mode" = "100644" ] && [ "$type" = "blob" ]');
+    expect(prep()).toContain("latest.json | history.json | human.json | readings.json | releases.json)");
+    expect(prep()).toContain('git show "$ref:$path" > "$data_dir/$path"');
+  });
+
+  it("scans the data dir and the build output for secrets", () => {
+    expect(stepNamed("Scan for secrets")).toContain('for dir in out "$DATA_DIR"; do');
   });
 });
 

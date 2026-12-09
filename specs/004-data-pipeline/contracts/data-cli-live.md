@@ -11,7 +11,7 @@ npm run data -- --check-fresh --data-dir <dir> [--now <iso>]
 | flag | meaning |
 |---|---|
 | `--live` | Fetch FRED, score and write into `<dir>` |
-| `--data-dir` | Required. The data-branch checkout (`_data` in CI). A missing file is bootstrapped from `data/human.json`, `[]` or `{}` |
+| `--data-dir` | Required. The data files (`$RUNNER_TEMP/data` in CI, extracted from the `data` branch). A missing file is bootstrapped from `data/human.json`, `[]` or `{}` |
 | `--now` | Clock override for tests and drills, `YYYY-MM-DDTHH:MM:SSZ`. Default: the wall clock truncated to the minute. Must not be in the future (exit 1) |
 | `--manual` | Dispatch run: bypasses the gate, uses `now` as `asOf`, and reads the `HUMAN_*` env |
 | `--fail-source` | Drill only (SC-002): treats that series (or `release:cpi` / `release:jobs`) as failed without fetching it. May be repeated |

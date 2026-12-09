@@ -5,6 +5,8 @@
 # and pushes to main (build and deploy only, no fetch and no data commit).
 # Secrets, from the Actions secrets context only: FRED_API_KEY, CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID.
 # Dispatch inputs and secrets reach scripts through env: only, never through ${{ }} inside a run: body.
+# The data branch is never checked out in the workspace: its 5 JSON files are extracted into
+# $RUNNER_TEMP/data (DATA_DIR), and the commit worktree also lives under $RUNNER_TEMP.
 # Contract: specs/004-data-pipeline/contracts/refresh-workflow.md
 name: refresh
 
@@ -54,9 +56,18 @@ on:
 permissions:
   contents: write
 
+# Two groups per ref. schedule and workflow_dispatch both write the data branch, so they share the "data"
+# group and never push it at the same time. push runs only build and deploy, so they get their own
+# "deploy" group: GitHub keeps one pending run per group and cancels the older pending one, so a cron run
+# can never replace a pending push run (a code deploy). cancel-in-progress stays false so a run that is
+# mid-commit or mid-deploy is never killed.
 concurrency:
-  group: refresh
+  group: refresh-${{ github.ref }}-${{ github.event_name == 'push' && 'deploy' || 'data' }}
   cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
 
 jobs:
   refresh:
@@ -76,6 +87,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
+          set -euo pipefail
           missing=0
           [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "::error::The CLOUDFLARE_API_TOKEN secret is not set"; missing=1; }
           [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || { echo "::error::The CLOUDFLARE_ACCOUNT_ID secret is not set"; missing=1; }
@@ -88,16 +100,44 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
+          data_dir="$RUNNER_TEMP/data"
+          mkdir -p "$data_dir"
+          echo "DATA_DIR=$data_dir" >> "$GITHUB_ENV"
           auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)"
           git_auth() { git -c "http.https://github.com/.extraheader=$auth" "$@"; }
-          if git_auth ls-remote --exit-code --heads origin data > /dev/null 2>&1; then
-            git_auth fetch --depth=1 origin data
-            git worktree add --detach _data FETCH_HEAD
-          elif [ "$GITHUB_EVENT_NAME" != "push" ]; then
-            git worktree add --orphan -b data _data
-          else
-            echo "No data branch yet; the committed fixture board stays (the freshness check will stop a deploy)."
-          fi
+          # ls-remote --exit-code exits 2 only when the ref does not exist; any other failure (auth,
+          # network) must fail the job rather than bootstrap an empty board over the real one.
+          code=0
+          git_auth ls-remote --exit-code --heads origin data > /dev/null || code=$?
+          case "$code" in
+            0) ;;
+            2)
+              echo "HAS_DATA_BRANCH=false" >> "$GITHUB_ENV"
+              echo "No data branch yet; a data run starts it, and a push run keeps the committed fixture board (the freshness check stops a production deploy)."
+              exit 0
+              ;;
+            *) echo "::error::git ls-remote of the data branch failed (exit $code)"; exit "$code" ;;
+          esac
+          echo "HAS_DATA_BRANCH=true" >> "$GITHUB_ENV"
+          git_auth fetch --depth=1 origin +refs/heads/data:refs/remotes/origin/data
+          ref=refs/remotes/origin/data
+          # Only the 5 expected JSON files, as plain blobs (no symlinks, executables or trees), are let out.
+          listing="$(git ls-tree "$ref")"
+          [ -n "$listing" ] || { echo "::error::The data branch is empty"; exit 1; }
+          while IFS=$'\t' read -r meta path; do
+            read -r mode type _ <<< "$meta"
+            case "$path" in
+              latest.json | history.json | human.json | readings.json | releases.json)
+                if [ "$mode" = "100644" ] && [ "$type" = "blob" ]; then
+                  git show "$ref:$path" > "$data_dir/$path"
+                  continue
+                fi
+                ;;
+            esac
+            echo "::error::Unexpected entry on the data branch: $mode $type $path"
+            exit 1
+          done <<< "$listing"
 
       - name: Set up Node
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
@@ -127,11 +167,10 @@ jobs:
           HUMAN_LINK: ${{ inputs.link }}
           MANUAL: ${{ github.event_name == 'workflow_dispatch' && '--manual' || '' }}
         run: |
-          set +e
+          set -euo pipefail
+          code=0
           # shellcheck disable=SC2086
-          npm run data -- --live --data-dir _data $MANUAL
-          code=$?
-          set -e
+          npm run data -- --live --data-dir "$DATA_DIR" $MANUAL || code=$?
           case "$code" in
             0) ;;
             3) echo "partial=true" >> "$GITHUB_OUTPUT" ;;
@@ -139,20 +178,31 @@ jobs:
             *) exit "$code" ;;
           esac
 
+      # Runs on a skip too: the freshness guard below then checks the board already on the data branch.
       - name: Copy the data into the build
-        if: steps.data.outputs.skip != 'true'
+        env:
+          DATA_RAN: ${{ steps.data.outcome == 'success' && steps.data.outputs.skip != 'true' }}
         run: |
+          set -euo pipefail
           for f in latest history human; do
-            if [ -f "_data/$f.json" ]; then cp "_data/$f.json" "data/$f.json"; fi
+            src="$DATA_DIR/$f.json"
+            if [ -f "$src" ]; then
+              cp "$src" "data/$f.json"
+            elif [ "$DATA_RAN" = "true" ]; then
+              echo "::error::$f.json is missing after the data step wrote the board"
+              exit 1
+            fi
           done
 
+      # On main this runs even when the data step skipped, so a board that stopped updating fails the job.
       - name: Check the board is fresh
-        if: steps.data.outputs.skip != 'true' && github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main'
         run: npm run data -- --check-fresh --data-dir data
 
       - name: Render share cards
         if: steps.data.outputs.skip != 'true'
         run: |
+          set -euo pipefail
           if [ -f scripts/render-cards.tsx ]; then npm run cards; fi
 
       - name: Build
@@ -166,10 +216,11 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
+          set -euo pipefail
           for name in FRED_API_KEY CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID; do
             value="${!name}"
             [ -n "$value" ] || continue
-            for dir in out _data; do
+            for dir in out "$DATA_DIR"; do
               [ -d "$dir" ] || continue
               if grep -rqF -- "$value" "$dir"; then
                 echo "::error::The value of $name was found under $dir"
@@ -178,6 +229,24 @@ jobs:
             done
           done
 
+      # Deploy runs before Commit data. The data branch only moves after a successful deploy, so every data
+      # commit has been deployed and a skipped run never has an undeployed commit to redeploy. If the deploy
+      # fails, nothing is committed: the next cron run (30 minutes later, inside the 45-minute window) finds
+      # the slot unserved and runs it again with byte-identical data. This needs no marker file and no
+      # Cloudflare API call, and it keeps the data branch to its 5 allow-listed files.
+      - name: Deploy
+        id: deploy
+        if: steps.data.outputs.skip != 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: "false"
+        run: |
+          set -euo pipefail
+          branch="$GITHUB_REF_NAME"
+          [ "$GITHUB_REF" = "refs/heads/main" ] || branch="${GITHUB_REF_NAME//\//-}"
+          npx --no-install wrangler pages deploy out --project-name="$PAGES_PROJECT" --branch="$branch" --commit-hash="$GITHUB_SHA"
+
       - name: Commit data
         id: commit
         if: steps.data.outputs.skip != 'true' && github.event_name != 'push' && github.ref == 'refs/heads/main'
@@ -185,8 +254,16 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           HUMAN_SIGNAL: ${{ inputs.signal }}
         run: |
-          cd _data
-          git add -- '*.json'
+          set -euo pipefail
+          wt="$RUNNER_TEMP/data-worktree"
+          if [ "${HAS_DATA_BRANCH:-false}" = "true" ]; then
+            git worktree add --detach "$wt" refs/remotes/origin/data
+          else
+            git worktree add --orphan -b data "$wt"
+          fi
+          for f in latest history human readings releases; do cp "$DATA_DIR/$f.json" "$wt/$f.json"; done
+          cd "$wt"
+          git add -- latest.json history.json human.json readings.json releases.json
           if [ -z "$(git status --porcelain)" ]; then
             echo "committed=false" >> "$GITHUB_OUTPUT"
             exit 0
@@ -200,31 +277,21 @@ jobs:
           git -c "http.https://github.com/.extraheader=$auth" push origin HEAD:data
           echo "committed=true" >> "$GITHUB_OUTPUT"
 
-      - name: Deploy
-        id: deploy
-        if: steps.data.outputs.skip != 'true'
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          WRANGLER_SEND_METRICS: "false"
-        run: |
-          branch="$GITHUB_REF_NAME"
-          [ "$GITHUB_REF" = "refs/heads/main" ] || branch="${GITHUB_REF_NAME//\//-}"
-          npx --no-install wrangler pages deploy out --project-name="$PAGES_PROJECT" --branch="$branch" --commit-hash="$GITHUB_SHA"
-
       - name: Summarise the publish
         if: steps.data.outputs.skip != 'true'
         env:
           COMMITTED: ${{ steps.commit.outputs.committed }}
         run: |
+          set -euo pipefail
           {
             echo "### Publish"
-            echo "- committed to the data branch: ${COMMITTED:-no}"
             echo "- deployed: yes (${GITHUB_REF_NAME})"
+            echo "- committed to the data branch: ${COMMITTED:-no}"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Fail if a source failed
         if: steps.data.outputs.partial == 'true'
         run: |
-          echo "::error::At least one data source failed. The partial board was committed and deployed."
+          set -euo pipefail
+          echo "::error::At least one data source failed. The partial board was deployed and committed."
           exit 1
