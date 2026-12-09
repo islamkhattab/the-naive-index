@@ -123,7 +123,7 @@ test.describe("US1 rumor next to receipt", () => {
       await expect(a).toContainText(s.display);
       await expect(a).toContainText(s.note);
       const link = a.getByRole("link", { name: /chart/ });
-      if (s.source.kind === "human") await expect(link).toHaveAttribute("href", s.source.url);
+      if (s.source.kind === "human") await expect(link).toHaveAttribute("href", s.source.url!); // read fixture: url set
       await expect(link).toBeVisible();
       expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
       await expect(a).toContainText("Good until Dec 14");

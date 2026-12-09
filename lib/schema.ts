@@ -67,12 +67,12 @@ export type Override = z.infer<typeof Override>;
 
 export const Source = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("fred"), name: z.string(), url: httpsUrl }).strict(),
-  z.object({ kind: z.literal("calendar"), name: z.string(), url: httpsUrl.optional() }).strict(),
+  z.object({ kind: z.literal("calendar"), name: z.string(), url: httpsUrl }).strict(), // required: every tile links its receipt (CR5, operator-approved)
   z
     .object({
       kind: z.literal("human"),
       name: z.string(), // e.g. "Read by a human"
-      url: httpsUrl, // the public chart it was read from
+      url: httpsUrl.nullable(), // the public chart it was read from; null only if never read (HR-3 declined, 2026-12-09)
       readAt: isoDateTime.nullable(), // null: never read yet (s1 HR-2)
       expiresAt: isoDateTime.nullable(),
     })
@@ -87,7 +87,7 @@ export const BoardSignal = z
     value: z.number().nullable(), // null for human-read and event tiles
     display: z.string(), // "5.03%", or the human note, or "Dec 9"
     note: z.string(),
-    score: score.nullable(), // null for event tiles; 0 for context
+    score: score.nullable(), // null for event tiles and for a signal never read (left out of the index); 0 for context
     status: Status,
     stale: z.boolean(),
     asOf: isoDate.nullable(), // observation date (or read date); null only if never read (s1 HR-2)
@@ -183,7 +183,15 @@ export const HumanReadings = z
     aiTrade: HumanReading.nullable(),
     hySpread: HumanReading.nullable(),
   })
-  .strict();
+  .strict()
+  // Each slot holds a reading of its own signal (s1 review SF6, hub decision 2026-12-09).
+  .superRefine((h, ctx) => {
+    for (const [slot, r] of Object.entries(h)) {
+      if (r && r.signal !== slot) {
+        ctx.addIssue({ code: "custom", path: [slot, "signal"], message: `reading for ${r.signal} is in the ${slot} slot` });
+      }
+    }
+  });
 export type HumanReadings = z.infer<typeof HumanReadings>;
 
 // ---------- config types (values live in config/, constitution principle 3) ----------
@@ -265,3 +273,97 @@ export const ZoneConfig = z
   })
   .strict();
 export type ZoneConfig = z.infer<typeof ZoneConfig>;
+
+// ---- Engine input and config schemas (s1 HR-1, operator-approved 2026-12-09) ----
+
+export const Reading = z.object({
+  value: z.number(),
+  value20d: z.number().nullable(),
+  inputs: z.record(z.string(), z.number()).optional(),
+  inputs20d: z.record(z.string(), z.number()).nullable().optional(),
+  display: z.string(),
+  note: z.string(),
+  asOf: isoDate,
+  spark: z.array(z.number()).max(20),
+}).strict();
+export type Reading = z.infer<typeof Reading>;
+
+export const BoardInput = z.object({
+  now: isoDateTime,
+  nextRefresh: isoDateTime,
+  readings: z.partialRecord(SignalId, Reading.nullable()),
+  human: HumanReadings,
+  releases: z.object({ cpi: z.array(isoDateTime), jobs: z.array(isoDateTime) }).strict(),
+}).strict();
+export type BoardInput = z.infer<typeof BoardInput>;
+
+const OverrideFields = { setAt: isoDate, expiresAt: isoDateTime, note: z.string().max(120).optional() };
+export const OverridesConfig = z.object({
+  // An override is a value entered by hand in place of the source reading (operator decision 2026-12-09).
+  // The engine scores it with the signal's normal bands or rules. Human-read signals take a new human reading instead.
+  signals: z
+    .partialRecord(
+      SignalId,
+      z
+        .object({
+          value: z.number(),
+          inputs: z.record(z.string(), z.number()).optional(),
+          display: z.string(),
+          ...OverrideFields,
+        })
+        .strict(),
+    )
+    .refine((o) => !Object.keys(o).some((id) => (HumanReadId.options as readonly string[]).includes(id)), {
+      message: "human-read signals take a new human reading, not an override",
+    }),
+  verdict: z.object({ label: z.string(), reason: z.string(), ...OverrideFields }).strict().nullable(),
+}).strict();
+export type OverridesConfig = z.infer<typeof OverridesConfig>;
+
+export const EventsConfig = z.object({
+  $comment: z.string().optional(),
+  source: httpsUrl,
+  verifiedAt: isoDate,
+  fomc: z.array(isoDateTime),
+  releaseTimeET: z.object({ cpi: z.string(), jobs: z.string() }).strict(),
+}).strict();
+export type EventsConfig = z.infer<typeof EventsConfig>;
+
+export const HolidaysConfig = z.object({
+  $comment: z.string().optional(),
+  source: httpsUrl,
+  expires: isoDate,
+  closed: z.array(isoDate),
+  earlyClose: z.array(isoDate),
+}).strict();
+export type HolidaysConfig = z.infer<typeof HolidaysConfig>;
+
+const EventCopy = z.object({ name: z.string(), tier: z.union([z.literal(1), z.literal(2)]), showTime: z.boolean(), note: z.string() }).strict();
+export const ScoringConfig = z.object({
+  eventWindowHours: z.number().positive(),
+  staleTradingDays: z.number().int().positive(),
+  lookbackTradingDays: z.number().int().positive(),
+  sparkLength: z.number().int().positive().max(20),
+  monthly: z.partialRecord(SignalId, z.enum(["cpi", "jobs"])),
+  events: z.object({ fomc: EventCopy, cpi: EventCopy, jobs: EventCopy }).strict(),
+  verdict: z.object({
+    thresholds: z.object({
+      euphoriaIndex: z.number().int(), confirmBullish: z.number().int(), leanBullish: z.number().int(),
+      moderateMargin: z.number().int(), bearBearish: z.number().int(), bearIndex: z.number().int(),
+    }).strict(),
+    labels: z.object({
+      euphoria: z.string(), confirmed: z.string(), leaning: z.string(),
+      moderate: z.string(), bear: z.string(), mixed: z.string(),
+    }).strict(),
+    reason: z.object({ withEvents: z.string(), noEvents: z.string() }).strict(),
+  }).strict(),
+  numberWords: z.array(z.string()).min(13),
+  human: z.object({
+    sourceName: z.string(),
+    trendNotes: z.object({ toward: z.string(), flat: z.string(), away: z.string() }).strict(),
+    missing: z.string(),
+  }).strict(),
+  missing: z.object({ display: z.string(), note: z.string() }).strict(),
+  noNextEvent: z.string(),
+}).strict();
+export type ScoringConfig = z.infer<typeof ScoringConfig>;

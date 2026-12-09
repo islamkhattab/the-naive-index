@@ -165,7 +165,7 @@ The pipeline never fetches or stores their data. A human reading expires after 7
 
 **Index**
 ```
-raw   = Σ(score_i × weight_i)          // −2 … +2 (weights sum to 1)
+raw   = Σ(score_i × weight_i) / Σ weight_i   // −2 … +2; a signal never read is left out and the rest rescale
 index = round((raw + 2) / 4 × 100)     // 0 … 100
 ```
 
@@ -188,7 +188,7 @@ index = round((raw + 2) / 4 × 100)     // 0 … 100
 | otherwise | Mixed: hold, small buys |
 
 - The verdict sub-line always shows its reasoning: counts per status, the confirmation rule, and which upcoming events can flip which tiles.
-- `overrides.json` can pin any signal score or the verdict, with an expiry date. The UI then shows a "set by human, <date>" badge.
+- `overrides.json` can pin a hand-entered value for any signal (in place of its source reading, then scored as usual) or the verdict, with an expiry date. The UI then shows a "set by human, <date>" badge.
 
 ---
 
