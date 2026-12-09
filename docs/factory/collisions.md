@@ -25,10 +25,10 @@ Run across the five specs before any stream starts. It covers where streams coul
 |---|---|
 | **Hub** | `package.json` and lockfile, `next.config.*`, `tsconfig.json`, `tailwind`/`postcss` config, `app/layout.tsx`, `app/page.tsx`, `app/globals.css`, `lib/schema.ts`, `data/latest.json` (fixture), `config/zones.ts`, `config/site.ts`, `playwright.config.ts`, `vitest.config.ts`, `.github/workflows/ci.yml`, `.claude/**`, `factory/**`, `docs/factory/**` |
 | **s1 scoring** | `lib/score.ts`, `lib/status.ts`, `lib/verdict.ts`, `lib/calendar.ts`, `lib/history.ts`, `lib/board.ts`; in `config/signals.config.ts`: bands, weights and `affectedBy`; `config/events.2026-2027.json`, `config/holidays.json`, `config/overrides.json`; `scripts/build-data.ts` (fixture mode); `data/fixtures/**`; `tests/unit/scoring/**` |
-| **s2 hero** | `components/Header.tsx`, `IntroBand.tsx`, `Gauge.tsx`, `Mascot.tsx` (5 poses), `Verdict.tsx`, `CautionTape.tsx`, `HowItMoves.tsx`, `Zones.tsx`, `Outro.tsx`, `Footer.tsx`, `MobileTopBar.tsx`, `ShareTrigger.tsx`; `public/culprit.*`; `tests/e2e/hero.spec.ts` |
-| **s3 evidence** | `components/Evidence.tsx`, `SignalCard.tsx`, `Stamp.tsx`, `StampLegend.tsx`, `Sparkline.tsx`; `tests/e2e/evidence.spec.ts` |
+| **s2 hero** | slot entries `components/HeroSection.tsx`, `components/OutroSection.tsx`, `components/Footer.tsx`; `components/Header.tsx`, `IntroBand.tsx`, `Gauge.tsx`, `Mascot.tsx` (5 poses), `Verdict.tsx`, `CautionTape.tsx`, `HowItMoves.tsx`, `Zones.tsx`, `Outro.tsx`, `Footer.tsx`, `MobileTopBar.tsx`, `ShareTrigger.tsx`; `public/culprit.*`; `tests/e2e/hero.spec.ts` |
+| **s3 evidence** | slot entry `components/Evidence.tsx`, `SignalCard.tsx`, `Stamp.tsx`, `StampLegend.tsx`, `Sparkline.tsx`; `tests/e2e/evidence.spec.ts` |
 | **s4 pipeline** | `scripts/fetch.ts`, `scripts/readings/**`, `scripts/schedule.ts` (`shouldRun`, which uses 001's calendar helpers), live mode in `scripts/build-data.ts`, `.github/workflows/refresh.yml` (one workflow: build, Pages direct upload, data-branch commit), `tests/unit/pipeline/**`, `tests/fixtures/sources/**` |
-| **s5 share** | `scripts/render-cards.tsx`, `cards/**` (flexbox card JSX), `assets/fonts/*.ttf`, `lib/featured.ts` (`pickFeaturedSignal`), `components/ShareSheet.tsx`, the meta export in a hub-approved slot, `tests/unit/cards/**`, `tests/e2e/share.spec.ts` |
+| **s5 share** | slot entries `components/ShareSheet.tsx` and `app/share-meta.ts` (OG/Twitter metadata merged into the layout); `scripts/render-cards.tsx`, `cards/**` (flexbox card JSX), `assets/fonts/*.ttf`, `lib/featured.ts` (`pickFeaturedSignal`), `components/ShareSheet.tsx`, the meta export in a hub-approved slot, `tests/unit/cards/**`, `tests/e2e/share.spec.ts` |
 
 A stream that needs to change a file it doesn't own adds a numbered entry to `specs/00N-*/hub-requests.md` explaining what to change and why, and doesn't edit the file.
 
@@ -45,6 +45,13 @@ A stream that needs to change a file it doesn't own adds a numbered entry to `sp
 6. CI: `ci.yml` runs check, e2e and build on PRs to `mvp` and `main`.
 7. Wire the factory: hooks in `.claude/settings.json`; factory permissions.
 8. First deploy to Cloudflare Pages. **Operator gate:** your account and the Pages project.
+
+### I0 as built (2026-12-09)
+- Slots: `app/page.tsx` renders `HeroSection`, `Evidence`, `OutroSection`, `Footer` and `ShareSheet`; `app/layout.tsx` merges `shareMetadata`. I0 ships placeholder versions that render the fixture; each stream replaces its own slot files.
+- The board is loaded and validated at build time in `app/board.ts` (hub-owned).
+- Theme: Tailwind's default palette is removed (`--color-*: initial`), so only PRD §2 tokens exist.
+- `data/latest.json` (Dec 8), `data/history.json` (`[]`) and `data/human.json` (all null) are committed on `mvp` as fixtures; the pipeline overwrites them from the `data` branch at deploy.
+- Fixture readings that differ from the design so they land in 001's starting bands: breakeven 2.05% (+1), CPI 4.1% rising (−1).
 
 ## 4. Merge plan
 - Streams branch from `mvp` and merge back into `mvp`, through `scripts/factory-merge.sh` only.

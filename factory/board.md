@@ -5,7 +5,7 @@ Status flow: `spec` → `approved` → `planning` → `building` → `inspecting
 
 | Stream | Spec | Branch | Status | Round | Updated | Notes |
 |---|---|---|---|---|---|---|
-| I0 | — | mvp | ready | 0 | 2026-12-09 | walking skeleton, hub |
+| I0 | — | mvp | merged | 0 | 2026-12-09 | skeleton on mvp; deploy waits for operator |
 | s1 | 001-scoring-engine | s1-scoring | ready | 0 | 2026-12-09 | spec approved 2026-12-09 |
 | s2 | 002-corkboard-hero | s2-hero | ready | 0 | 2026-12-09 | spec approved 2026-12-09 |
 | s3 | 003-evidence-board | s3-evidence | ready | 0 | 2026-12-09 | spec approved 2026-12-09 |
