@@ -48,6 +48,14 @@ describe("buildRunRecord", () => {
   });
 });
 
+describe("a skipped run", () => {
+  it("records the gate's reason and shows it in the summary", () => {
+    const r = buildRunRecord({ ...base, outcome: "skipped", slot: null, sources: [], fallback: [], board: null, reason: "slot 2026-12-09T14:30:00Z is already served" });
+    expect(r.reason).toBe("slot 2026-12-09T14:30:00Z is already served");
+    expect(toStepSummary(r)).toContain("- Skipped: slot 2026-12-09T14:30:00Z is already served");
+  });
+});
+
 describe("toStepSummary", () => {
   it("has one table row per source and states the outcome", () => {
     const md = toStepSummary(buildRunRecord(base));

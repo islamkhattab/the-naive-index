@@ -81,6 +81,23 @@ describe("runLive, scheduled (US1-AS1, AS4)", () => {
     expect(snapshot(other)).toEqual(first);
   });
 
+  it("two different clocks in the same slot, on fresh dirs, give byte-identical files", async () => {
+    const early = tmp();
+    const late = tmp();
+    expect((await runLive(opts(early, { now: "2026-12-09T14:31:00Z" }))).outcome).toBe("ok");
+    expect((await runLive(opts(late, { now: "2026-12-09T15:14:00Z" }))).outcome).toBe("ok");
+    expect(snapshot(late)).toEqual(snapshot(early));
+  });
+
+  it("records why a run was skipped", async () => {
+    const dir = tmp();
+    const between = await runLive(opts(dir, { now: "2026-12-09T15:30:00Z" }));
+    expect(between.reason).toMatch(/more than 45 minutes ago/);
+    await runLive(opts(dir));
+    const again = await runLive(opts(dir));
+    expect(again.reason).toMatch(/already served/);
+  });
+
   it("skips (exit 10) when it is not a slot, writing nothing", async () => {
     const dir = tmp();
     const r = await runLive(opts(dir, { now: "2026-12-09T15:30:00Z" })); // 10:30 ET, between slots
@@ -109,6 +126,13 @@ describe("runLive, scheduled (US1-AS1, AS4)", () => {
     const latest = Latest.parse(JSON.parse(read(dir, "latest.json")));
     expect(latest.events.find((e) => e.id === "cpi")?.at).toBe("2026-12-10T13:30:00Z");
   });
+
+  it("the event tiles are CPI and FOMC (US4-AS1), and FOMC is tier 1", async () => {
+    const dir = tmp();
+    await runLive(opts(dir));
+    const latest = Latest.parse(JSON.parse(read(dir, "latest.json")));
+    expect(latest.events.find((e) => e.id === "fomc")?.tier).toBe(1);
+  });
 });
 
 describe("runLive, manual (US3-AS3)", () => {
@@ -128,12 +152,16 @@ describe("runLive, manual (US3-AS3)", () => {
     expect(latest.asOf).toBe("2026-12-09T15:12:00Z");
   });
 
-  it("a manual run bypasses the gate (between slots) and replaces its slot's history entry", async () => {
+  it("a manual run bypasses the gate (between slots) and adds its own entry, keeping the slot's", async () => {
     const dir = tmp();
     await runLive(opts(dir)); // 14:30 slot
     await runLive(opts(dir, { manual: true, env: spyEnv, now: "2026-12-09T15:12:00Z" }));
-    const history = JSON.parse(read(dir, "history.json")) as Array<{ asOf: string }>;
-    expect(history.map((e) => e.asOf)).toEqual(["2026-12-09T15:12:00Z"]); // same slot (09:30), replaced
+    const asOfs = () => (JSON.parse(read(dir, "history.json")) as Array<{ asOf: string }>).map((e) => e.asOf);
+    // Policy: history is keyed by the exact asOf. A scheduled entry's asOf is its slot, so a manual run
+    // between slots never overwrites the previous slot's entry.
+    expect(asOfs()).toEqual([SLOT, "2026-12-09T15:12:00Z"]);
+    await runLive(opts(dir, { now: "2026-12-09T16:41:00Z" }));
+    expect(asOfs()).toEqual([SLOT, "2026-12-09T15:12:00Z", "2026-12-09T16:30:00Z"]);
   });
 
   it("rejects invalid human input: fatal, nothing written, reason given", async () => {
@@ -144,7 +172,7 @@ describe("runLive, manual (US3-AS3)", () => {
     expect(readdirSync(dir)).toEqual([]);
   });
 
-  it("a manual run on a Saturday invents nothing newer and replaces Friday's last slot entry", async () => {
+  it("a manual run on a Saturday invents nothing newer and keeps Friday's last slot entry", async () => {
     const dir = tmp();
     const friday = "2026-12-11T21:30:00Z";
     writeFileSync(
@@ -156,7 +184,7 @@ describe("runLive, manual (US3-AS3)", () => {
     const latest = Latest.parse(JSON.parse(read(dir, "latest.json")));
     expect(latest.signals.find((s) => s.id === "yield10")?.asOf).toBe("2026-12-08");
     expect(latest.signals.find((s) => s.id === "brent")?.asOf).toBe("2026-12-03");
-    expect(JSON.parse(read(dir, "history.json")).map((e: { asOf: string }) => e.asOf)).toEqual(["2026-12-12T15:00:00Z"]);
+    expect(JSON.parse(read(dir, "history.json")).map((e: { asOf: string }) => e.asOf)).toEqual([friday, "2026-12-12T15:00:00Z"]);
   });
 
   it("a manual run on the Thanksgiving holiday keeps each reading's asOf", async () => {
@@ -209,6 +237,15 @@ describe("runLive, fatal conditions write nothing", () => {
     expect(r.outcome).toBe("fatal");
     expect(read(dir, "latest.json")).toBe("{}");
     expect(existsSync(join(dir, "readings.json"))).toBe(false);
+  });
+
+  it("a fatal error is scrubbed with the raw key too, not only after api_key=", async () => {
+    const dir = tmp();
+    const failing = (async () => new Response("", { status: 500 })) as unknown as typeof fetch;
+    const r = await runLive(opts(dir, { fetchImpl: failing, sleep: async () => { throw new Error(`backoff broke for ${KEY}`); } }));
+    expect(r.outcome).toBe("fatal");
+    expect(r.error).toContain("REDACTED");
+    expect(JSON.stringify(r)).not.toContain(KEY);
   });
 
   it("the key never appears in the record, even when a fetch error echoes the URL", async () => {

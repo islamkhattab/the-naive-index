@@ -31,7 +31,7 @@ import {
   ScoringConfig,
   type SignalId,
 } from "@/lib/schema";
-import { fetchAll, redact } from "@/scripts/fetch";
+import { fetchAll, redact, scrub } from "@/scripts/fetch";
 import { computeReadings, nextReleaseText } from "@/scripts/readings/compute";
 import { checkFresh } from "@/scripts/readings/freshness";
 import { mergeHuman, toHumanReading } from "@/scripts/readings/human-input";
@@ -39,7 +39,7 @@ import { PipelineConfig, checkPipelineConfig } from "@/scripts/readings/pipeline
 import { releasesOrCache } from "@/scripts/readings/releases";
 import { buildRunRecord, exitCodeOf, toStepSummary, type RunRecord, type SourceStatus } from "@/scripts/readings/run-record";
 import { readDataDir, upsertHistory, writeDataDir } from "@/scripts/readings/store";
-import { nextSlot, shouldRun, slotOf } from "@/scripts/schedule";
+import { nextSlot, shouldRun } from "@/scripts/schedule";
 
 const DEFAULT_FIXTURE_DIR = "data/fixtures/dec8";
 const DEFAULT_OUT_DIR = "data";
@@ -144,7 +144,18 @@ export async function runLive(opts: LiveOptions): Promise<RunRecord> {
   const startedAt = clock();
   const mode = opts.manual ? "manual" : "scheduled";
   const common = { startedAt, mode } as const;
-  const record = (r: { outcome: RunRecord["outcome"]; slot?: string | null; sources?: SourceStatus[]; fallback?: SignalId[]; board?: Latest | null; human?: RunRecord["human"]; error?: string }) =>
+  // Per-source results, kept outside the try so a fatal record still reports what was fetched.
+  let known: SourceStatus[] = [];
+  const record = (r: {
+    outcome: RunRecord["outcome"];
+    slot?: string | null;
+    sources?: SourceStatus[];
+    fallback?: SignalId[];
+    board?: Latest | null;
+    human?: RunRecord["human"];
+    error?: string;
+    reason?: string;
+  }) =>
     buildRunRecord({
       ...common,
       endedAt: clock(),
@@ -155,6 +166,7 @@ export async function runLive(opts: LiveOptions): Promise<RunRecord> {
       board: r.board ?? null,
       human: r.human ?? null,
       ...(r.error === undefined ? {} : { error: r.error }),
+      ...(r.reason === undefined ? {} : { reason: r.reason }),
     });
 
   try {
@@ -179,7 +191,6 @@ export async function runLive(opts: LiveOptions): Promise<RunRecord> {
     const apiKey = opts.env.FRED_API_KEY ?? "";
     if (apiKey === "") throw new Error("FRED_API_KEY is not set");
     const closed = holidaysCfg.closed;
-    const slotKey = (asOf: string) => slotOf(asOf, pipe.schedule, closed) ?? asOf;
 
     // 2. The data dir, and the gate for a scheduled run.
     const data = readDataDir(opts.dataDir);
@@ -187,7 +198,7 @@ export async function runLive(opts: LiveOptions): Promise<RunRecord> {
     let slot: string | null = null;
     if (!opts.manual) {
       const gate = shouldRun(opts.now, data.latest?.asOf ?? null, pipe.schedule, closed);
-      if (!gate.run) return record({ outcome: "skipped" });
+      if (!gate.run) return record({ outcome: "skipped", reason: gate.reason });
       at = slot = gate.slot;
     }
     const calendar = calendarProblems(cfg, at);
@@ -198,6 +209,7 @@ export async function runLive(opts: LiveOptions): Promise<RunRecord> {
 
     // 4. Fetch, compute, score.
     const raw = await fetchAll({ apiKey, fetchImpl: opts.fetchImpl, failSources: opts.failSources, now: at, sleep: opts.sleep, cfg: pipe.fred });
+    known = Object.values(raw).map((r) => (r.status === "failed" ? { id: r.id, status: "failed", error: r.error } : { id: r.id, status: "ok" }));
     const rel = releasesOrCache({ cpi: raw["release:cpi"], jobs: raw["release:jobs"] }, data.releases, eventsCfg.releaseTimeET, at, pipe.fred.releases);
     const computed = computeReadings(
       raw,
@@ -213,22 +225,24 @@ export async function runLive(opts: LiveOptions): Promise<RunRecord> {
       human: mergedHuman,
       releases: rel.releases,
     });
-    // The entry of this very slot is replaced below, so the board is built without it: a re-run gives the same bytes.
-    const prior = data.history.filter((e) => slotKey(e.asOf) !== slotKey(at));
+    // History is keyed by the exact asOf. A scheduled run's asOf is its slot, so that is one entry per slot;
+    // a manual run between slots adds its own entry and never overwrites the previous slot's.
+    // The entry with this very asOf is replaced below, so the board is built without it: a re-run gives the same bytes.
+    const prior = data.history.filter((e) => e.asOf !== at);
     const board = Latest.parse(buildBoard(input, prior, cfg));
-    const history = upsertHistory(data.history, toHistoryEntry(board), slotKey);
+    const history = upsertHistory(data.history, toHistoryEntry(board), (asOf) => asOf);
 
     // 5. Write (all validated first), then report.
     writeDataDir(opts.dataDir, { latest: board, history, human: mergedHuman, readings: computed.cache, releases: rel.releases });
     const computeErrors = new Map(computed.failed.map((f) => [f.id, f.error]));
-    const sources: SourceStatus[] = Object.values(raw).map((r) => {
-      const error = r.status === "failed" ? r.error : computeErrors.get(r.id);
-      return error === undefined ? { id: r.id, status: "ok" } : { id: r.id, status: "failed", error };
+    const sources: SourceStatus[] = known.map((s) => {
+      const error = s.error ?? computeErrors.get(s.id);
+      return error === undefined ? s : { id: s.id, status: "failed", error };
     });
     const partial = sources.some((s) => s.status === "failed");
     return record({ outcome: partial ? "partial" : "ok", slot, sources, fallback: computed.fallback, board, human: human?.signal ?? null });
   } catch (error) {
-    return record({ outcome: "fatal", error: describeError(error) });
+    return record({ outcome: "fatal", sources: known, error: scrub(describeError(error), opts.env.FRED_API_KEY ?? "") });
   }
 }
 

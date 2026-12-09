@@ -87,11 +87,11 @@ export function writeDataDir(dir: string, data: DataOut): void {
 }
 
 /**
- * One history entry per slot: replaces the entry whose slot equals the new entry's slot, otherwise appends.
- * `slotOf` maps an `asOf` to its slot. Sorted by `asOf`.
+ * Replaces the entry whose key equals the new entry's key, otherwise appends. Sorted by `asOf`.
+ * Live mode keys by the exact `asOf` (one entry per scheduled slot, plus one per manual run).
  */
-export function upsertHistory(history: History, entry: History[number], slotOf: (asOf: string) => string): History {
-  const slot = slotOf(entry.asOf);
-  const kept = history.filter((e) => slotOf(e.asOf) !== slot);
+export function upsertHistory(history: History, entry: History[number], keyOf: (asOf: string) => string): History {
+  const key = keyOf(entry.asOf);
+  const kept = history.filter((e) => keyOf(e.asOf) !== key);
   return [...kept, entry].sort((a, b) => a.asOf.localeCompare(b.asOf));
 }

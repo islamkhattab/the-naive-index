@@ -26,11 +26,15 @@ const opts = (dataDir: string, extra: Partial<LiveOptions> = {}): LiveOptions =>
 });
 const tile = (dir: string, id: string) => board(dir).signals.find((s) => s.id === id)!;
 
-/** A data dir whose cached yield10 reading is old (asOf 2026-12-04, value 4.9). */
+/**
+ * A data dir whose cached yield10 reading is old (asOf 2026-12-04, value 4.9), and whose every other cached
+ * reading has a distinct value (1.23), so a tile showing the fixture value proves it was refreshed.
+ */
 async function seeded(): Promise<string> {
   const dir = tmp();
   await runLive(opts(dir, { now: "2026-12-09T14:37:00Z" }));
   const cache = JSON.parse(read(dir, "readings.json"));
+  for (const id of Object.keys(cache)) cache[id] = { ...cache[id], value: 1.23, display: "stale-cache" };
   cache.yield10 = { ...cache.yield10, value: 4.9, asOf: "2026-12-04", display: "4.90%" };
   writeFileSync(join(dir, "readings.json"), JSON.stringify(cache, null, 2) + "\n");
   return dir;
@@ -49,7 +53,9 @@ describe("a source fails (US2-AS1, SC-002)", () => {
     expect(r.fallback).toEqual(["yield10"]);
     expect(board(dir).asOf).toBe("2026-12-09T16:30:00Z"); // the board still moved on
     expect(tile(dir, "yield10")).toMatchObject({ value: 4.9, asOf: "2026-12-04", display: "4.90%" });
-    expect(tile(dir, "breakeven10").value).toBe(2.3);
+    for (const [id, value] of [["breakeven10", 2.3], ["realYield", 2.7], ["brent", 88.5], ["fedPath", 2.4], ["cpi", 3.2], ["jobs", 60]] as const) {
+      expect(tile(dir, id).value, id).toBe(value); // refreshed, not the 1.23 cache
+    }
     expect(JSON.parse(read(dir, "readings.json")).yield10.asOf).toBe("2026-12-04"); // the cache keeps the old entry
   });
 
@@ -75,6 +81,7 @@ describe("a source fails (US2-AS1, SC-002)", () => {
     expect(r.outcome).toBe("partial");
     expect(r.sources.find((s) => s.id === "DGS10")?.error).toMatch(/timed out/);
     expect(tile(dir, "yield10").asOf).toBe("2026-12-04");
+    expect(tile(dir, "breakeven10").value).toBe(2.3);
   });
 
   it("with no cache the signal is null: 'not read yet', left out of the index, partial", async () => {
@@ -129,6 +136,9 @@ describe("an invalid board writes nothing (US2-AS3)", () => {
     expect(r.outcome).toBe("fatal");
     expect(exitCodeOf(r.outcome)).toBe(1);
     expect(r.error).toMatch(/after the board date/);
+    // The per-source results were already known, and the fatal record keeps them.
+    expect(r.sources).toHaveLength(10);
+    expect(r.sources.every((s) => s.status === "ok")).toBe(true);
     expect(readdirSync(dir)).toEqual(files);
     for (const f of files) {
       expect(read(dir, f)).toBe(before[f].bytes);
@@ -148,5 +158,7 @@ describe("release dates fail (US4-AS2)", () => {
     expect(r.sources.find((s) => s.id === "release:cpi")?.status).toBe("failed");
     expect(JSON.parse(read(dir, "releases.json")).cpi).toEqual(before.cpi);
     expect(board(dir).events.find((e) => e.id === "cpi")?.at).toBe("2026-12-10T13:30:00Z");
+    expect(tile(dir, "yield10").value).toBe(5); // the market tiles refreshed
+    expect(tile(dir, "breakeven10").value).toBe(2.3);
   });
 });

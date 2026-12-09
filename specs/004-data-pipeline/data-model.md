@@ -53,15 +53,18 @@ A ZodError means exit 1 and nothing written.
   times.
 
 ## HistoryUpsert (`store.ts`)
-`upsertHistory(history, entry, slotOf)`:
-- when the last entry's `slotOf(asOf)` equals `slotOf(entry.asOf)`, it replaces that entry;
+`upsertHistory(history, entry, keyOf)`:
+- it replaces the entry whose `keyOf(asOf)` equals `keyOf(entry.asOf)`;
 - otherwise it appends.
 
-The result is one entry per slot, built with 001's `toHistoryEntry` (scores and statuses only, never
+Live mode keys by the exact `asOf`. A scheduled run's `asOf` is its slot, so the result is one entry per
+slot; a manual run between slots adds its own entry and never overwrites the previous slot's. Entries are built with 001's `toHistoryEntry` (scores and statuses only, never
 values or spark). The output is sorted by `asOf`.
 
 ## RunRecord (`run-record.ts`)
-`{ startedAt, endedAt, mode: "scheduled"|"manual", slot|null, outcome: "ok"|"partial"|"skipped"|"fatal", sources: {id,status,error?}[], fallback: SignalId[], staleSignals: SignalId[], human: HumanReadId|null }`.
+`{ startedAt, endedAt, mode: "scheduled"|"manual", slot|null, outcome: "ok"|"partial"|"skipped"|"fatal", sources: {id,status,error?}[], fallback: SignalId[], staleSignals: SignalId[], human: HumanReadId|null, reason?, error? }`.
+`reason` is set on a skipped run (the gate's reason); `error` on a fatal run, scrubbed of the key. A fatal
+record keeps the per-source results already known.
 
 It goes to stdout and `$GITHUB_STEP_SUMMARY`, and it is never committed.
 

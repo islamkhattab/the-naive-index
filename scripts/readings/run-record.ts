@@ -18,14 +18,16 @@ export type RunRecord = {
   fallback: SignalId[];
   staleSignals: SignalId[];
   human: HumanReadId | null;
+  /** Skipped runs only: why the gate said no. */
+  reason?: string;
   /** Fatal runs only: the redacted reason. */
   error?: string;
 };
 
-export type RunRecordInput = Omit<RunRecord, "staleSignals" | "error"> & { board: Latest | null; error?: string };
+export type RunRecordInput = Omit<RunRecord, "staleSignals" | "error" | "reason"> & { board: Latest | null; error?: string; reason?: string };
 
 export function buildRunRecord(input: RunRecordInput): RunRecord {
-  const { board, error, sources, ...rest } = input;
+  const { board, error, reason, sources, ...rest } = input;
   const record: RunRecord = {
     startedAt: rest.startedAt,
     endedAt: rest.endedAt,
@@ -37,6 +39,7 @@ export function buildRunRecord(input: RunRecordInput): RunRecord {
     staleSignals: board ? board.signals.filter((s) => s.stale).map((s) => s.id) : [],
     human: rest.human,
   };
+  if (reason !== undefined) record.reason = reason;
   if (error !== undefined) record.error = redact(error);
   return record;
 }
@@ -57,6 +60,7 @@ export function toStepSummary(record: RunRecord): string {
     `- Signals on a fallback reading: ${record.fallback.join(", ") || "none"}`,
     `- Signals marked stale: ${record.staleSignals.join(", ") || "none"}`,
     `- Human reading: ${record.human ?? "none"}`,
+    ...(record.reason ? [`- Skipped: ${record.reason}`] : []),
     ...(record.error ? [`- Error: ${record.error}`] : []),
     "",
     "| Source | Status | Error |",
