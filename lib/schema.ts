@@ -87,7 +87,7 @@ export const BoardSignal = z
     value: z.number().nullable(), // null for human-read and event tiles
     display: z.string(), // "5.03%", or the human note, or "Dec 9"
     note: z.string(),
-    score: score.nullable(), // null for event tiles; 0 for context
+    score: score.nullable(), // null for event tiles and for a signal never read (left out of the index); 0 for context
     status: Status,
     stale: z.boolean(),
     asOf: isoDate.nullable(), // observation date (or read date); null only if never read (s1 HR-2)
@@ -183,7 +183,15 @@ export const HumanReadings = z
     aiTrade: HumanReading.nullable(),
     hySpread: HumanReading.nullable(),
   })
-  .strict();
+  .strict()
+  // Each slot holds a reading of its own signal (s1 review SF6, hub decision 2026-12-09).
+  .superRefine((h, ctx) => {
+    for (const [slot, r] of Object.entries(h)) {
+      if (r && r.signal !== slot) {
+        ctx.addIssue({ code: "custom", path: [slot, "signal"], message: `reading for ${r.signal} is in the ${slot} slot` });
+      }
+    }
+  });
 export type HumanReadings = z.infer<typeof HumanReadings>;
 
 // ---------- config types (values live in config/, constitution principle 3) ----------
@@ -291,7 +299,23 @@ export type BoardInput = z.infer<typeof BoardInput>;
 
 const OverrideFields = { setAt: isoDate, expiresAt: isoDateTime, note: z.string().max(120).optional() };
 export const OverridesConfig = z.object({
-  signals: z.partialRecord(SignalId, z.object({ score, ...OverrideFields }).strict()),
+  // An override is a value entered by hand in place of the source reading (operator decision 2026-12-09).
+  // The engine scores it with the signal's normal bands or rules. Human-read signals take a new human reading instead.
+  signals: z
+    .partialRecord(
+      SignalId,
+      z
+        .object({
+          value: z.number(),
+          inputs: z.record(z.string(), z.number()).optional(),
+          display: z.string(),
+          ...OverrideFields,
+        })
+        .strict(),
+    )
+    .refine((o) => !Object.keys(o).some((id) => (HumanReadId.options as readonly string[]).includes(id)), {
+      message: "human-read signals take a new human reading, not an override",
+    }),
   verdict: z.object({ label: z.string(), reason: z.string(), ...OverrideFields }).strict().nullable(),
 }).strict();
 export type OverridesConfig = z.infer<typeof OverridesConfig>;
