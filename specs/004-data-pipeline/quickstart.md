@@ -16,7 +16,8 @@ These scenarios map to the tests in tests/unit/pipeline:
 | US1-AS1 full run | `live-run.test.ts` |
 | US1-AS2 schedule/DST | `schedule.test.ts` |
 | US1-AS4 idempotent | `live-run.test.ts` |
-| US2-AS1/2/3 failures | `live-run.test.ts`, `observations.test.ts` |
+| US1-AS1 compute and run record | `compute.test.ts`, `run-record.test.ts` |
+| US2-AS1/2/3 failures | `failures.test.ts`, `observations.test.ts` |
 | US3-AS1 CPI | `cpi.test.ts` |
 | US3-AS2 Fed path | `fed-path.test.ts` |
 | US3-AS3/4 human input | `human-input.test.ts` |
@@ -25,6 +26,8 @@ These scenarios map to the tests in tests/unit/pipeline:
 | FR-009 redaction | `fetch.test.ts` |
 | freshness guard | `freshness.test.ts` |
 | config rules | `pipeline-config.test.ts` |
+| workflow guards | `workflow.test.ts` |
+| purity and secrecy | `purity.test.ts` |
 
 ## Local live dry run (operator only, with a FRED key)
 The operator exports `FRED_API_KEY` in their own shell. It is never written to a file, and agents

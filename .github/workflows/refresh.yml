@@ -1,0 +1,230 @@
+# Refresh: fetch FRED, score, commit the data branch, build, and deploy to Cloudflare Pages (spec 004).
+# Escalated path (factory/config.json): the operator reviews every change.
+#
+# Triggers: the cron (five ET slots a trading day), a manual dispatch with an optional human reading,
+# and pushes to main (build and deploy only, no fetch and no data commit).
+# Secrets, from the Actions secrets context only: FRED_API_KEY, CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID.
+# Dispatch inputs and secrets reach scripts through env: only, never through ${{ }} inside a run: body.
+# Contract: specs/004-data-pipeline/contracts/refresh-workflow.md
+name: refresh
+
+on:
+  schedule:
+    - cron: "7,37 13-22 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      signal:
+        description: Human-read signal to update (none = a plain manual refresh)
+        type: choice
+        options:
+          - none
+          - spy
+          - aiTrade
+          - hySpread
+        default: none
+      score:
+        description: Score from -2 (bearish) to 2 (bullish)
+        type: choice
+        options:
+          - "-2"
+          - "-1"
+          - "0"
+          - "1"
+          - "2"
+        default: "0"
+      trend:
+        description: Trend of the chart
+        type: choice
+        options:
+          - toward
+          - flat
+          - away
+        default: flat
+      note:
+        description: One line describing the chart, 3 to 120 characters (hySpread: no copied figures)
+        type: string
+        default: ""
+      link:
+        description: https link to the public chart
+        type: string
+        default: ""
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PAGES_PROJECT: the-naive-index
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - name: Check secrets are present
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          missing=0
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "::error::The CLOUDFLARE_API_TOKEN secret is not set"; missing=1; }
+          [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || { echo "::error::The CLOUDFLARE_ACCOUNT_ID secret is not set"; missing=1; }
+          if [ "$GITHUB_EVENT_NAME" != "push" ]; then
+            [ -n "$FRED_API_KEY" ] || { echo "::error::The FRED_API_KEY secret is not set"; missing=1; }
+          fi
+          exit "$missing"
+
+      - name: Prepare the data branch
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)"
+          git_auth() { git -c "http.https://github.com/.extraheader=$auth" "$@"; }
+          if git_auth ls-remote --exit-code --heads origin data > /dev/null 2>&1; then
+            git_auth fetch --depth=1 origin data
+            git worktree add --detach _data FETCH_HEAD
+          elif [ "$GITHUB_EVENT_NAME" != "push" ]; then
+            git worktree add --orphan -b data _data
+          else
+            echo "No data branch yet; the committed fixture board stays (the freshness check will stop a deploy)."
+          fi
+
+      - name: Set up Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Cache the Next.js build
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: .next/cache
+          key: nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: nextjs-${{ runner.os }}-
+
+      - name: Install
+        run: npm ci
+
+      - name: Fetch and score
+        id: data
+        if: github.event_name != 'push'
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          HUMAN_SIGNAL: ${{ inputs.signal }}
+          HUMAN_SCORE: ${{ inputs.score }}
+          HUMAN_TREND: ${{ inputs.trend }}
+          HUMAN_NOTE: ${{ inputs.note }}
+          HUMAN_LINK: ${{ inputs.link }}
+          MANUAL: ${{ github.event_name == 'workflow_dispatch' && '--manual' || '' }}
+        run: |
+          set +e
+          # shellcheck disable=SC2086
+          npm run data -- --live --data-dir _data $MANUAL
+          code=$?
+          set -e
+          case "$code" in
+            0) ;;
+            3) echo "partial=true" >> "$GITHUB_OUTPUT" ;;
+            10) echo "skip=true" >> "$GITHUB_OUTPUT" ;;
+            *) exit "$code" ;;
+          esac
+
+      - name: Copy the data into the build
+        if: steps.data.outputs.skip != 'true'
+        run: |
+          for f in latest history human; do
+            if [ -f "_data/$f.json" ]; then cp "_data/$f.json" "data/$f.json"; fi
+          done
+
+      - name: Check the board is fresh
+        if: steps.data.outputs.skip != 'true' && github.ref == 'refs/heads/main'
+        run: npm run data -- --check-fresh --data-dir data
+
+      - name: Render share cards
+        if: steps.data.outputs.skip != 'true'
+        run: |
+          if [ -f scripts/render-cards.tsx ]; then npm run cards; fi
+
+      - name: Build
+        if: steps.data.outputs.skip != 'true'
+        run: npm run build
+
+      - name: Scan for secrets
+        if: steps.data.outputs.skip != 'true'
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          for name in FRED_API_KEY CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID; do
+            value="${!name}"
+            [ -n "$value" ] || continue
+            for dir in out _data; do
+              [ -d "$dir" ] || continue
+              if grep -rqF -- "$value" "$dir"; then
+                echo "::error::The value of $name was found under $dir"
+                exit 1
+              fi
+            done
+          done
+
+      - name: Commit data
+        id: commit
+        if: steps.data.outputs.skip != 'true' && github.event_name != 'push' && github.ref == 'refs/heads/main'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          HUMAN_SIGNAL: ${{ inputs.signal }}
+        run: |
+          cd _data
+          git add -- '*.json'
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "committed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          as_of="$(node -p "require('./latest.json').asOf")"
+          msg="data: $as_of"
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then msg="data: manual $as_of"; fi
+          if [ -n "$HUMAN_SIGNAL" ] && [ "$HUMAN_SIGNAL" != "none" ]; then msg="$msg [$HUMAN_SIGNAL]"; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "$msg"
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)"
+          git -c "http.https://github.com/.extraheader=$auth" push origin HEAD:data
+          echo "committed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy
+        id: deploy
+        if: steps.data.outputs.skip != 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: "false"
+        run: |
+          branch="$GITHUB_REF_NAME"
+          [ "$GITHUB_REF" = "refs/heads/main" ] || branch="${GITHUB_REF_NAME//\//-}"
+          npx --no-install wrangler pages deploy out --project-name="$PAGES_PROJECT" --branch="$branch" --commit-hash="$GITHUB_SHA"
+
+      - name: Summarise the publish
+        if: steps.data.outputs.skip != 'true'
+        env:
+          COMMITTED: ${{ steps.commit.outputs.committed }}
+        run: |
+          {
+            echo "### Publish"
+            echo "- committed to the data branch: ${COMMITTED:-no}"
+            echo "- deployed: yes (${GITHUB_REF_NAME})"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Fail if a source failed
+        if: steps.data.outputs.partial == 'true'
+        run: |
+          echo "::error::At least one data source failed. The partial board was committed and deployed."
+          exit 1

@@ -23,8 +23,9 @@
 2. **Secrets present**: fail if `CLOUDFLARE_API_TOKEN` or `CLOUDFLARE_ACCOUNT_ID` is empty, and if
    `FRED_API_KEY` is empty on non-push events. Values are referenced only as `env:` and tested with
    `[ -n "$X" ]`, never echoed.
-3. Check out or bootstrap the `data` branch into `_data` (research R8). Push events check it out
-   read-only.
+3. Prepare the `data` branch as a git worktree in `_data` (research R8): fetch it with the job token when it
+   exists, otherwise create an orphan branch (not on push events). The job token is passed to git as an
+   `http.extraheader`, never in a URL.
 4. `setup-node` (`.nvmrc`, `cache: npm`), cache `.next/cache`, `npm ci`.
 5. **Data** (schedule and dispatch only), `id: data`:
    - `env`: `FRED_API_KEY`, and `HUMAN_*: ${{ inputs.* }}`;
@@ -33,7 +34,7 @@
      a failed step.
 6. Every later step has `if: steps.data.outputs.skip != 'true'`.
 7. Copy `_data/{latest,history,human}.json` into `data/`.
-8. `npm run data -- --check-fresh --data-dir data` (production deploys only).
+8. `npm run data -- --check-fresh --data-dir data` (production deploys only: `github.ref == 'refs/heads/main'`).
 9. `if [ -f scripts/render-cards.tsx ]; then npm run cards; fi` (FR-006: render cards when 005 has
    merged).
 10. `npm run build`.

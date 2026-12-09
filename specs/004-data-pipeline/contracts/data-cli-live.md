@@ -12,10 +12,10 @@ npm run data -- --check-fresh --data-dir <dir> [--now <iso>]
 |---|---|
 | `--live` | Fetch FRED, score and write into `<dir>` |
 | `--data-dir` | Required. The data-branch checkout (`_data` in CI). A missing file is bootstrapped from `data/human.json`, `[]` or `{}` |
-| `--now` | Clock override for tests and drills. Default: the wall clock truncated to the minute. Must not be in the future |
+| `--now` | Clock override for tests and drills, `YYYY-MM-DDTHH:MM:SSZ`. Default: the wall clock truncated to the minute. Must not be in the future (exit 1) |
 | `--manual` | Dispatch run: bypasses the gate, uses `now` as `asOf`, and reads the `HUMAN_*` env |
-| `--fail-source` | Drill only (SC-002): treats that series as failed without fetching it |
-| `--check-fresh` | Exits 1 when `<dir>/latest.json` is older than `pipeline.freshness.maxTradingDays` |
+| `--fail-source` | Drill only (SC-002): treats that series (or `release:cpi` / `release:jobs`) as failed without fetching it. May be repeated |
+| `--check-fresh` | Exits 1 when `<dir>/latest.json` is older than `pipeline.freshness.maxTradingDays`, or is missing. Used only by `refresh.yml` on `main` deploys; `npm run build` never runs it |
 
 ## Environment
 - `FRED_API_KEY` is required for `--live`. If it is missing: message `FRED_API_KEY is not set`,
@@ -46,6 +46,8 @@ npm run data -- --check-fresh --data-dir <dir> [--now <iso>]
 8. Write the 5 files (temp file, then rename), print the run record, and exit 0 or 3.
 
 Exported for tests:
-- `runLive({ dataDir, now, manual, failSources, env, fetchImpl }): Promise<RunRecord>`. It never
-  calls `process.exit`.
+- `runLive({ dataDir, now, manual, failSources, env, fetchImpl, sleep?, clock?, config? }): Promise<RunRecord>`.
+  It never calls `process.exit` and never throws: a fatal problem returns `outcome: "fatal"` with a
+  redacted `error`, and nothing is written. `sleep`, `clock` and `config` (holidays, events, pipeline,
+  overrides) are test seams.
 - `checkFresh({ dataDir, now }): { ok, ageTradingDays }`.

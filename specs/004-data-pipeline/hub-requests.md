@@ -44,3 +44,10 @@ evaluator grades against matching text:
 - **FR-007**: put the data commit before the deploy, to match the "Deploy failure" edge case.
 - **Edge case "Secrets missing"**: remove "or the market key" (there is no market feed). The secrets are `FRED_API_KEY`, `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 - **Assumption "How data reaches the site"**: remove "a deploy hook or", since direct upload was decided.
+
+## HR-4: one stale assertion in an 001 test (notice, hub-owned test file)
+`tests/unit/scoring/data-cli.test.ts` asserted the old stub message "live mode arrives with 004" for a run
+with no mode flag. Live mode now exists, so s4 changed that one assertion to `/usage: --fixture/` (the new
+usage line). No other 001 test or assertion changed. Please confirm at merge, or tell s4 to keep the old text.
+`unknownArgument` itself is unchanged (fixture flags only); live flags use the new `unknownLiveArgument`, so
+001's "names the first unknown token" test (`--fixture --live` returns `--live`) still holds.
