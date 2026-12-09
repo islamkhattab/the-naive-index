@@ -1,0 +1,62 @@
+import { describe, expect, it } from "vitest";
+import raw from "@/data/latest.json";
+import { signals as configs } from "@/config/signals.config";
+import { site } from "@/config/site";
+import { Latest } from "@/lib/schema";
+import { compareByWeight, groupSignals, orderByWeight } from "@/components/evidence-model";
+
+const board = Latest.parse(raw);
+const ctx = { copy: site.evidence, boardAsOf: board.asOf };
+const WEIGHT_ORDER = [
+  "fedPath", "cpi", "spy", "yield10", "breakeven10", "realYield", "brent", "aiTrade", "hySpread", "jobs", "fomc", "cpiDate",
+];
+
+describe("orderByWeight", () => {
+  const cards = orderByWeight(board.signals, configs, ctx);
+  it("puts the Dec 8 board in weight order", () => {
+    expect(cards.map((c) => c.signal.id)).toEqual(WEIGHT_ORDER);
+  });
+  it("numbers globalIndex 0..11 in that order, so the first 4 are the heaviest", () => {
+    expect(cards.map((c) => c.globalIndex)).toEqual(Array.from({ length: 12 }, (_, i) => i));
+    expect(cards.filter((c) => c.globalIndex < 4).map((c) => c.signal.id)).toEqual(["fedPath", "cpi", "spy", "yield10"]);
+  });
+  it("puts every weight-0 tile after every weighted one", () => {
+    const firstZero = cards.findIndex((c) => c.config.weightBp === 0);
+    expect(cards.slice(firstZero).every((c) => c.config.weightBp === 0)).toBe(true);
+    expect(cards.slice(0, firstZero).every((c) => c.config.weightBp > 0)).toBe(true);
+  });
+  it("breaks ties by config order and follows a swap", () => {
+    const swapped = [...configs];
+    const a = swapped.findIndex((c) => c.id === "fedPath");
+    const b = swapped.findIndex((c) => c.id === "cpi");
+    [swapped[a], swapped[b]] = [swapped[b], swapped[a]];
+    expect(orderByWeight(board.signals, swapped, ctx).slice(0, 3).map((c) => c.signal.id)).toEqual(["cpi", "fedPath", "spy"]);
+  });
+  it("builds the same card as groupSignals for the same signal", () => {
+    const grouped = groupSignals(board.signals, configs, ctx).flatMap((g) => g.cards);
+    for (const c of cards) {
+      const g = grouped.find((x) => x.signal.id === c.signal.id)!;
+      expect({ ...c, globalIndex: 0 }).toEqual({ ...g, globalIndex: 0 });
+    }
+  });
+});
+
+describe("compareByWeight", () => {
+  it("sorts heavier first, then config order", () => {
+    const cmp = compareByWeight(configs);
+    expect(cmp("spy", "yield10")).toBeLessThan(0);
+    expect(cmp("yield10", "spy")).toBeGreaterThan(0);
+    expect(cmp("fedPath", "cpi")).toBeLessThan(0);
+    expect(cmp("cpi", "cpi")).toBe(0);
+  });
+});
+
+describe("groupSignals is unchanged", () => {
+  it("keeps the spec 003 grouping 2/3/4/3 and index order", () => {
+    const groups = groupSignals(board.signals, configs, ctx);
+    expect(groups.map((g) => [g.status, g.cards.length])).toEqual([
+      ["bullish", 2], ["improving", 3], ["pending", 4], ["bearish", 3],
+    ]);
+    expect(groups.flatMap((g) => g.cards.map((c) => c.globalIndex))).toEqual(Array.from({ length: 12 }, (_, i) => i));
+  });
+});
