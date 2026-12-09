@@ -18,7 +18,7 @@ export default function Page() {
       <main className="mx-auto flex w-full max-w-[1200px] flex-col gap-10 overflow-x-clip px-4 py-8 sm:px-6">
         <HeroSection board={board} />
         <Evidence board={board} />
-        <OutroSection />
+        <OutroSection board={board} />
       </main>
       <Footer />
       <ShareSheet board={board} />
