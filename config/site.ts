@@ -57,7 +57,7 @@ export const site = {
   },
   /** Sticker links (PRD §3.7). null until the operator provides the URLs. */
   links: {
-    linkedin: null as string | null,
+    linkedin: "https://www.linkedin.com/in/islamkhattab" as string | null,
     x: null as string | null,
     github: null as string | null,
   },
