@@ -1,0 +1,150 @@
+[
+  {
+    "asOf": "2026-11-09T19:00:00Z",
+    "index": 39,
+    "zone": "doomscrolling",
+    "counts": {
+      "bullish": 2,
+      "improving": 4,
+      "pending": 2,
+      "bearish": 2,
+      "neutral": 0
+    },
+    "signals": [
+      {
+        "id": "fedPath",
+        "score": 0,
+        "status": "pending"
+      },
+      {
+        "id": "cpi",
+        "score": -1,
+        "status": "pending"
+      },
+      {
+        "id": "yield10",
+        "score": 0,
+        "status": "improving"
+      },
+      {
+        "id": "breakeven10",
+        "score": 1,
+        "status": "bullish"
+      },
+      {
+        "id": "realYield",
+        "score": -1,
+        "status": "bearish"
+      },
+      {
+        "id": "brent",
+        "score": 0,
+        "status": "improving"
+      },
+      {
+        "id": "spy",
+        "score": 1,
+        "status": "bullish"
+      },
+      {
+        "id": "aiTrade",
+        "score": -1,
+        "status": "bearish"
+      },
+      {
+        "id": "hySpread",
+        "score": 0,
+        "status": "improving"
+      },
+      {
+        "id": "jobs",
+        "score": 0,
+        "status": "improving"
+      },
+      {
+        "id": "fomc",
+        "score": null,
+        "status": "pending"
+      },
+      {
+        "id": "cpiDate",
+        "score": null,
+        "status": "pending"
+      }
+    ]
+  },
+  {
+    "asOf": "2026-12-04T15:00:00Z",
+    "index": 45,
+    "zone": "tabs-open",
+    "counts": {
+      "bullish": 2,
+      "improving": 3,
+      "pending": 2,
+      "bearish": 3,
+      "neutral": 0
+    },
+    "signals": [
+      {
+        "id": "fedPath",
+        "score": 0,
+        "status": "pending"
+      },
+      {
+        "id": "cpi",
+        "score": -1,
+        "status": "pending"
+      },
+      {
+        "id": "yield10",
+        "score": -1,
+        "status": "bearish"
+      },
+      {
+        "id": "breakeven10",
+        "score": 1,
+        "status": "bullish"
+      },
+      {
+        "id": "realYield",
+        "score": -1,
+        "status": "bearish"
+      },
+      {
+        "id": "brent",
+        "score": 0,
+        "status": "improving"
+      },
+      {
+        "id": "spy",
+        "score": 1,
+        "status": "bullish"
+      },
+      {
+        "id": "aiTrade",
+        "score": -1,
+        "status": "bearish"
+      },
+      {
+        "id": "hySpread",
+        "score": 0,
+        "status": "improving"
+      },
+      {
+        "id": "jobs",
+        "score": 0,
+        "status": "improving"
+      },
+      {
+        "id": "fomc",
+        "score": null,
+        "status": "pending"
+      },
+      {
+        "id": "cpiDate",
+        "score": null,
+        "status": "pending"
+      }
+    ]
+  }
+]

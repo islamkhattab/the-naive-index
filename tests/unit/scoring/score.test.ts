@@ -1,0 +1,179 @@
+import { describe, expect, it } from "vitest";
+import { signals } from "@/config/signals.config";
+import { zones } from "@/config/zones";
+import type { Band, SignalConfig } from "@/lib/schema";
+import { bullRegion, distanceToBull, indexFromScores, scoreSignal, zoneFor } from "@/lib/score";
+
+const byId = (id: string) => signals.find((s) => s.id === id) as SignalConfig;
+const EPS = 0.0001;
+
+type BandSignal = SignalConfig & { scoring: { kind: "bands"; input: string; bands: Band[] } };
+const bandSignals = signals.filter((s) => s.scoring.kind === "bands") as BandSignal[];
+
+describe("scoreSignal: every band edge scores as the config states", () => {
+  for (const cfg of bandSignals) {
+    const { input, bands } = cfg.scoring;
+    const sorted = [...bands].sort((a, b) => (a.min ?? -Infinity) - (b.min ?? -Infinity));
+    it(`${cfg.id}: ${sorted.length - 1} edges`, () => {
+      for (let i = 0; i < sorted.length - 1; i++) {
+        const lower = sorted[i];
+        const upper = sorted[i + 1];
+        const edge = lower.max as number;
+        const at = lower.maxInclusive ? lower.score : upper.score;
+        expect(scoreSignal(cfg, { [input]: edge }), `${cfg.id} at ${edge}`).toBe(at);
+        expect(scoreSignal(cfg, { [input]: edge - EPS }), `${cfg.id} at ${edge}-`).toBe(lower.score);
+        expect(scoreSignal(cfg, { [input]: edge + EPS }), `${cfg.id} at ${edge}+`).toBe(upper.score);
+      }
+    });
+    it(`${cfg.id}: far ends`, () => {
+      expect(scoreSignal(cfg, { [input]: -1e9 })).toBe(sorted[0].score);
+      expect(scoreSignal(cfg, { [input]: 1e9 })).toBe(sorted[sorted.length - 1].score);
+    });
+  }
+
+  it("scores the Dec 8 values", () => {
+    expect(scoreSignal(byId("fedPath"), { hikes: 1.5 })).toBe(0);
+    expect(scoreSignal(byId("yield10"), { value: 5.03 })).toBe(-1);
+    expect(scoreSignal(byId("breakeven10"), { value: 2.05 })).toBe(1);
+    expect(scoreSignal(byId("realYield"), { value: 2.9 })).toBe(-1);
+    expect(scoreSignal(byId("brent"), { value: 91 })).toBe(0);
+  });
+
+  it("rejects a missing input", () => {
+    expect(() => scoreSignal(byId("yield10"), {})).toThrow(/value/);
+  });
+});
+
+describe("scoreSignal: cpi rules", () => {
+  const cpi = byId("cpi");
+  const s = (yoy: number, yoyPrev: number, yoyPrev2: number) => scoreSignal(cpi, { yoy, yoyPrev, yoyPrev2 });
+
+  it("scores each rule row", () => {
+    expect(s(2.3, 2.4, 2.5)).toBe(2);
+    expect(s(2.8, 2.9, 3.0)).toBe(1);
+    expect(s(5.2, 5.0, 4.8)).toBe(-2);
+    expect(s(4.3, 4.1, 4.0)).toBe(-1);
+    expect(s(3.5, 3.6, 3.7)).toBe(0);
+  });
+
+  it("needs two falling prints for the bullish rows", () => {
+    expect(s(2.8, 2.9, 2.8)).toBe(0); // fell once, then rose before that
+    expect(s(2.8, 2.7, 2.6)).toBe(0); // rising
+  });
+
+  it("needs a rising print for the bearish rows", () => {
+    expect(s(4.5, 4.6, 4.7)).toBe(0); // above 4 but falling
+    expect(s(4.1, 4.0, 3.9)).toBe(-1); // Dec 8
+  });
+
+  it("falls to the catch-all", () => {
+    expect(s(3.2, 3.2, 3.2)).toBe(0);
+  });
+});
+
+describe("scoreSignal: unsupported kinds", () => {
+  it("throws for human, context and event signals", () => {
+    expect(() => scoreSignal(byId("spy"), {})).toThrow();
+    expect(() => scoreSignal(byId("jobs"), { value: 100 })).toThrow();
+    expect(() => scoreSignal(byId("fomc"), {})).toThrow();
+  });
+});
+
+describe("indexFromScores (integer basis points, half up)", () => {
+  const all = (score: number) => signals.filter((s) => s.weightBp > 0).map((s) => ({ score, weightBp: s.weightBp }));
+
+  it("matches the PRD cases", () => {
+    expect(indexFromScores([{ score: -1, weightBp: 1000 }, { score: -1, weightBp: 1000 }, { score: 0, weightBp: 8000 }])).toBe(45);
+    expect(indexFromScores([{ score: 1, weightBp: 1000 }, { score: 0, weightBp: 9000 }])).toBe(53);
+    expect(indexFromScores([{ score: -1, weightBp: 1000 }, { score: 0, weightBp: 9000 }])).toBe(48);
+  });
+
+  it("covers the full range", () => {
+    expect(indexFromScores(all(-2))).toBe(0);
+    expect(indexFromScores(all(2))).toBe(100);
+    expect(indexFromScores(all(0))).toBe(50);
+  });
+
+  it("never lets weight-0 entries move it", () => {
+    const base = indexFromScores([{ score: 1, weightBp: 10000 }]);
+    expect(indexFromScores([{ score: 1, weightBp: 10000 }, { score: -2, weightBp: 0 }])).toBe(base);
+  });
+
+  it("computes the Dec 8 board as 45", () => {
+    const scores = { fedPath: 0, cpi: -1, yield10: -1, breakeven10: 1, realYield: -1, brent: 0, spy: 1, aiTrade: -1, hySpread: 0, jobs: 0 };
+    const items = signals
+      .filter((s) => s.id in scores)
+      .map((s) => ({ score: scores[s.id as keyof typeof scores], weightBp: s.weightBp }));
+    expect(indexFromScores(items)).toBe(45);
+  });
+});
+
+describe("zoneFor", () => {
+  const id = (n: number) => zoneFor(n, zones).id;
+  it("maps zone edges", () => {
+    expect(id(0)).toBe("phone-face-down");
+    expect(id(19)).toBe("phone-face-down");
+    expect(id(20)).toBe("doomscrolling");
+    expect(id(39)).toBe("doomscrolling");
+    expect(id(40)).toBe("tabs-open");
+    expect(id(59)).toBe("tabs-open");
+    expect(id(60)).toBe("limit-order");
+    expect(id(79)).toBe("limit-order");
+    expect(id(80)).toBe("posting-rockets");
+    expect(id(100)).toBe("posting-rockets");
+  });
+  it("throws outside every zone", () => {
+    expect(() => zoneFor(101, zones)).toThrow();
+  });
+});
+
+describe("bullRegion and distanceToBull (research R1, R3)", () => {
+  it("yield10: below 4.5", () => {
+    const y = byId("yield10");
+    expect(distanceToBull(y, 4.2)).toBe(0);
+    expect(distanceToBull(y, 5.03)).toBeCloseTo(0.53, 9);
+    expect(distanceToBull(y, 4.8)).toBeCloseTo(0.3, 9);
+    expect(bullRegion(y)).toEqual([{ max: 4.5, maxInclusive: false }]);
+  });
+
+  it("breakeven10: two-sided [2.0, 2.3]", () => {
+    const b = byId("breakeven10");
+    expect(distanceToBull(b, 2.05)).toBe(0);
+    expect(distanceToBull(b, 2.3)).toBe(0);
+    expect(distanceToBull(b, 2.24)).toBe(0);
+    expect(distanceToBull(b, 2.5)).toBeCloseTo(0.2, 9);
+    expect(distanceToBull(b, 1.8)).toBeCloseTo(0.2, 9);
+    expect(bullRegion(b)).toEqual([{ min: 2.0, minInclusive: true, max: 2.3, maxInclusive: true }]);
+  });
+
+  it("brent: below 90", () => {
+    const b = byId("brent");
+    expect(distanceToBull(b, 91)).toBe(1);
+    expect(distanceToBull(b, 96)).toBe(6);
+  });
+
+  it("fedPath: at or below 0.5 hikes", () => {
+    const f = byId("fedPath");
+    expect(distanceToBull(f, 1.5)).toBe(1);
+    expect(distanceToBull(f, 0.5)).toBe(0);
+  });
+
+  it("cpi: derived from the +1 rule (yoy < 3.0)", () => {
+    const c = byId("cpi");
+    expect(bullRegion(c)).toEqual([{ max: 3.0, maxInclusive: false }]);
+    expect(distanceToBull(c, 4.1)).toBeCloseTo(1.1, 9);
+  });
+
+  it("jobs: the target range [100, 250]", () => {
+    const j = byId("jobs");
+    expect(bullRegion(j)).toEqual([{ min: 100, minInclusive: true, max: 250, maxInclusive: true }]);
+    expect(distanceToBull(j, -6)).toBe(106);
+    expect(distanceToBull(j, 300)).toBe(50);
+    expect(distanceToBull(j, 150)).toBe(0);
+  });
+
+  it("throws for human and event signals", () => {
+    expect(() => bullRegion(byId("spy"))).toThrow();
+    expect(() => bullRegion(byId("fomc"))).toThrow();
+  });
+});
