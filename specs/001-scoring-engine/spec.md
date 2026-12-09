@@ -24,7 +24,7 @@
 - Q: `trend20d` can be null, yet "Bull confirmed" needs a trend above 0. → A: A null trend never satisfies "> 0". Test: bullish = 5 with a null trend gives "Leaning bull, almost confirmed".
 - Q: Pending window bounds. → A: Pending iff 0 ≤ event.at − now ≤ 48h, where now is the injected clock (the board slot). Past events never count.
 - Q: What do overrides affect? → A: An overridden score replaces the computed score everywhere (status, index, counts) and is active iff now < `expiresAt`. A verdict override replaces only the label and reason; the counts stay computed.
-- Q: Spark and lastFlip with several boards per day? → A: `spark` holds the last board value of each of the last 5 trading days, today included. Dates are formatted in America/New_York. Fixture-mode tests write to a temp directory, not `data/`.
+- Q: Spark and lastFlip with several boards per day? → A: `spark` is the reading's last 5 observations (amended by HR-5, see FR-007). Dates are formatted in America/New_York. Fixture-mode tests write to a temp directory, not `data/`.
 
 **Starting band and rule tables** (config, inclusive edges; ∪ = two-sided):
 
@@ -126,7 +126,7 @@ As a visitor, I can trust that a stale reading is flagged. When history exists, 
 **Acceptance Scenarios**:
 
 1. **Given** a daily-series reading whose observation date is more than 2 US trading days (America/New_York, weekends and listed holidays skipped) before the board date, **When** it is scored, **Then** it is `stale: true`. Exactly 2 trading days is fresh, and 3 is stale. **Given** a monthly series (CPI, payrolls), **Then** it is stale only when a scheduled release is more than 2 trading days past and the observation hasn't advanced. (check: unit)
-2. **Given** a history of previous boards, **When** the board is built, **Then** `delta1d` is the change since the last board of the previous trading day, `trend20d` is the index change over 20 trading days, each signal's `spark` holds its last 5 values, and `lastFlip` names the most recent status change. With no history, `delta1d` and `trend20d` are `null` and `lastFlip` is `null`. (check: unit)
+2. **Given** a history of previous boards, **When** the board is built, **Then** `delta1d` is the change since the last board of the previous trading day, `trend20d` is the index change over 20 trading days, each signal's `spark` holds its reading's last 5 observations, and `lastFlip` names the most recent status change. With no history, `delta1d` and `trend20d` are `null` and `lastFlip` is `null`. (check: unit)
 
 ### Edge Cases
 
