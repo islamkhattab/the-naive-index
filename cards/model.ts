@@ -279,6 +279,7 @@ export type ReceiptLine = {
 };
 
 export type ReceiptModel = {
+  pose: ZoneId;
   heading: string;
   title: string;
   tagline: string;
@@ -326,6 +327,7 @@ export function receiptModel(board: Latest, configs: readonly SignalConfig[]): R
     ];
   }
   return {
+    pose: board.zone,
     heading: cards.copy.receiptHeading,
     title: cards.copy.receiptTitle,
     tagline: site.tagline,
