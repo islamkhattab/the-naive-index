@@ -17,7 +17,7 @@ The scope is the MVP plus the share sheet and its two cards (PRD §10, amended 2
 I0 ──┬── 001 scoring ──┬── 004 pipeline ──┐
      ├── 002 hero ─────┼── 005 share ─────┼── UAT ── main
      └── 003 evidence ─┘                  │
-         wave 1 merge: 001 → 003 → 002    wave 2 merge: 004 → 005
+         wave 1 merge: 001 → 003 → 002    wave 2 merge: 004 → 006 → 005
 ```
 
 **What each wave can rely on**

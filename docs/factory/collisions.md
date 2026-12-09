@@ -29,6 +29,7 @@ Run across the five specs before any stream starts. It covers where streams coul
 | **s3 evidence** | slot entry `components/Evidence.tsx`, `SignalCard.tsx`, `Stamp.tsx`, `StampLegend.tsx`, `Sparkline.tsx`, `components/evidence-model.ts` (pure view-model helpers); `tests/unit/evidence/**`, `tests/e2e/evidence.spec.ts` (also writes `factory/evidence/s3-*.png`) |
 | **s4 pipeline** | `scripts/fetch.ts`, `scripts/readings/**`, `scripts/schedule.ts` (`shouldRun`, which uses 001's calendar helpers), live mode in `scripts/build-data.ts`, `.github/workflows/refresh.yml` (one workflow: build, Pages direct upload, data-branch commit), `tests/unit/pipeline/**`, `tests/fixtures/sources/**` |
 | **s5 share** | slot entries `components/ShareSheet.tsx` and `app/share-meta.ts` (OG/Twitter metadata merged into the layout); `scripts/render-cards.tsx`, `cards/**` (flexbox card JSX), `assets/fonts/*.ttf`, `lib/featured.ts` (`pickFeaturedSignal`), `components/ShareSheet.tsx`, the meta export in a hub-approved slot, `tests/unit/cards/**`, `tests/e2e/share.spec.ts` |
+| **s6 ledger** (wave 2, spec 006) | the order toggle inside `components/Evidence.tsx` (s3 merged, s6 owns the edit) and `components/evidence-model.ts` ordering helpers; new `components/Checklist*.tsx`, placed in `components/OutroSection.tsx` before `Outro` (s2 merged, s6 owns the edit); the "Read the full math" link in `components/HowItMoves.tsx`; `tests/unit/ledger/**`, `tests/e2e/ledger.spec.ts`. Hub requests: a `summary` field on the signal config schema and its copy, new `site.ledger` copy keys, PRD done. Doesn't touch s4 or s5 files |
 
 A stream that needs to change a file it doesn't own adds a numbered entry to `specs/00N-*/hub-requests.md` explaining what to change and why, and doesn't edit the file.
 
@@ -58,5 +59,5 @@ A stream that needs to change a file it doesn't own adds a numbered entry to `sp
 - Wave 1: `s1-scoring` → `s3-evidence` → `s2-hero`.
   - s1 goes first because it replaces the stubs and proves the fixture.
   - s3 goes before s2 because s2's verdict uses s3's `Stamp`.
-- Wave 2 branches from `mvp` after wave 1 is merged: `s4-pipeline` → `s5-share`.
+- Wave 2 branches from `mvp` after wave 1 is merged: `s4-pipeline`, `s5-share` and `s6-ledger` build in parallel; merge order 004 → 006 → 005.
 - After each merge, the streams still waiting rebase onto `mvp`, then the evaluator re-runs on the rebased branch.

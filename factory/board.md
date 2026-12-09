@@ -11,3 +11,4 @@ Status flow: `spec` → `approved` → `planning` → `building` → `inspecting
 | s3 | 003-evidence-board | s3-evidence | merged | 0 | 2026-12-09 | merged 45fd0cc as bcf7a15 (operator-approved) |
 | s4 | 004-data-pipeline | s4-pipeline | ready | 0 | 2026-12-09 | spec approved 2026-12-09 |
 | s5 | 005-share-cards | s5-share | ready | 0 | 2026-12-09 | spec approved 2026-12-09 |
+| s6 | 006-signal-ledger | s6-ledger | spec | 0 | 2026-12-09 | operator request; spec drafted |

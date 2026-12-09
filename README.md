@@ -1,5 +1,9 @@
 # The Naive Index
 
+[![Build](https://github.com/islamkhattab/the-naive-index/actions/workflows/ci.yml/badge.svg)](https://github.com/islamkhattab/the-naive-index/actions/workflows/ci.yml)
+![Deploy](https://img.shields.io/badge/deploy-pending-lightgrey)
+<!-- Deploy badge: replace with the Cloudflare Pages status once the project is connected (spec 004). -->
+
 Everyone online has a "the market will rip when…" theory. This is a one-page corkboard that pins the ones I kept seeing next to what the data actually says, stamps each one, and rolls them into a single 0–100 needle: the **Patience-o-Meter™**.
 
 > Entertainment and personal journaling. Not financial advice. Data may be delayed.

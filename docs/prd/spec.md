@@ -68,7 +68,9 @@
 6. **The evidence:**
    - A stamp legend comes first ("= what it means for stocks").
    - Then a grid of signal cards: `repeat(auto-fill, minmax(270px, 1fr))`.
-7. **Outro, "Who pinned all this?":**
+   - A **By weight | By trend** toggle orders the cards. By weight (heaviest first) is the default; By trend groups them by stamp (spec 006, operator 2026-12-09).
+7. **The whole checklist:** one receipt strip listing every signal with a one-line summary, its weight, its value and as-of date, and its stamp, with a 100% total. Its footer is **The math at a glance** (four lines). "How the needle moves" links to it (spec 006).
+8. **Outro, "Who pinned all this?":**
    - A polaroid photo slot captioned "the culprit", next to a taped note.
    - Copy (fixed text):
      > I'm Islam, a software architect and a self-confessed naive investor. Finance posts kept giving me whiplash, so I turned the ones I kept seeing into a checklist and wired it to real data.
@@ -76,7 +78,7 @@
      > *Not financial advice. Not even good advice. Just receipts.*
    - Three sticker links: **LinkedIn ↗**, **X ↗**, **See the math on GitHub ↗**. The URLs live in `config/site.ts`.
    - No tip, donation or "buy me a coffee" link in v1.
-8. **Footer:** disclaimer and sources.
+9. **Footer:** disclaimer and sources.
 
 ### Signal card anatomy
 - **Post (white, pinned):** avatar initials, parody name and @handle, rumor text.
@@ -94,7 +96,7 @@
 
 ### Mobile (390px)
 - Sticky black top bar: logo and a **SHARE** pill.
-- Order: intro (short form) → gauge card → verdict card with mascot avatar → how the needle moves → zones → caution tape → "The evidence" with status counts → single-column cards (same flip behaviour) → **Show all signals** after the first 4 → outro (80px photo, short copy, 3 links) → footer.
+- Order: intro (short form) → gauge card → verdict card with mascot avatar → how the needle moves → zones → caution tape → "The evidence" with status counts → single-column cards (same flip behaviour, heaviest first) → **Show all signals** after the first 4 → the whole checklist → outro (80px photo, short copy, 3 links) → footer.
 - Nothing scrolls horizontally. The caution tape may bleed past the edges but is clipped.
 
 ---
@@ -283,6 +285,7 @@ Repo layout:
 - Caution tape.
 - 9 scored tiles + jobs + event tiles, with the flip.
 - Stamp legend.
+- Evidence order toggle (by weight, by trend) and "The whole checklist" receipt with the math at a glance (added 2026-12-09, spec 006).
 - Outro with author note and LinkedIn / X / GitHub links.
 - Cron pipeline.
 - OG card.
