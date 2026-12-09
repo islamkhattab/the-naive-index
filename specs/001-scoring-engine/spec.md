@@ -12,6 +12,35 @@
 
 **Screens**: none. This slice's visible result is the pipeline output `data/latest.json`, which the corkboard (002, 003) and the share cards (005) render.
 
+## Clarifications
+
+### Session 2026-12-09 (spec review: domain + UI/UX reviewers, hub decisions)
+
+- Q: Event tiles are inside 48h on Dec 8, and the original assignment made `cpiDate` and `yield10` Pending. → A: The golden assignment is corrected (see Assumptions). Event tiles are never counted. The fixture `affectedBy` is fedPath ["fomc"] and cpi ["cpi"].
+- Q: How can `jobs` (weight 0, no band) be Improving? → A: A context signal has a fixed score of 0 and a config `target` range (jobs: 3-month average payroll change of 100k–250k/month). It is Improving if it moved toward the target by at least `minMove` (15k), otherwise Neutral.
+- Q: Monthly series are always more than 2 trading days old. → A: Staleness is split into daily and monthly rules (US5-AS1, FR-006). Brent's FRED lag of 3–7 days is flagged to 004.
+- Q: How are multi-input signals (cpi, spy, aiTrade) scored? → A: Each signal declares `inputs` plus either `bands` or `rules`, and names one `improvingInput` with its `bullLine` for the Improving test. Starting tables are below. They are config, so tuning them is not a spec change.
+- Q: Improving flips on noise; which "20 days"? → A: Every 20-day lookback is 20 US trading days. Improving needs a move toward the bull line of at least the signal's `minMove` (0.05pp for yields and spreads, $1 for Brent, 0.1pp for CPI). `score_20d` applies today's bands to `value20d`.
+- Q: `trend20d` can be null, yet "Bull confirmed" needs a trend above 0. → A: A null trend never satisfies "> 0". Test: bullish = 5 with a null trend gives "Leaning bull, almost confirmed".
+- Q: Pending window bounds. → A: Pending iff 0 ≤ event.at − now ≤ 48h, where now is the injected clock (the board slot). Past events never count.
+- Q: What do overrides affect? → A: An overridden score replaces the computed score everywhere (status, index, counts) and is active iff now < `expiresAt`. A verdict override replaces only the label and reason; the counts stay computed.
+- Q: Spark and lastFlip with several boards per day? → A: `spark` holds the last board value of each of the last 5 trading days, today included. Dates are formatted in America/New_York. Fixture-mode tests write to a temp directory, not `data/`.
+
+**Starting band and rule tables** (config, inclusive edges; ∪ = two-sided):
+
+| signal (inputs) | +2 | +1 | 0 | −1 | −2 |
+|---|---|---|---|---|---|
+| fedPath (hikes = (DGS2−DFEDTARU)/0.25) | ≤ −2 | (−2, 0.5] | (0.5, 3) | [3, 4) | ≥ 4 |
+| cpi (yoy, yoy₋₁, yoy₋₂) | yoy < 2.5 and falling 2 prints | yoy < 3.0 and falling 2 prints | else | yoy > 4.0 and rising | yoy > 5.0 and rising |
+| yield10 (%) | < 4.0 | [4.0, 4.5) | [4.5, 5.0] | (5.0, 5.5] | > 5.5 |
+| breakeven10 (%) | [2.10, 2.25] | [2.00, 2.10) ∪ (2.25, 2.30] | (2.30, 2.60] | [1.75, 2.00) ∪ (2.60, 2.80] | < 1.75 ∪ > 2.80 |
+| realYield (%) | < 1.5 | [1.5, 2.0) | [2.0, 2.5] | (2.5, 3.0] | > 3.0 |
+| brent ($) | < 75 | [75, 90) | [90, 105] | (105, 120] | > 120 |
+| spy (swing lows via 5-bar pivots over 60d; close vs 50-week MA) | higher low and close ≥ 1.05×MA | higher low and close > MA | else | lower low | lower low and close < MA |
+| aiTrade (rel20 = basket − SPY 20d return, pp; dd = % off 52-week high) | rel20 > +3 and dd ≤ 5 | rel20 > 0 and dd ≤ 10 | else | rel20 < 0 and dd > 15 | rel20 < −3 and dd > 25 |
+| hySpread (%) | < 3.0 | [3.0, 4.0) | [4.0, 5.0] | (5.0, 6.5] | > 6.5 |
+| jobs (3-month average Δ, k) | — | — | always 0; Improving toward [100, 250] by ≥ 15k | — | — |
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One trustworthy needle from today's readings (Priority: P1)
@@ -45,7 +74,7 @@ As a visitor, I see every signal stamped Bullish, Improving, Pending, Bearish or
 1. **Given** a Tier-1 event listed in a signal's `affectedBy` that is less than 48 hours away by the injected clock, **When** status is computed, **Then** the status is Pending, whatever the score. (check: unit)
 2. **Given** no event in the window, **When** the score is ≥ +1 or ≤ −1, **Then** the status is Bullish or Bearish respectively. (check: unit)
 3. **Given** a score of 0, **When** the score now is greater than the score 20 days ago, or the raw value moved toward the bullish line over 20 days, **Then** the status is Improving. Otherwise it is Neutral. (check: unit)
-4. **Given** the event tiles (`fomc`, `cpiDate`), **When** their event is inside the 48-hour window, **Then** they show Pending. **When** it is outside the window, **Then** they show the next event's date and are not counted in the verdict counts. (check: unit)
+4. **Given** the event tiles (`fomc`, `cpiDate`), **When** their event is inside the 48-hour window, **Then** they show Pending. **When** it is outside the window, **Then** they show the next event's date. Event tiles are never counted in the verdict counts, inside or outside the window. (check: unit)
 
 ---
 
@@ -91,7 +120,7 @@ As a visitor, I can trust that a stale reading is flagged. When history exists, 
 
 **Acceptance Scenarios**:
 
-1. **Given** a reading whose as-of date is more than 2 US trading days before the injected now, skipping weekends and listed market holidays, **When** it is scored, **Then** the signal is marked `stale: true`. A reading exactly 2 trading days old is not stale. (check: unit)
+1. **Given** a daily-series reading whose observation date is more than 2 US trading days (America/New_York, weekends and listed holidays skipped) before the board date, **When** it is scored, **Then** it is `stale: true`. Exactly 2 trading days is fresh, and 3 is stale. **Given** a monthly series (CPI, payrolls), **Then** it is stale only when a scheduled release is more than 2 trading days past and the observation hasn't advanced. (check: unit)
 2. **Given** a history of previous boards, **When** the board is built, **Then** `delta1d` is the change since the last board of the previous trading day, `trend20d` is the index change over 20 trading days, each signal's `spark` holds its last 5 values, and `lastFlip` names the most recent status change. With no history, `delta1d` and `trend20d` are `null` and `lastFlip` is `null`. (check: unit)
 
 ### Edge Cases
@@ -100,21 +129,21 @@ As a visitor, I can trust that a stale reading is flagged. When history exists, 
 - A value lands exactly on a band boundary. The boundary belongs to the band documented in config, and a test covers each boundary.
 - Two Tier-1 events fall inside the window, or an event is exactly 48 hours away. Exactly 48 hours counts as inside.
 - An override pins the verdict while the counts would say otherwise. The verdict comes from the override, and the counts are still reported truthfully.
-- The index lands on .5 after scaling. Rounding is half away from zero, and this is documented and tested.
+- The index lands on .5 after scaling. Half rounds up, using integer basis-point math (see Assumptions).
 - Event tiles and `jobs` never change the index (weight 0), but they appear in the signal list.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: The system MUST score every scored signal from −2 to +2 using a band table defined in config. The bands' middle values sit between the PRD §5 Bullish and Bearish lines.
+- **FR-001**: The system MUST score every scored signal from −2 to +2 from config. Each signal declares named `inputs` and either `bands` (ordered thresholds with stated inclusive edges, covering −∞..+∞) or `rules` (first-match predicates over the inputs, ending in a catch-all 0). The middle values sit between the PRD §5 Bullish and Bearish lines.
 - **FR-002**: The system MUST compute each signal's status using the PRD §6 first-match order (Pending → Bullish → Bearish → Improving → Neutral), with the 48-hour Tier-1 window taken from the event calendar and an injected clock.
 - **FR-003**: The system MUST compute the index as `round((Σ score_i × weight_i + 2) / 4 × 100)` over the scored signals, and the zone from the PRD §4 ranges.
 - **FR-004**: The system MUST compute the next-quarter verdict from the PRD §6 table (first match wins), including the counts per status, the reason text and the quarter label.
 - **FR-005**: The system MUST apply overrides from config (a signal score or the verdict) only before their expiry, and expose each active override with its date.
-- **FR-006**: The system MUST mark a reading stale when it is more than 2 US trading days old, using the market-holiday list from config.
+- **FR-006**: The system MUST derive `stale` from the observation date and the trading-day calendar (daily series: more than 2 US trading days old; monthly series: a scheduled release is more than 2 trading days past and the observation hasn't advanced), using the holiday list and release calendar from config.
 - **FR-007**: The system MUST derive `delta1d`, `trend20d`, `spark` (last 5 values) and `lastFlip` from history when history exists, and return `null` for each when it does not.
-- **FR-008**: The system MUST keep all thresholds, bands, weights, copy, parody posts, zones, playbook lines, events and overrides in config. Config validation MUST fail when the weights don't sum to 1 or a band table has gaps.
+- **FR-008**: The system MUST keep all thresholds, bands/rules, `minMove`, weights, copy, parody posts, zones, playbook lines, the verdict reason template, events and overrides in config. Config validation MUST fail when the weights don't sum to 10000 bp, a band table leaves a gap, or a rules list lacks its catch-all.
 - **FR-009**: The data command MUST have a fixture mode that reads stored readings (no network), builds the board and writes `data/latest.json` in the PRD §7 shape, validated against the shared schema.
 - **FR-010**: The Dec 8 golden fixture (readings, history and events) MUST be part of the permanent test suite and produce the PRD §12 expected results.
 
@@ -123,7 +152,7 @@ As a visitor, I can trust that a stale reading is flagged. When history exists, 
 - **Signal definition (config)**: The configuration for one signal.
   - Identity and copy: id, label, parody post (name, initials, where, text), `bullIf` and `bearIf` copy, `why`, `watchFor`, source (name, URL).
   - Scoring: weight, band table, `affectedBy` event ids, and kind (scored, context or event).
-- **Reading**: One input value for one signal: value, display string, note, as-of date, and the value 20 days earlier.
+- **Reading**: One input value for one signal: its named inputs, value, display string, note, observation date, and the value 20 US trading days earlier (for monthly series, the latest print available on that date).
 - **Scored signal**: The output for one signal: id, value, display, note, score, status, `stale`, `asOf`, `spark`, and the override if one is active.
 - **Event**: An entry in the event calendar: id, name, timestamp, tier. FOMC dates come from the static yearly list; CPI and jobs dates come from release dates.
 - **Override**: A human pin: target (a signal score or the verdict), value, `setAt`, `expiresAt`.
@@ -142,18 +171,19 @@ As a visitor, I can trust that a stale reading is flagged. When history exists, 
 
 ## Assumptions
 
-- **One consistent Dec 8 assignment exists.** It matches the designs and the PRD:
+- **The Dec 8 golden assignment** (clock 2026-12-08T19:00Z; FOMC Dec 9 19:00Z and CPI Dec 10 13:30Z are both inside 48h):
+  - `affectedBy` in the fixture: `fedPath` ["fomc"], `cpi` ["cpi"], every other signal [].
   - Bullish: `breakeven10` +1, `spy` +1.
-  - Improving: `fedPath` 0, `brent` 0, `jobs` (context).
-  - Pending: `cpi` (score −1, CPI on Dec 10) and the `fomc` event tile (Dec 9).
+  - Pending: `fedPath` (score 0), `cpi` (score −1).
+  - Improving: `brent` 0, `hySpread` 0, `jobs` (context).
   - Bearish: `yield10` −1, `realYield` −1, `aiTrade` −1.
-  - `hySpread` is Neutral at 0. It isn't shown in the designs and isn't counted.
-  - This gives raw −0.20 and index 45. The planner may choose different readings that give the same results.
-- **Counts don't include Neutral.** The verdict counts include Bullish, Improving, Pending and Bearish only. Neutral signals are listed but not counted, and the schema allows a `neutral` count of 0 or more.
+  - The event tiles `fomc` and `cpiDate` show Pending but aren't counted.
+  - Weighted sum: 0.10 + 0.15 − 0.15 − 0.10 − 0.10 − 0.10 = −0.20, so index 45. "Dec 9 and 10 can flip two" refers to `fedPath` and `cpi`. The fixture history gives `trend20d` = 6 (PRD §7).
+- **Counts.** The verdict counts cover the 9 scored signals plus `jobs`. They include Bullish, Improving, Pending and Bearish; Neutral is reported as its own `neutral` count of 0 or more, and event tiles are never counted.
 - **How Improving is tested.** "Moved toward the bullish line" is measured as `|value_now − bullLine| < |value_20d − bullLine|` for one-sided bands. For two-sided `breakeven10`, the distance is measured to the 2.0–2.3% target range.
 - **Who builds what.** The `fedPath` reading is the PRD proxy `DGS2 − DFEDTARU`, mapped to "hikes priced". Its exact mapping to hikes is a config table. 004 computes the raw readings; this slice only scores them.
 - **Hub-owned contract.** `lib/schema.ts` and the fixture shape come from the I0 walking skeleton (hub-owned). Changing either goes through `hub-requests.md`.
-- **Rounding** is half away from zero.
+- **Rounding.** Weights are stored as integer basis points that sum to 10000, and the raw sum is computed in integers so float error can't move .5 cases. Half rounds up: raw +0.10 gives 52.5, which rounds to 53, and raw −0.10 gives 47.5, which rounds to 48.
 
 ## Out of Scope
 

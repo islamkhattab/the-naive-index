@@ -18,6 +18,11 @@ One list. Each item says what it is, why it is deferred, where it came from and 
 | Private overlay on an authenticated route | Left out (no auth) | PRD §10 | Later |
 | Animated mascot transitions | Static poses are enough for v1 | PRD §10 | Later |
 
+## Spec review (2026-12-09)
+| Item | Why deferred | Source | Target |
+|---|---|---|---|
+| Native Web Share API action in the share sheet | The four required actions already cover the PRD; this is extra scope | 005 review | v1.1 |
+
 ## Wave 1
 
 ## Wave 2

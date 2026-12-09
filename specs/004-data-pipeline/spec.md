@@ -12,6 +12,18 @@
 
 **Screens**: none. The visible result is fresh data on the live page and in the `data` branch history.
 
+## Clarifications
+
+### Session 2026-12-09 (spec review: domain + UI/UX reviewers, hub decisions)
+
+- Q: Is the site deployed when a source fails? Does one failed fetch grey a tile? → A: Yes, the partial board is committed and deployed, and then the job fails. A failed fetch keeps the previous reading and its original date, so the tile greys only when 001's 2-trading-day rule says so (constitution principle 2).
+- Q: Deploy hook or direct upload? → A: Direct upload with `wrangler pages deploy` in the same workflow. Commits made with `GITHUB_TOKEN` trigger no workflows, and Pages' git integration builds only `main`. PNGs aren't committed: 3 cards × about 150 KB × 5 runs a day would add about 60 MB of repo bloat per month.
+- Q: Cron, DST and late runs? → A: UTC crons every 30 minutes from 13:00 to 22:00 Mon–Fri at an off-peak minute, gated by `shouldRun` (tested across the 2026-03-08 and 2026-11-01 DST changes). Early-close days and a check that the holiday list hasn't expired (it ends in 2027) go in config. The bot's data commits keep the repo active, so scheduled workflows aren't paused after 60 days.
+- Q: History republishing ICE BofA data? → A: History stores only compact scores and statuses, never `hySpread` values or spark. `latest.json` keeps the current value and a spark of at most 20 points. A test scans `history.json` for hySpread values.
+- Q: FRED details. → A: Use `/fred/series/observations?series_id=…&file_type=json&observation_start=…`. CPI YoY needs at least 15 monthly observations. Release dates come from `/fred/release/dates` (CPI `release_id=10`, Employment Situation `50`) with future dates included. That endpoint returns dates only: the 08:30 ET release time comes from config, converted with DST. The series stays `CPIAUCSL` as the PRD says (seasonally adjusted, noted in config). Brent (`DCOILBRENTEU`) lags 3–7 days on FRED; this is expected and handled by staleness. Verify on FRED's series page whether ICE BofA history is limited to a rolling window.
+- Q: FRED attribution. → A: The footer (002) and the cards (005) show "This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis."
+- Q: Which 9:30 data? → A: A 9:30 run reads the previous close for FRED series and for daily bars.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The board updates itself (Priority: P1)
@@ -27,7 +39,7 @@ Every 2 hours during US market hours on weekdays, plus once after the close, the
 1. **Given** valid source data, **When** the pipeline runs, **Then** it fetches every FRED series and the market feed, builds the board with the scoring engine, writes `latest.json`, appends one entry to `history.json`, renders the share images, commits to the `data` branch and triggers a site deploy. (check: unit)
 2. **Given** the schedule, **When** it is evaluated in US Eastern time across a daylight-saving change, **Then** runs happen at about 9:30, 11:30, 13:30 and 15:30 ET plus one after 16:00 ET on weekdays that are not market holidays, and at no other times. (check: unit)
 3. **Given** a full run against live sources on the CI runner, **When** it completes, **Then** the whole job takes less than 2 minutes. (check: manual)
-4. **Given** the same inputs, **When** the pipeline runs twice, **Then** the second run produces no new commit (idempotent). (check: unit)
+4. **Given** the same inputs, **When** the pipeline runs twice in the same schedule slot, **Then** `latest.json` is byte-identical (`asOf` is the slot time, not the wall-clock time) and the second run produces no new commit. (check: unit)
 
 ---
 
@@ -41,7 +53,7 @@ When one source fails or returns nonsense, that tile keeps its last value and go
 
 **Acceptance Scenarios**:
 
-1. **Given** one source returns an error or times out, **When** the pipeline runs, **Then** that signal keeps its previous value marked stale, every other signal updates, the new board is still written, and the job exits non-zero. (check: unit)
+1. **Given** one source returns an error or times out, **When** the pipeline runs, **Then** that signal keeps its previous value and original observation date (staleness is then decided by the calendar rule in 001), every other signal updates, the partial board is still committed and deployed, and only then does the job exit non-zero. (check: unit)
 2. **Given** a source returns a malformed or out-of-range value, **When** it is validated, **Then** it is treated as a failure for that signal, not written as data. (check: unit)
 3. **Given** the built board fails schema validation, **When** the pipeline reaches the write step, **Then** nothing is committed, the previous data stays live, and the job exits non-zero. (check: unit)
 
@@ -91,16 +103,24 @@ The Fed calendar, the CPI and jobs release dates, and the market holidays that d
 
 ### Functional Requirements
 
-- **FR-001**: The pipeline MUST run on a schedule every 2 hours from 9:30 to 16:00 US Eastern on weekdays that are not market holidays, plus once after the close. It MUST handle daylight-saving changes, and it MUST also support a manual trigger.
+- **FR-001**: The pipeline MUST run at the slots 9:30, 11:30, 13:30, 15:30 and 16:30 US Eastern on weekdays that are not market holidays, and support a manual trigger.
+  - Because CI cron is UTC-only, frequent UTC crons cover both DST offsets.
+  - A pure `shouldRun(nowUtc, lastSlot)` gate picks the nearest unserved slot within ±45 minutes; otherwise the run exits 0 without doing anything.
+  - Runs never overlap (concurrency group).
 - **FR-002**: The pipeline MUST fetch these FRED series: `DGS2`, `DFEDTARU`, `CPIAUCSL`, `DGS10`, `T10YIE`, `DFII10`, `DCOILBRENTEU`, `BAMLH0A0HYM2` and `PAYEMS`, plus the CPI and jobs release dates. It MUST fetch daily bars for SPY, NVDA, MSFT, AVGO and SMH from the market feed. Fetches MUST use timeouts and a bounded retry.
 - **FR-003**: The pipeline MUST compute each signal's reading from the raw data (value, display, note, as-of date, value 20 days earlier), following the PRD §5 definitions.
-- **FR-004**: The pipeline MUST validate every reading. If a fetch fails or a value is invalid, it MUST keep that signal's last value, mark it stale, and continue with the others.
-- **FR-005**: The pipeline MUST build the board with the scoring engine (001), validate it against the schema, write `latest.json`, and append the board to `history.json` with no duplicate entry for the same `asOf`.
+- **FR-004**: The pipeline MUST validate every reading. If a fetch fails or a value is invalid, it MUST keep that signal's previous reading (with its original observation date, read from the `data` branch's `latest.json`) and continue with the others. `stale` is derived by 001's calendar rule, not set by the fetcher. The run record lists the failed sources.
+- **FR-005**: The pipeline MUST build the board with the scoring engine (001), applying active overrides, then validate it against the schema and write `latest.json`. It MUST append one compact entry per slot to `history.json`. Entries contain `index`, `zone`, counts, and each signal's `score` and `status`, but never the `hySpread` value or spark (ICE licensing).
 - **FR-006**: The pipeline MUST render the share images (005) from the new board when that step is available.
-- **FR-007**: The pipeline MUST commit the data files to the `data` branch only when they changed, then trigger a deploy of the static site that builds with that data.
-- **FR-008**: The job MUST exit non-zero when any source failed, validation failed, a secret is missing, or the deploy failed. The previously deployed site MUST keep serving the last good data.
-- **FR-009**: API keys MUST be read only from CI secrets. They MUST never be written to any file, log or client bundle.
-- **FR-010**: A complete scheduled run MUST finish in under 2 minutes.
+- **FR-007**: One workflow MUST:
+  1. check out `main`, plus the `data` branch into `data/`;
+  2. fetch, score and render the cards into the build output;
+  3. build the static site and deploy it to Cloudflare Pages by direct upload;
+  4. commit the changed `data/*.json` files to the `data` branch.
+  PNGs are build artifacts and are never committed. Pushes to `main` run the same build and deploy.
+- **FR-008**: On a source failure, the job MUST still commit and deploy the partial board, then fail with a non-zero exit. If schema validation fails or a secret is missing, nothing is committed or deployed, and the job fails. A deploy failure also fails the job. The previously deployed site MUST keep serving the last good data.
+- **FR-009**: The secrets (`FRED_API_KEY`, the market-feed key, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`) MUST be read only from CI secrets. They MUST never be written to any file, log, error message (fetch errors redact `api_key` from URLs) or client bundle.
+- **FR-010**: A complete scheduled run MUST finish in under 2 minutes of workflow time. Budget: fetch, score and render ≤ 60 s; cached install ≤ 20 s; build and deploy ≤ 40 s.
 
 ### Key Entities
 
@@ -124,7 +144,7 @@ The Fed calendar, the CPI and jobs release dates, and the market holidays that d
 - **Market feed.** `[NEEDS CLARIFICATION: Which market feed: Stooq CSV (no key, terms for public display unclear), Finnhub free tier (key, attribution required) or Twelve Data free tier (key, 800 calls/day)? Principle 7 requires that the terms allow public display before launch.]`
 - **How data reaches the site.** The deploy builds the site with the `data` branch files copied into `data/` before the static build. Hosting is Cloudflare Pages, triggered by a deploy hook or a direct upload from the job.
 - **Events and holidays.** FOMC dates for 2026–2027 and the US market holidays are static lists in config, owned by 001.
-- **History source.** The 20-day-earlier values come from the fetched series themselves, not from `history.json`, so the first run is already complete.
+- **History source.** Each reading's 20-trading-day-earlier value comes from the fetched series itself, so the first run is complete. `delta1d` and `trend20d` come from `history.json` and stay `null` until enough entries exist.
 - **Licensing.** The ICE BofA HY series is stored only as the values the receipt and sparkline need, not as a full series.
 
 ## Out of Scope

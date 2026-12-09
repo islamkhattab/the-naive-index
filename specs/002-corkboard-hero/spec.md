@@ -20,6 +20,19 @@
   - The mobile top bar is sticky. The design leaves it static.
   - The needle angle and the copy are computed from data, not hard-coded.
 
+## Clarifications
+
+### Session 2026-12-09 (spec review: domain + UI/UX reviewers, hub decisions)
+
+- Q: Which share trigger does 002 render, and which part is 005's? → A: 002 exports `ShareTrigger`: the desktop button plus the mobile pill, both at least 44px with `aria-haspopup="dialog"`. It takes an `onOpen` prop and defaults to copy-link with a polite `role="status"` "Link copied". 005 mounts the sheet and wires `onOpen`, reusing the same status region.
+- Q: Contrast traps in the palette? → A: White on cork is about 3.3:1, which fails. Text never sits directly on cork unless it is at least 24px bold, and then it is ink, or paper on an ink chip. Section headings sit on an ink or paper plate. A text shadow never counts toward contrast. Passing pairs: ink on cork (about 5.8:1), white on #1F3DFF (about 7:1), ink on #FF5A1F (about 6.5:1).
+- Q: How do we avoid horizontal overflow? → A: The caution tape and rotated elements live in a section wrapper with `overflow-x: clip`, never `overflow: hidden` on body (which would break the sticky bar). The tape is 100% of its wrapper with a negative-margin bleed, never `100vw`. The torn title is real `<h1>` text at `clamp()` size, inside a clip-path or SVG frame at max-width 100%, and it wraps. Add `scroll-padding-top` for the sticky bar.
+- Q: Performance with 4 font families and 5 SVG poses? → A: Fonts are self-hosted through `next/font`, latin subset, `display: swap`, preloading only Anton and Inter 400/600; unused weights are dropped. Only the current zone's pose is in the HTML. Each pose is at most 15 KB of plain paths with no filters or rasters. The polaroid has a fixed aspect ratio, and CLS is at most 0.1. The needle angle is computed at build time.
+- Q: Gauge and Mascot reuse in share cards (005)? → A: They are authored as plain `<svg>` with `<path>`/`<rect>`, props for color, and no `<style>`, classes, CSS variables, clip-path, filters or blend modes, so Satori can render the same art. Acceptance: 005's renderer imports them unchanged.
+- Q: Where does the mobile short intro come from? → A: A `config/site.ts` field, not a truncation of the PRD copy.
+- Q: Landmarks and alt text? → A: One `<h1>` (the torn title as real text); a skip link to the evidence; `<header>`, `<main>` and `<footer>`; the caution tape as `role="note"` with decorative stripes `aria-hidden`, never a marquee. The outro photo uses `alt="Islam, the culprit"` when it is the real photo and `alt=""` for the placeholder.
+- Wow (accepted): the needle sweeps once on load from BEAR to the index (600 ms ease-out with a tiny wobble) and nothing else on the page moves. With reduced motion, it is drawn at its final angle.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Read today's vibe in five seconds (Priority: P1)
@@ -33,7 +46,7 @@ A visitor lands on the page and immediately sees the title, when the data was up
 **Acceptance Scenarios**:
 
 1. **Given** the Dec 8 fixture, **When** the page loads at 1280px, **Then** the header shows "THE NAIVE INDEX", the tagline, and an "UPDATED 2:00 PM ET · NEXT DROP 4:00 PM" chip, with both times taken from `asOf` and `nextRefresh` and shown in US Eastern time. (check: e2e)
-2. **Given** index 45, **When** the gauge renders, **Then** the needle points at 45 on the 0–100 semicircle, the big number reads 45, the zone name reads "47 Tabs Open", the playbook line reads "Small steady buys only." followed by the next event, and the gauge has `role="img"` with an aria-label that contains "45". (check: e2e)
+2. **Given** index 45, **When** the gauge renders, **Then** the needle points at 45 on the 0–100 semicircle, the big number reads 45, the zone name reads "47 Tabs Open", the playbook line reads "Small steady buys only." followed by the next event, and the gauge has `role="img"` with the aria-label "Patience-o-Meter: 45 of 100, 47 Tabs Open". (check: e2e)
 3. **Given** each zone from 0–19 to 80–100, **When** the page renders with an index in that zone, **Then** the mascot polaroid shows that zone's pose and the "me, today" caption, and the pose is an original drawing (couch, phone; no borrowed characters). (check: screenshot)
 4. **Given** the fixture verdict, **When** the sticky note renders, **Then** it shows "Q1 2027 VERDICT · DEC 8", the label "Leaning bull-moderate, not confirmed", the counts per status, and the reason line. (check: e2e)
 
@@ -68,7 +81,7 @@ A first-time visitor reads the intro band (Post → Receipt → Stamp → Needle
 1. **Given** any data, **When** the page renders, **Then** the intro band shows the PRD §1 intro copy exactly, followed by the four steps. At 390px it shows the short form. (check: e2e)
 2. **Given** index 45, **When** the zones card renders, **Then** it lists all five zones with their PRD §4 ranges and playbook lines, and marks "47 Tabs Open" as current with more than color alone. (check: e2e)
 3. **Given** the site config, **When** the outro renders, **Then** it shows the PRD §3 author copy exactly, a photo slot captioned "the culprit", and three sticker links ("LinkedIn ↗", "X ↗", "See the math on GitHub ↗") whose targets come from site config and open in a new tab. There are no tip, donation or affiliate links. (check: e2e)
-4. **Given** any view, **When** the footer renders, **Then** it shows "Entertainment and personal journaling. Not financial advice. Data may be delayed." and the data sources line. (check: e2e)
+4. **Given** any view, **When** the footer renders, **Then** it shows "Entertainment and personal journaling. Not financial advice. Data may be delayed.", the data sources line, and the FRED notice "This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis." with a link. (check: e2e)
 
 ---
 
@@ -83,8 +96,9 @@ A visitor on a 390px phone gets the mobile layout: a sticky black top bar with t
 **Acceptance Scenarios**:
 
 1. **Given** a 390px viewport, **When** the visitor scrolls, **Then** the black top bar with "THE NAIVE INDEX" and SHARE stays pinned to the top. (check: e2e)
-2. **Given** a 390px viewport, **When** the page is measured, **Then** nothing scrolls horizontally and every interactive element is at least 44×44px. (check: e2e)
-3. **Given** `prefers-reduced-motion: reduce`, **When** the page renders, **Then** no element animates. Card rotations stay static, decorative tilts. (check: e2e)
+2. **Given** viewports of 320, 390 and 768px, **When** the page is measured, **Then** `document.documentElement.scrollWidth <= innerWidth`, and every interactive element is at least 44×44px. (check: e2e)
+3. **Given** `prefers-reduced-motion: reduce`, **When** the page renders, **Then** no element animates, and the needle is drawn at its final angle. Without reduced motion, the needle's single load sweep is the page's only animation. Rotations are static, decorative tilts. (check: e2e)
+5. **Given** the built page, **When** an automated contrast check (axe) runs, **Then** the stamps, sticker links, chip, playbook line and footer all pass 4.5:1, and no small text sits directly on cork. (check: e2e)
 4. **Given** the built page, **When** Lighthouse runs at mobile emulation, **Then** Performance is ≥ 90 and Accessibility is ≥ 95. (check: lighthouse)
 
 ### Edge Cases
@@ -109,7 +123,7 @@ A visitor on a 390px phone gets the mobile layout: a sticky black top bar with t
 - **FR-006**: A caution tape MUST appear only while a Tier-1 event is within 48 hours, listing those events, and is clipped at the page edges.
 - **FR-007**: The "How the needle moves" note and the zones card MUST explain the rules and list the five zones, with the current zone marked by more than color.
 - **FR-008**: The outro MUST show the photo slot ("the culprit"), the fixed author copy, and three sticker links whose URLs come from site config. It MUST contain no monetization.
-- **FR-009**: The footer MUST show the disclaimer and the sources on every view.
+- **FR-009**: The footer MUST show the disclaimer, the sources and the FRED attribution notice on every view.
 - **FR-010**: The layout MUST be fluid up to 1200px wide and switch to the PRD §3 mobile order at 390px with a sticky top bar. It MUST meet principle 8: tokens only, contrast ≥ 4.5:1, targets ≥ 44px, no horizontal scroll, reduced motion respected, Lighthouse gates met.
 
 ### Key Entities

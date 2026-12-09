@@ -23,6 +23,18 @@
   - Signal ids and the set of signals follow PRD §5, which includes `hySpread`.
   - Mobile flip buttons work. They have no handler in the design.
 
+## Clarifications
+
+### Session 2026-12-09 (spec review: domain + UI/UX reviewers, hub decisions)
+
+- Q: What is the accessible flip pattern? → A: Each card has one persistent `<button aria-expanded aria-controls=backId>` whose accessible name doesn't change (its visible text may switch to "Flip back to receipt"). The inactive face is `inert`. The back is a region labelled by the signal label. There is no `aria-live` and no focus move. The default transition is a crossfade or scale (a 3D rotate is optional); with reduced motion it is an instant swap.
+- Q: Neutral has no grey token (principle 8). → A: Neutral uses the `#E2D9C3` gauge-zone token with ink text and a dashed 2px ink border. Stale uses the card-level `#E2D9C3` treatment plus the strip. Neither uses opacity.
+- Q: Event tiles have no designed post. → A: Config gets parody posts for `fomc` and `cpiDate` (e.g. "Calendar Bro", "Dot Plot Diva"), plus a countdown line next to the date.
+- Q: Mobile's first 4 cards hide the Bearish group. → A: Each status group gets an `<h3>` subheading ("Bearish · 3"), so the grouping tells the story even when cards are hidden. React keys are stable signal ids.
+- Q: 44px for inline source links? → A: The source link is a block-level row with `min-height: 44px` ("FRED DGS10 ↗", with the as-of time as plain text next to it). Stamps are `<span>`, not buttons. The flip buttons are at least 44px and share the focus ring defined in I0's tokens, which is checked against both the paper face and the yellow face.
+- Q: Text on cork? → A: The "The evidence" H2 sits on an ink or paper plate (white on cork is about 3.3:1, which fails).
+- Wow (accepted): each receipt's sparkline draws the bullish line across it as a dashed ink threshold, using `spark` plus the config threshold, so the distance to "BULLISH IF" is readable without color.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Rumor next to receipt (Priority: P1)
@@ -53,7 +65,7 @@ A visitor taps "↻ Flip: why it matters" on any card. That card alone turns to 
 **Acceptance Scenarios**:
 
 1. **Given** two cards showing receipts, **When** the visitor activates the flip button on card A, **Then** card A shows its back and card B is unchanged. (check: e2e)
-2. **Given** keyboard focus on a flip button, **When** Enter or Space is pressed, **Then** the card flips, `aria-expanded` toggles between false and true, and focus stays on that card's flip control. (check: e2e)
+2. **Given** keyboard focus on a card's flip button, **When** Enter or Space is pressed, **Then** the card flips, the same persistent button's `aria-expanded` toggles between false and true, focus stays on that button, the inactive face is `inert` (it can't be tabbed into or read), and nothing is announced through `aria-live`. (check: e2e)
 3. **Given** a flipped card, **When** "↻ Flip back to receipt" is activated, **Then** the receipt returns in place. (check: e2e)
 4. **Given** `prefers-reduced-motion: reduce`, **When** a card flips, **Then** the content swaps instantly with no flip animation. (check: e2e)
 
@@ -69,8 +81,8 @@ A visitor can tell at a glance when a reading is stale, when a signal is Neutral
 
 **Acceptance Scenarios**:
 
-1. **Given** a signal marked stale, **When** its receipt renders, **Then** the receipt is greyed out and shows "stale: last updated <date>" while still showing the value and the source. (check: screenshot)
-2. **Given** a Neutral signal, **When** its stamp renders, **Then** it is grey and reads "NEUTRAL". (check: e2e)
+1. **Given** a signal marked stale, **When** its receipt renders, **Then** the receipt switches from paper to the `#E2D9C3` treatment with a dashed border and a "STALE · last updated <date>" strip (text plus icon), still showing the value and the source, keeps contrast at 4.5:1 or better, and uses no opacity. (check: screenshot)
+2. **Given** a Neutral signal, **When** its stamp renders, **Then** it reads "NEUTRAL" on the `#E2D9C3` zone token with ink text and a dashed 2px ink border. (check: e2e)
 3. **Given** the jobs signal, **When** it renders, **Then** it is labeled as context (weight "context") rather than given a percentage weight. **Given** an event tile, **Then** it shows the event date and its status. (check: e2e)
 4. **Given** the evidence section, **When** it renders, **Then** the stamp legend comes first, showing BULLISH, IMPROVING, PENDING and BEARISH with today's count for each, followed by "= what it means for stocks". Every stamp carries its word, so color never carries meaning alone. (check: e2e)
 
@@ -87,7 +99,7 @@ On a 390px phone, the cards stack in a single column with the same flip behavior
 **Acceptance Scenarios**:
 
 1. **Given** a 390px viewport, **When** the evidence renders, **Then** the cards are a single column, 4 are shown, and a "Show all <n> signals ↓" button is at least 44px tall. (check: e2e)
-2. **Given** the visitor activates "Show all", **When** the list expands, **Then** every card shows, focus moves to the first newly shown card, and nothing scrolls horizontally. (check: e2e)
+2. **Given** the visitor activates "Show all", **When** the list expands, **Then** every card shows, focus moves to the first newly shown card (an `<article tabindex="-1">` with a heading), a `role="status"` message says "Showing all <n> signals", the control becomes "Show fewer" without losing focus, and nothing scrolls horizontally. (check: e2e)
 
 ### Edge Cases
 
@@ -106,8 +118,8 @@ On a 390px phone, the cards stack in a single column with the same flip behavior
 - **FR-003**: Each receipt front MUST show the label, the stamp (word plus color), the value, the note, the BULLISH IF and BEARISH IF lines, the source link and the as-of date.
 - **FR-004**: Each card MUST flip in place to a back showing the label · weight, "Why it matters", "Watch for", the source, and a flip-back control. Only the activated card changes.
 - **FR-005**: Flipping MUST work by pointer and keyboard and expose `aria-expanded` on the control. Without reduced motion it may animate; with reduced motion it MUST NOT.
-- **FR-006**: Stale signals MUST render greyed out with a "stale" note and their last-updated date. Neutral MUST render as a grey "NEUTRAL" stamp.
-- **FR-007**: Context (jobs) and event tiles (`fomc`, `cpiDate`) MUST render with their own labeling (context weight, event date) instead of a percentage weight.
+- **FR-006**: Stale signals MUST render with the `#E2D9C3` stale treatment and a "STALE · last updated <date>" strip, without opacity. Neutral MUST render as a "NEUTRAL" stamp on `#E2D9C3` with a dashed border. The two treatments stack.
+- **FR-007**: Context (jobs) and event tiles (`fomc`, `cpiDate`) MUST render with their own labeling instead of a percentage weight: jobs shows "CONTEXT ONLY"; an event tile shows its date and a countdown ("in 1 day, 4 h"), plus a parody post from config (for example "Calendar Bro").
 - **FR-008**: A stamp legend with today's count per status MUST come before the grid, followed by "= what it means for stocks".
 - **FR-009**: At 390px, the cards MUST be a single column showing the first 4, with a "Show all signals" control that reveals the rest and moves focus to the first newly shown card.
 - **FR-010**: The HY spread MUST show only its current value and a short sparkline (licensing, PRD §7). Every interactive element MUST be at least 44px, and colors MUST come from the theme tokens.
