@@ -7,7 +7,7 @@ import { signals as defaultConfigs } from "@/config/signals.config";
 import { site } from "@/config/site";
 import type { ColorToken } from "@/config/tokens";
 import { zones } from "@/config/zones";
-import { pickFeaturedSignal } from "@/lib/featured";
+import { type Featured, NO_FEATURED_MESSAGE, pickFeaturedSignal } from "@/lib/featured";
 import { fill, formatEt, zoneById } from "@/lib/hero";
 import { nyDate } from "@/lib/calendar";
 import type { BoardSignal, Counts, Latest, SignalConfig, Status, ZoneId } from "@/lib/schema";
@@ -138,12 +138,10 @@ export function receiptBarcode(asOf: string, index: number): number[] {
 
 // ---------- featured ----------
 
-function featuredWithConfig(board: Latest, configs: readonly SignalConfig[]): { signal: BoardSignal; config: SignalConfig } {
-  const signal = pickFeaturedSignal(board, configs);
-  if (!signal) throw new Error("No featured signal: every scored signal is unread");
-  const config = configs.find((c) => c.id === signal.id);
-  if (!config) throw new Error(`No config for signal "${signal.id}"`);
-  return { signal, config };
+function featuredWithConfig(board: Latest, configs: readonly SignalConfig[]): Featured {
+  const featured = pickFeaturedSignal(board, configs);
+  if (!featured) throw new Error(NO_FEATURED_MESSAGE);
+  return featured;
 }
 
 function configOf(id: string, configs: readonly SignalConfig[]): SignalConfig {
