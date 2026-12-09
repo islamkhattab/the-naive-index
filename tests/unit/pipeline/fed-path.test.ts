@@ -44,7 +44,13 @@ describe("labelFor", () => {
     expect(labelFor(-1.9, labels)).toBe("{value} hikes: pause priced");
     expect(labelFor(0.5, labels)).toBe("{value} hikes: pause priced");
     expect(labelFor(0.6, labels)).toBe("{value} hikes priced");
-    expect(labelFor(3, labels)).toBe("{value} hikes priced");
+    expect(labelFor(2.9, labels)).toBe("{value} hikes priced");
+    expect(labelFor(3, labels)).toBe("{value} hikes: Fed seen far behind"); // 3.0 scores -1, like 3.1
     expect(labelFor(3.1, labels)).toBe("{value} hikes: Fed seen far behind");
+  });
+
+  it("honours an exclusive max", () => {
+    expect(labelFor(1, [{ max: 1, maxInclusive: false, label: "below" }, { label: "rest" }])).toBe("rest");
+    expect(labelFor(1, [{ max: 1, label: "at or below" }, { label: "rest" }])).toBe("at or below");
   });
 });

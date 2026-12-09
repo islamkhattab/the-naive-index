@@ -41,6 +41,14 @@ describe("config/pipeline.ts", () => {
     expect(checkPipelineConfig(cfg, signals).join("\n")).toMatch(/labels/);
   });
 
+  it("rejects a label edge that is not a fedPath band edge with the same inclusivity", () => {
+    const cfg = clone();
+    cfg.readings.fedPath.labels = [{ max: -2, label: "a" }, { max: 0.5, label: "b" }, { max: 3, label: "c" }, { label: "d" }];
+    expect(checkPipelineConfig(cfg, signals).join("\n")).toMatch(/labels\[2\].*band/);
+    cfg.readings.fedPath.labels = [{ max: -1, label: "a" }, { label: "d" }];
+    expect(checkPipelineConfig(cfg, signals).join("\n")).toMatch(/labels\[0\].*band/);
+  });
+
   it("rejects a template token that is not allowed", () => {
     const cfg = clone();
     cfg.readings.cpi.note = "Print {secret}";

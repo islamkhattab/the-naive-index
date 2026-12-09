@@ -50,7 +50,7 @@ export const PipelineConfig = z
         fedPath: z
           .object({
             decimals: z.number().int().min(0).max(4),
-            labels: z.array(z.object({ max: z.number().optional(), label: z.string() }).strict()).min(1),
+            labels: z.array(z.object({ max: z.number().optional(), maxInclusive: z.boolean().optional(), label: z.string() }).strict()).min(1),
             note: z.string(),
           })
           .strict(),
@@ -79,6 +79,20 @@ function templates(cfg: PipelineConfig): Array<[string, string]> {
   return out;
 }
 
+/** Each fedPath label edge must be an upper edge of a fedPath band, with the same inclusivity (labels default inclusive). */
+function labelEdgeProblems(cfg: PipelineConfig, signals: readonly SignalConfig[]): string[] {
+  const fed = signals.find((s) => s.id === "fedPath");
+  if (!fed || fed.scoring.kind !== "bands") return [];
+  const edges = fed.scoring.bands.filter((b) => b.max !== undefined).map((b) => ({ max: b.max, inclusive: b.maxInclusive ?? false }));
+  return cfg.readings.fedPath.labels.flatMap((l, i) => {
+    if (l.max === undefined) return [];
+    const inclusive = l.maxInclusive ?? true;
+    return edges.some((e) => e.max === l.max && e.inclusive === inclusive)
+      ? []
+      : [`readings.fedPath.labels[${i}] edge ${inclusive ? "<=" : "<"} ${l.max} is not a fedPath band edge`];
+  });
+}
+
 /** Human-readable problems with the config; empty when it is sound. Pure. */
 export function checkPipelineConfig(cfg: PipelineConfig, signals: readonly SignalConfig[]): string[] {
   const problems: string[] = [];
@@ -99,6 +113,7 @@ export function checkPipelineConfig(cfg: PipelineConfig, signals: readonly Signa
   const last = maxima.length - 1;
   const ascending = maxima.every((m, i) => (i === last ? m === undefined : m !== undefined && (i === 0 || m > (maxima[i - 1] as number))));
   if (!ascending) problems.push("readings.fedPath.labels maxima must ascend, and only the last label has no max");
+  problems.push(...labelEdgeProblems(cfg, signals));
   const allowed = new Set<string>(TEMPLATE_TOKENS);
   for (const [where, text] of templates(cfg)) {
     for (const [, token] of text.matchAll(/\{([^}]*)\}/g)) {

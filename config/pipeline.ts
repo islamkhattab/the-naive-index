@@ -29,10 +29,11 @@ export const pipeline = {
   readings: {
     fedPath: {
       decimals: 1,
+      // Edges match the fedPath bands in config/signals.config.ts (checked): 3.0 scores -1, so it is "far behind".
       labels: [
         { max: -2, label: "{value} hikes: cuts priced" },
         { max: 0.5, label: "{value} hikes: pause priced" },
-        { max: 3, label: "{value} hikes priced" },
+        { max: 3, maxInclusive: false, label: "{value} hikes priced" },
         { label: "{value} hikes: Fed seen far behind" },
       ],
       note: "20 days ago: {display20d}",

@@ -6,9 +6,12 @@ import type { Observation } from "@/scripts/readings/observations";
 /** One standard Fed move in percentage points (PRD §5 definition, not a tuning knob). */
 const HIKE_SIZE = 0.25;
 
-/** The first label whose `max` is at least `hikes`; the last label has no max. */
-export function labelFor(hikes: number, labels: ReadonlyArray<{ max?: number; label: string }>): string {
-  const found = labels.find((l) => l.max === undefined || hikes <= l.max);
+/**
+ * The first label whose `max` covers `hikes` (inclusive unless `maxInclusive` is false); the last label has
+ * no max. config/pipeline.ts checks that every edge is a fedPath band edge, so a label never disagrees with the score.
+ */
+export function labelFor(hikes: number, labels: ReadonlyArray<{ max?: number; maxInclusive?: boolean; label: string }>): string {
+  const found = labels.find((l) => l.max === undefined || (l.maxInclusive === false ? hikes < l.max : hikes <= l.max));
   if (!found) throw new Error("fedPath labels need a last entry without a max");
   return found.label;
 }
