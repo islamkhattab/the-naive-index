@@ -7,6 +7,7 @@
  */
 import { pipeline } from "@/config/pipeline";
 import { parseObservations, parseReleaseDates, type Observation } from "@/scripts/readings/observations";
+import type { PipelineConfig } from "@/scripts/readings/pipeline-config";
 
 export type RawSeries = {
   /** A FRED series id, or `release:cpi` / `release:jobs`. */
@@ -19,7 +20,7 @@ export type RawSeries = {
   error?: string;
 };
 
-export type FredConfig = (typeof pipeline)["fred"];
+export type FredConfig = PipelineConfig["fred"];
 export type FetchDeps = {
   apiKey: string;
   fetchImpl: typeof fetch;
@@ -84,8 +85,8 @@ function isoDate(ms: number): string {
 }
 
 export async function fetchSeries(id: string, deps: FetchDeps): Promise<RawSeries> {
-  const cfg = deps.cfg ?? pipeline.fred;
-  const series = cfg.series[id as keyof FredConfig["series"]];
+  const cfg: FredConfig = deps.cfg ?? pipeline.fred;
+  const series = cfg.series[id];
   if (!series) return failed(id, "unknown series");
   const params = new URLSearchParams({
     series_id: id,
@@ -102,7 +103,7 @@ export async function fetchSeries(id: string, deps: FetchDeps): Promise<RawSerie
 }
 
 export async function fetchReleaseDates(kind: "cpi" | "jobs", deps: FetchDeps): Promise<RawSeries> {
-  const cfg = deps.cfg ?? pipeline.fred;
+  const cfg: FredConfig = deps.cfg ?? pipeline.fred;
   const id = `release:${kind}`;
   const params = new URLSearchParams({
     release_id: String(cfg.releases[kind]),
@@ -122,7 +123,7 @@ export async function fetchReleaseDates(kind: "cpi" | "jobs", deps: FetchDeps): 
 /** All 8 series and both release lists, in parallel. `failSources` skips a call (the SC-002 drill). */
 export async function fetchAll(deps: FetchDeps & { failSources: readonly string[] }): Promise<Record<string, RawSeries>> {
   if (deps.apiKey === "") throw new Error("FRED_API_KEY is not set");
-  const cfg = deps.cfg ?? pipeline.fred;
+  const cfg: FredConfig = deps.cfg ?? pipeline.fred;
   const drill = (id: string): RawSeries | null => (deps.failSources.includes(id) ? failed(id, "forced to fail (drill)") : null);
   const jobs: Array<Promise<RawSeries>> = [
     ...Object.keys(cfg.series).map((id) => Promise.resolve(drill(id) ?? fetchSeries(id, deps))),

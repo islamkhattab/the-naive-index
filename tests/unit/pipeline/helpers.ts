@@ -44,3 +44,35 @@ export function engineConfig(mode: "live" | "fixture" = "live"): EngineConfig {
     mode,
   };
 }
+
+// ---- recorded sources as `fetchAll` would return them, and a fetch that serves them ----
+import type { RawSeries } from "@/scripts/fetch";
+import { parseReleaseDates } from "@/scripts/readings/observations";
+
+const readFixture = (name: string): string => readFileSync(`tests/fixtures/sources/${name}.json`, "utf8");
+
+export function rawFromFixtures(): Record<string, RawSeries> {
+  const out: Record<string, RawSeries> = {};
+  for (const id of Object.keys(pipeline.fred.series) as Array<keyof typeof pipeline.fred.series>) {
+    out[id] = { id, status: "ok", observations: fixtureObs(id) };
+  }
+  for (const kind of ["cpi", "jobs"] as const) {
+    const parsed = parseReleaseDates(JSON.parse(readFixture(`release-${kind}`)));
+    if (parsed.status !== "ok") throw new Error("bad release fixture");
+    out[`release:${kind}`] = { id: `release:${kind}`, status: "ok", observations: [], dates: parsed.dates };
+  }
+  return out;
+}
+
+/** A fetch that serves the recorded fixtures. `overrides` replaces the response for a series id or `release:cpi`. */
+export function fixtureFetch(overrides: Record<string, () => Response | Promise<Response>> = {}): typeof fetch {
+  return (async (input: RequestInfo | URL) => {
+    const u = new URL(String(input));
+    const key = u.pathname.endsWith("/release/dates")
+      ? `release:${u.searchParams.get("release_id") === "10" ? "cpi" : "jobs"}`
+      : (u.searchParams.get("series_id") as string);
+    if (overrides[key]) return overrides[key]();
+    const file = key.startsWith("release:") ? `release-${key.slice(8)}` : key;
+    return new Response(readFixture(file), { status: 200, headers: { "content-type": "application/json" } });
+  }) as typeof fetch;
+}
