@@ -142,9 +142,8 @@ export function buildBoard(input: BoardInput, history: History, cfg: EngineConfi
     const { id } = config;
     const scoringKind = config.scoring.kind;
     const pending = pendingEvents(config.affectedBy, calendar, now, sc.eventWindowHours).length > 0;
-    const sourceUrl = urlOf(config);
-
     if (config.scoring.kind === "event") {
+      const sourceUrl = urlOf(config);
       const next = nextOccurrence(config.scoring.event);
       const copy = sc.events[config.scoring.event];
       const inWindow = next !== undefined && copy.tier === 1 && isWithinEventWindow(next.at, now, sc.eventWindowHours);
@@ -167,7 +166,7 @@ export function buildBoard(input: BoardInput, history: History, cfg: EngineConfi
         return {
           id, kind: "scored", value: null, display: cfg.notReadYet, note: "", score: null,
           status: "neutral", stale: true, asOf: null, spark: null,
-          source: { kind: "human", name: sc.human.sourceName, url: sourceUrl, readAt: null, expiresAt: null },
+          source: { kind: "human", name: sc.human.sourceName, url: null, readAt: null, expiresAt: null },
           override: null, nextEventAt: null,
         };
       }
@@ -187,7 +186,7 @@ export function buildBoard(input: BoardInput, history: History, cfg: EngineConfi
     }
 
     // FRED-derived: bands, rules or context. An active override replaces the source reading (D2).
-    const source = { kind: "fred" as const, name: config.source.name, url: sourceUrl };
+    const source = { kind: "fred" as const, name: config.source.name, url: urlOf(config) };
     const kind = scoringKind === "context" ? ("context" as const) : ("scored" as const);
     const reading: Reading | null = input.readings[id] ?? null;
     const ov: ActiveOverride | undefined = active.signals[id];

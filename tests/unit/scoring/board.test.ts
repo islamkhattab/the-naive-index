@@ -372,7 +372,7 @@ describe("never-read signals (D1: left out of the index and the counts)", () => 
     const b = buildBoard(i, history, config());
     expect(sig(b, "spy")).toMatchObject({
       score: null, status: "neutral", stale: true, asOf: null, value: null, spark: null, display: site.evidence.notReadYet,
-      source: { kind: "human", name: "Read by a human", url: "https://www.google.com/finance/quote/SPY:NYSEARCA", readAt: null, expiresAt: null },
+      source: { kind: "human", name: "Read by a human", url: null, readAt: null, expiresAt: null },
     });
     expect(b.index).toBe(40); // (−3500 / 8500 + 2) / 4 → 39.7
     expect(b.verdict.counts).toEqual({ bullish: 1, improving: 3, pending: 2, bearish: 3, neutral: 0 });
@@ -394,10 +394,14 @@ describe("never-read signals (D1: left out of the index and the counts)", () => 
     expect(() => buildBoard(i, history, config())).toThrow(/no scored signal/);
   });
 
-  it("a missing config url throws for any kind of tile (H1)", () => {
+  it("a human signal needs no config url: a reading brings its own link", () => {
+    expect(sig(buildBoard(input(), history, config()), "spy").source).toMatchObject({ url: human.spy!.link });
+  });
+
+  it("a missing config url throws for fred and calendar tiles (H1)", () => {
     const noUrl = (id: string): SignalConfig[] =>
       signals.map((s) => (s.id === id ? { ...s, source: { name: s.source.name } } : s));
-    for (const id of ["fomc", "yield10", "spy"]) {
+    for (const id of ["fomc", "yield10"]) {
       expect(() => buildBoard(input(), history, config({ signals: noUrl(id) })), id).toThrow(new RegExp(`${id}.*source\\.url`));
     }
   });

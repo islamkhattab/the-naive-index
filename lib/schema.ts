@@ -72,7 +72,7 @@ export const Source = z.discriminatedUnion("kind", [
     .object({
       kind: z.literal("human"),
       name: z.string(), // e.g. "Read by a human"
-      url: httpsUrl, // the public chart it was read from
+      url: httpsUrl.nullable(), // the public chart it was read from; null only if never read (HR-3 declined, 2026-12-09)
       readAt: isoDateTime.nullable(), // null: never read yet (s1 HR-2)
       expiresAt: isoDateTime.nullable(),
     })
