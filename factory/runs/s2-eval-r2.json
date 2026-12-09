@@ -1,0 +1,11 @@
+{"stream":"s2","round":2,"verdict":"PASS",
+"checks":{"check":"pass (22 files, 369 tests)","e2e":"pass (105 passed, 7 skipped)","build":"pass"},
+"criteria":[
+{"id":"order","met":true,"check":"dom+screenshot","evidence":"1280: intro 245, hero 433, How+Zones 810 side by side, evidence 1206, outro 3792, footer 4072; 390: intro 260, hero 468, verdict 910, how 1131, zones 1406, evidence 1938, outro 4470, footer 4990; tape between zones and evidence in screenshots"},
+{"id":"SC-001","met":true,"check":"screenshot","evidence":"eval-r2-fold.png: gauge, mascot, verdict all visible at 1280x800 (hero sheet bottom 800)"},
+{"id":"fit","met":true,"check":"probe","evidence":"gauge inside sheet, sheet inside viewport, no horizontal scroll at 320/390/1024/1280"},
+{"id":"targets-aria-disclaimer","met":true,"check":"probe","evidence":"no interactive <44px at 390 or 1280 except 1x1 skip link; aria-label 'Patience-o-Meter: 45 of 100, 47 Tabs Open'; disclaimer in footer"},
+{"id":"lighthouse","met":true,"check":"lighthouse","evidence":"a11y 100 mobile and desktop; BP 100; SEO 100"},
+{"id":"perf","met":true,"check":"observer","evidence":"performance_start_trace tool unavailable, Lighthouse perf score unavailable; PerformanceObserver on served page: LCP 1088ms, CLS 0, 0 long tasks"},
+{"id":"poses","met":true,"check":"screenshot","evidence":"eval-r2-poses.png: five visibly distinct poses (sleeping, doomscroll, tabs, hard hat, sunglasses+rockets)"}],
+"failures":[]}

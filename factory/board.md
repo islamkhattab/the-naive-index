@@ -7,7 +7,7 @@ Status flow: `spec` → `approved` → `planning` → `building` → `inspecting
 |---|---|---|---|---|---|---|
 | I0 | — | mvp | merged | 0 | 2026-12-09 | skeleton on mvp; deploy waits for operator |
 | s1 | 001-scoring-engine | s1-scoring | merged | 0 | 2026-12-09 | merged ba000a4 as 6f76f45 (operator-approved) |
-| s2 | 002-corkboard-hero | s2-hero | building | 1 | 2026-12-09 | evaluator r1 PASS; review r1 filtered; fixer r1 running |
+| s2 | 002-corkboard-hero | s2-hero | approved | 1 | 2026-12-09 | evaluator r2 PASS 14f4b2a; rebuilt on mvp as s2-hero-r2 9a54189; awaiting operator |
 | s3 | 003-evidence-board | s3-evidence | merged | 0 | 2026-12-09 | merged 45fd0cc as bcf7a15 (operator-approved) |
 | s4 | 004-data-pipeline | s4-pipeline | ready | 0 | 2026-12-09 | spec approved 2026-12-09 |
 | s5 | 005-share-cards | s5-share | ready | 0 | 2026-12-09 | spec approved 2026-12-09 |
