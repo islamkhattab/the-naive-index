@@ -1,44 +1,41 @@
-/** Hero slot (I0 placeholder). Owned by 002 (s2-hero): header, intro, gauge, mascot, verdict, caution tape. */
-import { site } from "@/config/site";
+/**
+ * Hero slot (s2): intro band, the hero row (gauge, mascot polaroid, verdict sticky), "How the needle
+ * moves" and the zones card (operator layout decision, amends PRD §3), the caution tape and the share
+ * status line. The header and mobile bar live in Header, rendered before <main> (HR-01).
+ * Order, desktop and mobile: intro, gauge/verdict, how it moves, zones, tape; evidence and the outro follow.
+ */
+import { CautionTape } from "@/components/CautionTape";
+import { HowItMoves } from "@/components/HowItMoves";
+import { IntroBand } from "@/components/IntroBand";
+import { PatienceMeter } from "@/components/PatienceMeter";
+import { ShareStatus } from "@/components/ShareTrigger";
+import { Verdict } from "@/components/Verdict";
+import { Zones } from "@/components/Zones";
 import { zones } from "@/config/zones";
+import { zoneForIndex } from "@/lib/hero";
 import type { Latest } from "@/lib/schema";
 
 export function HeroSection({ board }: { board: Latest }) {
-  const zone = zones.find((z) => z.id === board.zone);
-  const { counts } = board.verdict;
+  // Fail the build if the board's zone disagrees with its index (never show a mismatched dial and name).
+  const expected = zoneForIndex(board.index, zones).id;
+  if (expected !== board.zone) {
+    throw new Error(`Board zone "${board.zone}" does not match index ${board.index} (expected "${expected}")`);
+  }
   return (
-    <header className="flex flex-col gap-6">
-      <div className="bg-paper p-6 shadow-[4px_4px_0_var(--color-ink)]">
-        <h1 className="font-display text-5xl leading-none tracking-tight sm:text-7xl">{site.name}</h1>
-        <p className="mt-3 max-w-prose">{site.tagline}</p>
-        <p className="mt-3 max-w-prose text-sm">{site.intro}</p>
+    <div className="flex flex-col gap-4 md:gap-5">
+      <IntroBand />
+      <div className="grid items-center gap-6 md:grid-cols-[minmax(0,220px)_1fr] lg:grid-cols-[1.8fr_220px_260px]">
+        <div className="md:col-span-2 lg:col-span-1">
+          <PatienceMeter board={board} />
+        </div>
+        <Verdict board={board} />
       </div>
-      <div className="grid gap-6 sm:grid-cols-[2fr_1fr]">
-        <section aria-labelledby="meter-title" className="bg-paper p-6">
-          <h2 id="meter-title" className="font-display text-xl">
-            {site.meterName}
-          </h2>
-          <p
-            role="img"
-            aria-label={site.gauge.label.replace("{index}", String(board.index)).replace("{zone}", zone?.name ?? "")}
-            className="font-display text-8xl leading-none"
-          >
-            {board.index}
-          </p>
-          <p className="font-marker text-2xl">{zone?.name}</p>
-          <p className="mt-2">{zone?.playbook}</p>
-        </section>
-        <section aria-labelledby="verdict-title" className="-rotate-1 bg-highlighter p-6">
-          <h2 id="verdict-title" className="font-display text-xl">
-            Next quarter
-          </h2>
-          <p className="mt-2 text-lg font-semibold">{board.verdict.label}</p>
-          <p className="mt-2 text-sm">
-            {counts.bullish} bullish, {counts.improving} improving, {counts.pending} pending, {counts.bearish} bearish
-          </p>
-          <p className="mt-2 text-sm">{board.verdict.reason}</p>
-        </section>
+      <div className="grid gap-6 md:grid-cols-2">
+        <HowItMoves />
+        <Zones current={board.zone} />
       </div>
-    </header>
+      <CautionTape events={board.events} asOf={board.asOf} />
+      <ShareStatus />
+    </div>
   );
 }

@@ -1,0 +1,24 @@
+/* The needle sweeps once on load (PRD §2 Motion, research R5). No color values. */
+.needle {
+  transform-box: view-box;
+  transform-origin: 150px 150px;
+  animation: sweep 600ms ease-out 1 both;
+}
+
+@keyframes sweep {
+  from {
+    transform: rotate(var(--sweep-from));
+  }
+  85% {
+    transform: rotate(3deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .needle {
+    animation: none;
+  }
+}

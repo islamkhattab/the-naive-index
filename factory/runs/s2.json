@@ -1,0 +1,12 @@
+{
+  "stream": "s2",
+  "events": [
+    {
+      "branch": "s2-hero-r2",
+      "sha": "9a541898f06a384a71b07ce5176ceb55909f4025",
+      "result": "merged",
+      "at": "2026-12-09T21:41:11.462Z",
+      "station": "merge-queue"
+    }
+  ]
+}
