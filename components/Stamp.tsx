@@ -1,5 +1,5 @@
 /**
- * The status stamp, shared by the evidence cards, the legend and (later) the verdict and share cards.
+ * The status stamp, shared by the evidence cards, the legend, the verdict and the share cards.
  * The word is always printed: color never carries meaning alone (principle 8).
  * Neutral is a dashed zone-3 stamp, never an opacity change.
  */
