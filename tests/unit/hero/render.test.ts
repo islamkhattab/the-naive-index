@@ -108,7 +108,7 @@ describe("Outro, Zones and Footer, US3", () => {
   });
   it("renders how the needle moves and the zones card", () => {
     const out = hero();
-    expect(renderToStaticMarkup(createElement(OutroSection))).not.toContain(site.howItMoves.heading);
+    expect(renderToStaticMarkup(createElement(OutroSection, { board }))).not.toContain(site.howItMoves.heading);
     expect(out.indexOf("zones-title")).toBeLessThan(out.indexOf('role="note"'));
     expect(out).toContain(site.howItMoves.heading);
     for (const l of site.howItMoves.lines) expect(out).toContain(esc(l));
@@ -133,7 +133,7 @@ describe("Outro, Zones and Footer, US3", () => {
     if (n) expect(out).toContain('rel="noopener noreferrer"');
   });
   it("has no monetization copy", () => {
-    const out = text(hero() + renderToStaticMarkup(createElement(OutroSection)) + renderToStaticMarkup(createElement(Footer)));
+    const out = text(hero() + renderToStaticMarkup(createElement(OutroSection, { board })) + renderToStaticMarkup(createElement(Footer)));
     expect(out).not.toMatch(/\b(tip jar|donat|coffee|affiliate|sponsor)/i);
   });
   it("renders the footer disclaimer, sources and FRED notice link", () => {

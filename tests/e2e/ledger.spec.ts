@@ -1,6 +1,6 @@
 /** Signal ledger checks (stream s6, spec 006). Desktop (1280) and mobile (390) against the static export. */
 import AxeBuilder from "@axe-core/playwright";
-import { readFileSync, readdirSync } from "node:fs";
+import { mkdirSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -290,4 +290,71 @@ test.describe("US2 checklist variants", () => {
   });
 });
 
-void [fill, scoring];
+// ---------- US3: read the full math ----------
+
+test.describe("US3 read the full math", () => {
+  test.beforeEach(async ({ page }) => gotoBoard(page));
+
+  test("four math lines in config order with the stale window filled in (US3-1)", async ({ page }) => {
+    const lines = await page.locator("[data-testid=math-lines] > li").allTextContents();
+    expect(lines).toEqual(ledger.mathLines.map((l) => fill(l, { days: scoring.staleTradingDays })));
+  });
+
+  for (const how of ["click", "Enter"] as const) {
+    test(`${how} jumps to the heading, focuses it and clears the sticky bar (US3-2)`, async ({ page }) => {
+      const link = page.getByTestId("read-full-math");
+      await expect(link.locator("xpath=ancestor::section[@aria-labelledby='how-title']")).toHaveCount(1);
+      expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      if (how === "click") await link.click();
+      else {
+        await link.focus();
+        await page.keyboard.press("Enter");
+      }
+      await expect.poll(() => page.evaluate(() => document.activeElement?.id)).toBe("math-title");
+      expect(await page.evaluate(() => location.hash)).toBe("#math-title");
+      const top = await page.evaluate(() => document.getElementById("math-title")!.getBoundingClientRect().top);
+      const bar = await page.evaluate(() => {
+        const b = document.querySelector("header");
+        return b && getComputedStyle(b).position === "sticky" ? b.getBoundingClientRect().bottom : 0;
+      });
+      expect(top).toBeGreaterThanOrEqual(bar);
+      expect(top).toBeLessThan(await page.evaluate(() => innerHeight));
+    });
+  }
+
+  test("reduced motion: the jump is instant (US3-3)", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior)).toBe("auto");
+    const y = await page.evaluate(() => {
+      document.querySelector<HTMLElement>("[data-testid=read-full-math]")!.click();
+      return window.scrollY;
+    });
+    expect(y).toBeGreaterThan(0);
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => window.scrollY)).toBe(y);
+  });
+});
+
+// ---------- evidence for the evaluator ----------
+
+test("screenshots: evidence by weight and by trend, and the checklist", async ({ page }, info) => {
+  await gotoBoard(page);
+  mkdirSync("factory/evidence", { recursive: true });
+  const name = info.project.name;
+  await page.locator("#evidence").screenshot({ path: `factory/evidence/s6-evidence-weight-${name}.png` });
+  await page.getByTestId("order-trend").click();
+  await page.locator("#evidence").screenshot({ path: `factory/evidence/s6-evidence-trend-${name}.png` });
+  await page.locator("#checklist").screenshot({ path: `factory/evidence/s6-checklist-${name}.png` });
+});
+
+test.describe("US3 without JavaScript", () => {
+  test("the link is a plain fragment anchor", async ({ browser, baseURL }) => {
+    const ctx = await browser.newContext({ baseURL, javaScriptEnabled: false });
+    const page = await ctx.newPage();
+    await page.goto("/");
+    await expect(page.getByTestId("read-full-math")).toHaveAttribute("href", "#math-title");
+    await page.getByTestId("read-full-math").click();
+    await expect(page.locator("#math-title")).toBeInViewport();
+    await ctx.close();
+  });
+});

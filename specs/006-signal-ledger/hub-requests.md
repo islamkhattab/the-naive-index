@@ -81,3 +81,9 @@ No figures are copied from licensed sources (principle 2); `hySpread` names no I
 **Why**: s6 changes the evidence default from trend to weight, so two s3 assertions that encode the old default need one extra click (research R13).
 
 **Change**: append to the s6 row: "updates `tests/e2e/evidence.spec.ts` where it assumes the trend default (click 'By trend' first); no other s3 test edits".
+
+## HR-5: `tests/unit/hero/render.test.ts` (s2 file), pass the board to `OutroSection` (applied by s6, please ratify)
+
+**Why**: once `OutroSection` renders the checklist it needs `board`; the two s2 render tests called it with no props and threw, so `npm run check` failed.
+
+**Change made on `s6-ledger`**: `createElement(OutroSection)` becomes `createElement(OutroSection, { board })` in the two places (the `board` from `dec8()` is already in scope). No assertion changed. Hub: keep this when merging, or apply the same two-line edit on `mvp`.
