@@ -41,3 +41,6 @@ npm-debug.log*
 
 # playwright MCP snapshots (evaluator browser sessions)
 .playwright-mcp/
+
+# agent worktrees (local only)
+.claude/worktrees/
