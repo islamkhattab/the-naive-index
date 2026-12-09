@@ -1,0 +1,11 @@
+{"stream":"s1","round":2,"commit":"1d32150","verdict":"PASS",
+"checks":{"check":"pass (14 files, 223 tests)","e2e":"pass (10/10, PORT=3031)","build":"pass","data_fixture":"pass: index 45, tabs-open, Leaning bull-moderate, not confirmed; git diff --exit-code data/latest.json clean"},
+"criteria":[
+{"id":"golden","met":true,"evidence":"golden.test.ts 'index 45, 47 Tabs Open, ... counts 2/3/2/3/0' and byte-for-byte latest.json; CLI output matches"},
+{"id":"never-read","met":true,"evidence":"board.test.ts never-read block: score null, counts exclude it; yield10 null -> index 47 (hand check (-0.1/0.9+2)/4=47.2); human null url null; no scored signal throws /no scored signal/; score.test.ts rescale 63 case"},
+{"id":"overrides","met":true,"evidence":"board.test.ts overrides block scores via bands, expired ignored (activeOverrides at/after expiry dropped); schema.ts OverridesConfig refine refuses spy/aiTrade/hySpread"},
+{"id":"lib-pure","met":true,"evidence":"grep -rnE 'Date\\.now|new Date\\(\\)|\\bfs\\.|from fs|fetch\\(' lib/ -> no hits (the BRE form in the brief false-matches 'nyDate(now)'); purity.test.ts exists"},
+{"id":"config-tuning","met":true,"evidence":"no numeric thresholds in lib/status|score|verdict|board; board.test 'retuned verdict threshold changes the label'; config.test weight/gap/catch-all validation"},
+{"id":"cli-unknown-arg","met":true,"evidence":"npm run data -- --bogus exit 2; data-cli.test 'rejects an unknown argument and writes nothing'"},
+{"id":"US1-US5, FR-001..010, SC-001..005","met":true,"evidence":"covered by score/status/verdict/staleness/history/board/config/data-cli/golden tests, all passing"}],
+"failures":[]}
