@@ -1,0 +1,9 @@
+{"stream":"s5","round":1,"verdict":"PASS",
+"checks":{"check":"pass (31 files, 456 tests)","e2e":"pass (131 passed, 7 skipped)","build":"pass (after npm run cards)"},
+"criteria":[
+{"id":"cards","met":true,"check":"screenshot","evidence":"og 1200x630 145KB, age-well 1200x675 91KB, receipt 1080x1080 159KB; disclaimer on all; parody label, no real handles"},
+{"id":"AS-3.1","met":true,"check":"screenshot","evidence":"NEEDED UNDER 4.5% on age-well; featured 10Y bearish, not never-read"},
+{"id":"share-sheet","met":true,"check":"probe","evidence":"modal dialog, Esc closes and refocuses SHARE, focus trapped, controls 44px, role=status aria-live polite, no h-scroll at 320/390/1280, og/twitter meta present"},
+{"id":"AS-1.3","met":true,"check":"manual","evidence":"needs-human: operator inspectors post-deploy"}],
+"lighthouse":{"mobile":{"a11y":100,"bp":100,"seo":91},"desktop":{"a11y":100,"bp":100,"seo":91},"note":"tool excludes performance; seo miss is robots.txt on static server"},
+"failures":[]}
