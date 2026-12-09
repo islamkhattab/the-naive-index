@@ -1,15 +1,54 @@
 /**
- * Placeholders for 001 (s1-scoring). s1 turns each todo into a failing test first, then implements lib/.
- * The Dec 8 golden test is permanent (constitution principle 4).
+ * The Dec 8 golden test (constitution principle 4, permanent): the engine rebuilds data/latest.json
+ * from the fixture inputs, byte for byte.
  */
-import { describe, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import events from "@/config/events.2026-2027.json";
+import holidays from "@/config/holidays.json";
+import { scoring } from "@/config/scoring";
+import { HUMAN_READING_TTL_DAYS, signals } from "@/config/signals.config";
+import { zones } from "@/config/zones";
+import readings from "@/data/fixtures/dec8/readings.json";
+import human from "@/data/fixtures/dec8/human.json";
+import historyFixture from "@/data/fixtures/dec8/history.json";
+import overrides from "@/data/fixtures/dec8/overrides.json";
+import { buildBoard, type EngineConfig } from "@/lib/board";
+import { BoardInput, EventsConfig, History, HolidaysConfig, OverridesConfig } from "@/lib/schema";
 
-describe("scoring engine (001)", () => {
-  it.todo("reproduces data/latest.json byte for byte from the Dec 8 readings fixture");
-  it.todo("scores every band edge as its config states (inclusive/exclusive)");
-  it.todo("status: first match wins (Pending, Bullish, Bearish, Improving, Neutral)");
-  it.todo("verdict: first match wins; a null trend20d never confirms");
-  it.todo("index rounds half up with integer basis points (+0.10 → 53, −0.10 → 48)");
-  it.todo("staleness: daily > 2 US trading days; monthly by release calendar");
-  it.todo("human-read signals: score as entered, stale after 7 days");
+const cfg: EngineConfig = {
+  signals,
+  zones,
+  holidays: HolidaysConfig.parse(holidays),
+  events: EventsConfig.parse(events),
+  overrides: OverridesConfig.parse(overrides),
+  scoring,
+  humanTtlDays: HUMAN_READING_TTL_DAYS,
+};
+const build = () => buildBoard(BoardInput.parse({ ...readings, human }), History.parse(historyFixture), cfg);
+const text = (b: unknown) => JSON.stringify(b, null, 2) + "\n";
+
+describe("Dec 8 golden board", () => {
+  it("reproduces data/latest.json byte for byte", () => {
+    expect(text(build())).toBe(readFileSync("data/latest.json", "utf8"));
+  });
+
+  it("is index 45, 47 Tabs Open, Leaning bull-moderate, counts 2/3/2/3/0", () => {
+    const b = build();
+    expect(b.index).toBe(45);
+    expect(b.zone).toBe("tabs-open");
+    expect(b.verdict.label).toBe("Leaning bull-moderate, not confirmed");
+    expect(b.verdict.counts).toEqual({ bullish: 2, improving: 3, pending: 2, bearish: 3, neutral: 0 });
+    expect(b.verdict.reason).toBe("Confirms at 3–4 bullish; Dec 9 and 10 can flip two.");
+  });
+
+  it("two builds are byte-identical (SC-005)", () => {
+    expect(text(build())).toBe(text(build()));
+  });
+
+  it("builds in under a second (SC-004)", () => {
+    const start = performance.now();
+    build();
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
 });

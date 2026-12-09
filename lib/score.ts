@@ -142,6 +142,56 @@ export function indexFromScores(items: ReadonlyArray<{ score: number; weightBp: 
   return Math.min(100, Math.max(0, Math.floor((sumBp + 20000 + 200) / 400)));
 }
 
+function checkBands(id: string, bands: readonly Band[]): string[] {
+  const problems: string[] = [];
+  const sorted = [...bands].sort((a, b) => (a.min ?? -Infinity) - (b.min ?? -Infinity));
+  if (sorted[0].min !== undefined) problems.push(`${id}: bands gap below ${sorted[0].min} (lowest band must have no min)`);
+  if (sorted[sorted.length - 1].max !== undefined) {
+    problems.push(`${id}: bands gap above ${sorted[sorted.length - 1].max} (highest band must have no max)`);
+  }
+  for (let i = 0; i < sorted.length - 1; i++) {
+    const lower = sorted[i];
+    const upper = sorted[i + 1];
+    if (lower.max === undefined || upper.min === undefined) {
+      problems.push(`${id}: bands overlap (an open-ended band is followed by another)`);
+    } else if (lower.max < upper.min) {
+      problems.push(`${id}: bands gap between ${lower.max} and ${upper.min}`);
+    } else if (lower.max > upper.min) {
+      problems.push(`${id}: bands overlap between ${upper.min} and ${lower.max}`);
+    } else if (lower.maxInclusive && upper.minInclusive) {
+      problems.push(`${id}: bands overlap at ${lower.max} (both include it)`);
+    } else if (!lower.maxInclusive && !upper.minInclusive) {
+      problems.push(`${id}: bands gap at ${lower.max} (neither includes it)`);
+    }
+  }
+  return problems;
+}
+
+/** Config sanity checks (FR-008). Returns the problems found; [] means valid. */
+export function checkSignalsConfig(signals: readonly SignalConfig[]): string[] {
+  const problems: string[] = [];
+  const total = signals.reduce((sum, s) => sum + s.weightBp, 0);
+  if (total !== 10000) problems.push(`weights sum to ${total} bp, expected 10000`);
+
+  for (const s of signals) {
+    const kind = s.scoring.kind;
+    if ((kind === "context" || kind === "event") && s.weightBp !== 0) {
+      problems.push(`${s.id}: ${kind} signals must have weight 0, found ${s.weightBp}`);
+    }
+    if (s.scoring.kind === "bands") problems.push(...checkBands(s.id, s.scoring.bands));
+    if (s.scoring.kind === "rules") {
+      const last = s.scoring.rules[s.scoring.rules.length - 1];
+      if (last.all.length !== 0 || last.score !== 0) problems.push(`${s.id}: rules must end with a catch-all {score: 0, all: []}`);
+    }
+    const fields: Array<[string, string]> = [
+      ["label", s.label], ["bullIf", s.bullIf], ["bearIf", s.bearIf], ["why", s.why],
+      ["watchFor", s.watchFor], ["post.text", s.post.text],
+    ];
+    for (const [name, text] of fields) if (text.trim() === "") problems.push(`${s.id}: ${name} is empty`);
+  }
+  return problems;
+}
+
 export function zoneFor(index: number, zones: readonly ZoneConfig[]): ZoneConfig {
   const zone = zones.find((z) => index >= z.min && index <= z.max);
   if (!zone) throw new Error(`no zone covers index ${index}`);
