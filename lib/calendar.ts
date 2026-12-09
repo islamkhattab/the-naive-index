@@ -50,6 +50,11 @@ export function isTradingDay(date: string, holidays: readonly string[]): boolean
   return weekday !== 0 && weekday !== 6 && !holidays.includes(date);
 }
 
+/** Whole calendar days from `from` to `to` (both `YYYY-MM-DD`); negative when `to` is earlier. */
+export function calendarDaysBetween(from: string, to: string): number {
+  return Math.round((utcDay(to) - utcDay(from)) / DAY_MS);
+}
+
 /** Trading days in the half-open range (from, to]. */
 export function tradingDaysBetween(from: string, to: string, holidays: readonly string[]): number {
   let count = 0;
@@ -99,6 +104,7 @@ export function formatEventDate(at: string, showTime: boolean): string {
   if (!showTime) return base;
   const parts = NY_PARTS.formatToParts(new Date(at));
   const hour24 = Number(parts.find((p) => p.type === "hour")?.value);
+  if (Number.isNaN(hour24)) throw new Error(`cannot format the time of ${at}: no hour part`);
   const minute = parts.find((p) => p.type === "minute")?.value ?? "00";
   const suffix = hour24 < 12 ? "am" : "pm";
   const hour12 = hour24 % 12 === 0 ? 12 : hour24 % 12;
@@ -128,7 +134,8 @@ function monthIndex(date: string): number {
 
 /**
  * Monthly series: take the latest release that is already more than `maxDays` trading days old; the
- * observation month it reports is the month before its release. Stale if `asOf` is older than that.
+ * observation month it reports is the month before its release. Stale if `asOf` is older than that,
+ * and stale when no release is due yet (nothing to prove the reading is current).
  */
 export function isStaleMonthly(
   asOf: string,
@@ -142,7 +149,7 @@ export function isStaleMonthly(
     .filter((r) => Date.parse(r) <= Date.parse(now) && tradingDaysBetween(nyDate(r), today, holidays) > maxDays)
     .sort();
   const latest = due[due.length - 1];
-  if (latest === undefined) return false;
+  if (latest === undefined) return true; // no release data to judge freshness by: never report fresh (SF2)
   return monthIndex(asOf) < monthIndex(nyDate(latest)) - 1;
 }
 

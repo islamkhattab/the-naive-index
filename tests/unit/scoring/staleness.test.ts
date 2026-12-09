@@ -40,9 +40,11 @@ describe("isStaleMonthly (by the release calendar)", () => {
   it("jobs is stale when the November print is missing 3 trading days after Dec 4", () => {
     expect(isStaleMonthly("2026-10-01", jobs, "2026-12-09T19:00:00Z", H, 2)).toBe(true);
   });
-  it("is fresh when no release has passed", () => {
-    expect(isStaleMonthly("2026-10-01", [], "2026-12-08T19:00:00Z", H, 2)).toBe(false);
-    expect(isStaleMonthly("2026-10-01", ["2027-01-08T13:30:00Z"], "2026-12-08T19:00:00Z", H, 2)).toBe(false);
+  it("is stale, never fresh, when no release data is due to judge by (SF2)", () => {
+    expect(isStaleMonthly("2026-10-01", [], "2026-12-08T19:00:00Z", H, 2)).toBe(true);
+    expect(isStaleMonthly("2026-10-01", ["2027-01-08T13:30:00Z"], "2026-12-08T19:00:00Z", H, 2)).toBe(true);
+    // a release only 2 trading days past is not due yet either
+    expect(isStaleMonthly("2026-10-01", ["2026-12-04T13:30:00Z"], "2026-12-08T19:00:00Z", H, 2)).toBe(true);
   });
 });
 

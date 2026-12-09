@@ -22,7 +22,7 @@ const entry = (asOf: string, index: number, statuses: Record<string, Status>) =>
 describe("delta1d and trend20d", () => {
   it("are null with no history", () => {
     expect(delta1d([], 45, NOW, H)).toBeNull();
-    expect(trend20d([], 45, NOW, H, 20)).toBeNull();
+    expect(trend20d([], 45, NOW, H, 20, 2)).toBeNull();
   });
 
   it("delta1d uses the last board of the previous trading day", () => {
@@ -43,11 +43,25 @@ describe("delta1d and trend20d", () => {
   });
 
   it("trend20d compares with the board 20 trading days earlier (fixture: 45 − 39 = 6)", () => {
-    expect(trend20d(history, 45, NOW, H, 20)).toBe(6);
+    expect(trend20d(history, 45, NOW, H, 20, 2)).toBe(6);
   });
 
-  it("trend20d is null when that day has no board", () => {
-    expect(trend20d(history, 45, "2026-12-09T19:00:00Z", H, 20)).toBeNull();
+  it("trend20d falls back to the latest board before the target, within the tolerance (CR2)", () => {
+    // Dec 9 → target Nov 10; the fixture's Nov 9 board is 1 trading day before it
+    expect(trend20d(history, 45, "2026-12-09T19:00:00Z", H, 20, 2)).toBe(6);
+    expect(trend20d(history, 45, "2026-12-09T19:00:00Z", H, 20, 1)).toBe(6);
+  });
+
+  it("trend20d is null when the nearest earlier board is beyond the tolerance, or the board is after the target", () => {
+    expect(trend20d(history, 45, "2026-12-10T19:00:00Z", H, 20, 0)).toBeNull(); // target Nov 11; Nov 9 is 2 days back
+    expect(trend20d(history, 45, "2026-12-11T19:00:00Z", H, 20, 2)).toBeNull(); // target Nov 12; Nov 9 is 3 days back
+    expect(trend20d(history, 45, "2026-12-07T19:00:00Z", H, 20, 2)).toBeNull(); // target Nov 6; Nov 9 is after it
+  });
+
+  it("trend20d takes the latest board when several fall in the tolerance window", () => {
+    const h = [entry("2026-11-09T15:00:00Z", 30, {}), entry("2026-11-10T15:00:00Z", 38, {})];
+    expect(trend20d(h, 45, "2026-12-09T19:00:00Z", H, 20, 2)).toBe(7); // target Nov 10 → the Nov 10 board
+    expect(trend20d(h, 45, "2026-12-08T19:00:00Z", H, 20, 2)).toBe(15); // target Nov 9 → Nov 9
   });
 });
 
@@ -96,6 +110,20 @@ describe("lastFlip", () => {
   it("ignores event tiles", () => {
     const h = [entry("2026-12-04T15:00:00Z", 45, { fomc: "neutral" })];
     expect(lastFlip(h, [{ id: "fomc", kind: "event", status: "pending" }], NOW)).toBeNull();
+  });
+
+  it("ranks flips by the real board position when a signal is missing from later boards (CR1)", () => {
+    const h = [
+      entry("2026-12-01T15:00:00Z", 45, { yield10: "neutral", fedPath: "neutral" }),
+      entry("2026-12-02T15:00:00Z", 45, { yield10: "bearish", fedPath: "neutral" }), // yield10 flips (board 1)
+      entry("2026-12-03T15:00:00Z", 45, { fedPath: "bullish" }), // fedPath flips (board 2); yield10 absent
+      entry("2026-12-04T15:00:00Z", 45, { fedPath: "bullish" }),
+    ];
+    const todays = [
+      { id: "fedPath" as const, kind: "scored", status: "bullish" as Status },
+      { id: "yield10" as const, kind: "scored", status: "bearish" as Status },
+    ];
+    expect(lastFlip(h, todays, NOW)).toEqual({ signalId: "fedPath", from: "neutral", to: "bullish", at: "2026-12-03" });
   });
 
   it("is null when nothing changed", () => {

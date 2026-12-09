@@ -34,7 +34,12 @@ export function reasonFor(
 ): string {
   const { thresholds } = cfg.verdict;
   const fill = (template: string, extra: Record<string, string> = {}) =>
-    Object.entries({ lean: String(thresholds.leanBullish), confirm: String(thresholds.confirmBullish), ...extra }).reduce(
+    Object.entries({
+      lean: String(thresholds.leanBullish),
+      confirm: String(thresholds.confirmBullish),
+      hours: String(cfg.eventWindowHours),
+      ...extra,
+    }).reduce(
       (text, [key, value]) => text.replaceAll(`{${key}}`, value),
       template,
     );

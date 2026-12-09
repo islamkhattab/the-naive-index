@@ -20,15 +20,28 @@ export function delta1d(history: History, index: number, now: string, holidays: 
   return indexChange(history, index, shiftTradingDays(nyDate(now), -1, holidays));
 }
 
-/** Index minus the index of the board `lookback` trading days ago. */
+/**
+ * Index minus the index of the board `lookback` trading days ago. A day without a board falls back to the
+ * latest board before it, at most `tolerance` trading days earlier; beyond that the trend is null (CR2).
+ */
 export function trend20d(
   history: History,
   index: number,
   now: string,
   holidays: readonly string[],
   lookback: number,
+  tolerance: number,
 ): number | null {
-  return indexChange(history, index, shiftTradingDays(nyDate(now), -lookback, holidays));
+  const target = shiftTradingDays(nyDate(now), -lookback, holidays);
+  const earliest = shiftTradingDays(target, -tolerance, holidays);
+  const candidates = history
+    .filter((e) => {
+      const day = nyDate(e.asOf);
+      return day <= target && day >= earliest;
+    })
+    .sort((a, b) => a.asOf.localeCompare(b.asOf));
+  const past = candidates[candidates.length - 1];
+  return past === undefined ? null : index - past.index;
 }
 
 /**
@@ -45,16 +58,17 @@ export function lastFlip(
 
   for (const signal of today) {
     if (signal.kind === "event") continue;
-    const series: Array<{ status: Status; at: string }> = [];
-    for (const board of boards) {
+    // `position` is the real index in the full board list; today's board comes last.
+    const series: Array<{ status: Status; at: string; position: number }> = [];
+    boards.forEach((board, position) => {
       const found = board.signals.find((s) => s.id === signal.id);
-      if (found) series.push({ status: found.status, at: nyDate(board.asOf) });
-    }
-    series.push({ status: signal.status, at: nyDate(now) });
+      if (found) series.push({ status: found.status, at: nyDate(board.asOf), position });
+    });
+    series.push({ status: signal.status, at: nyDate(now), position: boards.length });
 
     for (let i = series.length - 1; i > 0; i--) {
       if (series[i].status === series[i - 1].status) continue;
-      const position = i + (boards.length + 1 - series.length); // align against the full board list
+      const { position } = series[i];
       if (best === null || position > best.position) {
         best = {
           position,

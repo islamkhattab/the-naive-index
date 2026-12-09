@@ -66,6 +66,9 @@ describe("reasonFor", () => {
     );
   });
   it("uses the no-event copy when nothing is in the window", () => {
-    expect(reasonFor({ windowEvents: [], pendingCount: 0 }, scoring)).toBe(scoring.verdict.reason.noEvents.replace("{lean}", "3").replace("{confirm}", "4"));
+    expect(reasonFor({ windowEvents: [], pendingCount: 0 }, scoring)).toBe(
+      "Confirms at 3–4 bullish; no big event in the next 48h.",
+    );
+    expect(scoring.verdict.reason.noEvents).toContain("{hours}");
   });
 });

@@ -35,7 +35,7 @@ export const scoring = {
     },
     reason: {
       withEvents: "Confirms at {lean}–{confirm} bullish; {dates} can flip {n}.",
-      noEvents: "Confirms at {lean}–{confirm} bullish; no big event in the next 48h.",
+      noEvents: "Confirms at {lean}–{confirm} bullish; no big event in the next {hours}h.",
     },
   },
   numberWords: [
@@ -57,3 +57,14 @@ export const scoring = {
   },
   noNextEvent: "Date TBA",
 } satisfies ScoringConfig;
+
+/**
+ * Engine tuning that the shared `ScoringConfig` schema has no field for yet (hub request filed).
+ * Passed to `buildBoard` as `EngineConfig.tuning`.
+ */
+export const engineTuning = {
+  /** A board up to this many trading days before the 20-day target still counts for trend20d. */
+  trendToleranceTradingDays: 2,
+  /** The events calendar must have been verified within this many days of the board date. */
+  eventsVerifiedMaxAgeDays: 180,
+} as const;

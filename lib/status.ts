@@ -18,9 +18,11 @@ export function pendingEvents(
 const EPSILON = 1e-9;
 
 /**
- * Whether the signal is getting better (research R4). Only consulted at score 0 by `statusFor`.
- * Scored and context: the score rose over 20 days, or the value moved toward the bull region by ≥ minMove.
- * Human-read: the owner's trend is "toward".
+ * Whether the signal is getting better (research R4). `statusFor` only uses it at score 0.
+ * Scored: the score rose over 20 days, or the value moved toward the bull region by ≥ minMove.
+ * Context: only the move toward the target range counts (a context score is fixed at 0).
+ * Human-read: the score is ≤ 0 and the owner's trend is "toward".
+ * Event: never improving.
  */
 export function isImproving(args: {
   config: SignalConfig;
