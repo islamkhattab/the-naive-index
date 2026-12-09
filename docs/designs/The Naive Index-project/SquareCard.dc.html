@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Daily vibe receipt share card</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Permanent+Marker&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 1080px; height: 1080px; position: relative; overflow: hidden; background: #FFE94A; color: #111">
+<p style="position: absolute; left: 60px; top: 56px; margin: 0; font-family: Anton, sans-serif; font-size: 92px; line-height: .92; text-transform: uppercase; width: 420px">Today’s market, itemized</p>
+<p style="position: absolute; left: 64px; top: 330px; margin: 0; font-family: 'Permanent Marker', cursive; font-size: 30px; line-height: 1.25; width: 380px; transform: rotate(-3deg)">I read every hot take so you don’t have to.</p>
+<svg viewBox="0 0 200 200" style="position: absolute; left: 70px; top: 560px; width: 340px" aria-hidden="true">
+<circle cx="100" cy="100" r="92" fill="#FBF8F0" stroke="#111" stroke-width="5"></circle>
+<path d="M44 200 C44 140 156 140 156 200Z" fill="#1F3DFF" stroke="#111" stroke-width="5"></path>
+<circle cx="100" cy="98" r="44" fill="#FFD9B8" stroke="#111" stroke-width="5"></circle>
+<path d="M64 76 Q82 48 100 64 Q118 46 136 76" fill="none" stroke="#111" stroke-width="7" stroke-linecap="round"></path>
+<circle cx="84" cy="96" r="10" fill="#fff" stroke="#111" stroke-width="3"></circle><circle cx="88" cy="99" r="4" fill="#111"></circle>
+<circle cx="116" cy="96" r="10" fill="#fff" stroke="#111" stroke-width="3"></circle><circle cx="112" cy="92" r="4" fill="#111"></circle>
+<path d="M84 122 Q92 115 100 122 Q108 129 116 122" fill="none" stroke="#111" stroke-width="3.5" stroke-linecap="round"></path>
+<text x="148" y="56" font-family="Permanent Marker" font-size="40" fill="#111">?</text>
+</svg>
+<div style="position: absolute; right: 60px; top: 50px; width: 520px; height: 980px; background: #FBF8F0; padding: 40px 38px; box-sizing: border-box; font-family: 'Space Mono', monospace; font-size: 22px; transform: rotate(2deg); box-shadow: 14px 14px 0 #111">
+<p style="margin: 0; text-align: center; font-weight: 700; font-size: 26px; letter-spacing: 3px">THE NAIVE INDEX</p>
+<p style="margin: 4px 0 18px; text-align: center; font-size: 18px">DEC 8 2026 · 2:00 PM ET<br>CASHIER: SOME GUY ON X</p>
+<div style="border-top: 3px dashed #777; padding-top: 14px; display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="9">
+<div style="display: flex; justify-content: space-between; gap: 10px"><span>{{r.name}}</span><b>{{r.mark}}</b></div>
+</sc-for>
+</div>
+<div style="border-top: 3px dashed #777; margin-top: 16px; padding-top: 14px; display: flex; justify-content: space-between; font-size: 20px"><span>BULL 2 · IMPROVING 3</span><span>PENDING 2 · BEAR 3</span></div>
+<div style="border-top: 3px solid #111; margin-top: 14px; padding-top: 12px; display: flex; justify-content: space-between; align-items: baseline"><b style="font-size: 30px">TOTAL VIBE</b><b style="font-family: Anton, sans-serif; font-weight: 400; font-size: 110px; line-height: 1">45</b></div>
+<p style="margin: 6px 0 0; text-align: right; font-family: 'Permanent Marker', cursive; font-size: 34px"><span style="background: #E2D9C3; padding: 0 10px">47 Tabs Open</span></p>
+<p style="margin: 22px 0 0; text-align: center; font-size: 17px">NO REFUNDS. NOT FINANCIAL ADVICE.<br>NAIVEINDEX.COM</p>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1080,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const m = {u:'▲ BULL', i:'↗ IMPROVING', p:'… PENDING', d:'▼ BEAR'};
+    const rows = [['BREAKEVENS 2.11%','u'],['SPY $724','u'],['FED PATH','i'],['OIL ~$91','i'],['JOBS −6K','i'],['CPI 3.7%','p'],['FED DEC 9','p'],['10Y 5.03%','d'],['REAL YLD 2.9%','d'],['AI / NVDA','d']].map(r=>({name:r[0], mark:m[r[1]]}));
+    return { rows };
+  }
+}
+</script>
+</body>
+</html>

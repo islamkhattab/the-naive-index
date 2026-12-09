@@ -1,0 +1,57 @@
+{
+  "artboards": [
+    {
+      "file": "Mobile.dc.html",
+      "x": -470,
+      "y": 0,
+      "w": 390,
+      "h": 3500,
+      "title": "Mobile 390"
+    },
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 3450,
+      "title": "Main page",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "OG.dc.html",
+      "x": 1360,
+      "y": 0,
+      "w": 1200,
+      "h": 630,
+      "title": "OG link preview 1200×630"
+    },
+    {
+      "file": "ReceiptCard.dc.html",
+      "x": 1360,
+      "y": 750,
+      "w": 1200,
+      "h": 675,
+      "title": "Single receipt share card 1200×675"
+    },
+    {
+      "file": "SquareCard.dc.html",
+      "x": 1360,
+      "y": 1545,
+      "w": 1080,
+      "h": 1080,
+      "title": "Daily vibe share card 1080×1080"
+    },
+    {
+      "file": "Mascot.dc.html",
+      "x": 1360,
+      "y": 2745,
+      "w": 1600,
+      "h": 620,
+      "title": "Mascot moods by zone"
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  }
+}
