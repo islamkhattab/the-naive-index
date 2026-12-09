@@ -11,4 +11,4 @@ Status flow: `spec` → `approved` → `planning` → `building` → `inspecting
 | s3 | 003-evidence-board | s3-evidence | merged | 0 | 2026-12-09 | merged 45fd0cc as bcf7a15 (operator-approved) |
 | s4 | 004-data-pipeline | s4-pipeline | building | 0 | 2026-12-09 | plan 924fa2b (41 tasks); hub HR-1/HR-3 done 03e9c1a; escalates fetch.ts + refresh.yml at merge |
 | s5 | 005-share-cards | s5-share | inspecting | 0 | 2026-12-09 | built 27d8446 (HR-5 applied, e2e 131/131 per builder); evaluator r1 + 4 reviewers running |
-| s6 | 006-signal-ledger | s6-ledger | inspecting | 0 | 2026-12-09 | built 9a80e83 (22/22); evaluator r1 + 4 reviewers running; HR-5 (render.test board prop) ratified |
+| s6 | 006-signal-ledger | s6-ledger | inspecting | 0 | 2026-12-09 | eval r1 PASS (a11y 100); 4 reviews in; fp-filter: 14 confirmed; hub fixes on mvp; fixer r1 next |

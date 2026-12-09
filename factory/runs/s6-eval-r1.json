@@ -1,0 +1,11 @@
+{"stream":"s6","round":1,"verdict":"PASS","checks":{"check":"pass (26 files, 396 tests)","e2e":"pass (146 passed, 8 skipped)","build":"pass"},
+"criteria":[
+{"id":"default-order","met":true,"check":"probe","evidence":"By weight pressed; first cards Rate Uncle, Gas Station Economist, Chart Crayon"},
+{"id":"toggle","met":true,"check":"probe","evidence":"aria-pressed flips, focus stays on toggle, order restores; buttons 44px high; trend groups Bullish2/Improving3/Pending4/Bearish3"},
+{"id":"mobile-first4","met":true,"check":"probe","evidence":"390: first cards same weight order"},
+{"id":"checklist","met":true,"check":"probe","evidence":"10 rows by weight, 10 source links with as-of, stamp words, Total 100%, 4 math lines, between Evidence and Who pinned all this"},
+{"id":"math-link","met":true,"check":"probe","evidence":"href #math-title, focus on H3, top 128px vs sticky bar bottom 56px at 390; reduced-motion covered by e2e"},
+{"id":"overflow","met":true,"check":"probe","evidence":"no horizontal scroll at 320/390/1024 viewport"},
+{"id":"lighthouse","met":true,"check":"lighthouse","evidence":"desktop and mobile a11y 100, BP 100, SEO 100 (performance not reported by tool)"},
+{"id":"constitution","met":true,"check":"grep","evidence":"no hex or red in new components; no literal UI strings"}],
+"failures":[]}
