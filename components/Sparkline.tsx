@@ -1,4 +1,4 @@
-/** Hand-drawn SVG sparkline with the dashed "bullish" threshold (research R8). Decorative: the receipt text says it all. */
+/** Inline SVG sparkline with the dashed "bullish" threshold (research R8). Decorative: the receipt text says it all. */
 const W = 100;
 const H = 28;
 const PAD = 3;

@@ -120,7 +120,7 @@ describe("formatCountdown", () => {
     expect(f("2026-12-08T19:00:00Z", "2026-12-09T00:00:00Z")).toBe("in 5 h");
     expect(f("2026-12-08T19:00:00Z", "2026-12-08T19:12:00Z")).toBe("in 12 min");
     expect(f("2026-12-08T19:00:00Z", "2026-12-08T19:00:00Z")).toBe("now");
-    expect(f("2026-12-08T19:00:00Z", "2026-12-08T18:00:00Z")).toBe("now");
+    expect(f("2026-12-08T19:00:00Z", "2026-12-08T18:00:00Z")).toBe("already happened");
   });
 });
 
@@ -153,6 +153,9 @@ describe("fill", () => {
     expect(fill("{status} · {count}", { status: "Bullish", count: 2 })).toBe("Bullish · 2");
     expect(fill("no vars", {})).toBe("no vars");
   });
+  it("throws on a missing variable", () => {
+    expect(() => fill("{a} {b}", { a: 1 })).toThrow(/b/);
+  });
 });
 
 describe("allStale", () => {
@@ -161,6 +164,9 @@ describe("allStale", () => {
     expect(allStale(board.signals)).toBe(false);
     expect(allStale(board.signals.map((s) => ({ ...s, stale: true })))).toBe(true);
     expect(allStale([{ ...sig("jobs"), stale: true }, sig("cpi")])).toBe(false);
+  });
+  it("counts a never-read signal (asOf null) as stale", () => {
+    expect(allStale([{ ...sig("jobs"), asOf: null, stale: false }])).toBe(true);
   });
 });
 

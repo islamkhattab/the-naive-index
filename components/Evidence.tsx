@@ -54,19 +54,21 @@ export function Evidence({ board }: { board: Latest }) {
           </section>
         ))}
       </div>
-      <button
-        type="button"
-        data-testid="show-all"
-        aria-expanded={expanded}
-        aria-controls="evidence-groups"
-        onClick={() => {
-          focusPending.current = !expanded;
-          setExpanded((e) => !e);
-        }}
-        className="min-h-11 self-stretch border-2 border-ink bg-ink px-4 font-display text-lg tracking-wide text-paper uppercase sm:hidden"
-      >
-        {expanded ? copy.showFewer : fill(copy.showAll, { n: total })}
-      </button>
+      {total > copy.mobileInitial && (
+        <button
+          type="button"
+          data-testid="show-all"
+          aria-expanded={expanded}
+          aria-controls="evidence-groups"
+          onClick={() => {
+            focusPending.current = !expanded;
+            setExpanded((e) => !e);
+          }}
+          className="min-h-11 self-stretch border-2 border-ink bg-ink px-4 font-display text-lg tracking-wide text-paper uppercase sm:hidden"
+        >
+          {expanded ? copy.showFewer : fill(copy.showAll, { n: total })}
+        </button>
+      )}
       <p role="status" data-testid="show-all-status" className="sr-only">
         {expanded ? fill(copy.showingAll, { n: total }) : ""}
       </p>
@@ -74,7 +76,7 @@ export function Evidence({ board }: { board: Latest }) {
   );
 }
 
-function firstHiddenId(groups: ReturnType<typeof groupSignals>): string {
+function firstHiddenId(groups: ReturnType<typeof groupSignals>): string | undefined {
   const all = groups.flatMap((g) => g.cards);
-  return (all.find((c) => c.globalIndex >= copy.mobileInitial) ?? all[0]).signal.id;
+  return (all.find((c) => c.globalIndex >= copy.mobileInitial) ?? all[0])?.signal.id;
 }

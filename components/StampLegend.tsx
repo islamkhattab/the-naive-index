@@ -1,4 +1,7 @@
-/** What each stamp means, with the verdict counts (plan Q1: verdict.counts). */
+/**
+ * What each stamp means, with `verdict.counts`. Those count scored signals only (no event tiles), so they
+ * can be lower than the group headings. Neutral is omitted: it is not part of the verdict line.
+ */
 import { Stamp, STATUS_ORDER } from "@/components/Stamp";
 import { site } from "@/config/site";
 import type { Counts } from "@/lib/schema";

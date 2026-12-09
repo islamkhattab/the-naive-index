@@ -24,6 +24,9 @@ const LINK = "inline-flex min-h-11 items-center font-mono text-sm font-bold unde
 export function SignalCard({ card, copy }: { card: CardModel; copy: EvidenceCopy }) {
   const [flipped, setFlipped] = useState(false);
   const { signal: s, config: c, variant } = card;
+  const flipLabel = fill(copy.flipLabel, { label: c.label });
+  // WCAG 2.5.3: the accessible name always contains the visible text, in both states.
+  const flipName = flipped ? flipLabel.replace(copy.flip, copy.flipBack) : flipLabel;
   const labelId = `label-${s.id}`;
   const backId = `back-${s.id}`;
   const unread = card.asOfLabel === null;
@@ -88,9 +91,17 @@ export function SignalCard({ card, copy }: { card: CardModel; copy: EvidenceCopy
               <p className="font-mono text-xs font-bold">
                 {fill(copy.humanReadRow, { label: site.humanReadLabel, date: card.readAtLabel ?? copy.notReadYet })}
               </p>
-              <p className="text-base font-semibold break-words">{s.display}</p>
-              <p className="text-sm break-words">{s.note}</p>
+              {unread ? (
+                <p className="font-mono text-xl leading-tight font-bold break-words">{copy.notReadYet}</p>
+              ) : (
+                <>
+                  <p className="text-base font-semibold break-words">{s.display}</p>
+                  <p className="text-sm break-words">{s.note}</p>
+                </>
+              )}
             </>
+          ) : unread ? (
+            <p className="font-mono text-xl leading-tight font-bold break-words">{copy.notReadYet}</p>
           ) : (
             <>
               {s.kind !== "scored" && <p className="font-mono text-xs font-bold">{card.weightLabel}</p>}
@@ -162,7 +173,7 @@ export function SignalCard({ card, copy }: { card: CardModel; copy: EvidenceCopy
         type="button"
         aria-expanded={flipped}
         aria-controls={backId}
-        aria-label={fill(copy.flipLabel, { label: c.label })}
+        aria-label={flipName}
         onClick={() => setFlipped((f) => !f)}
         className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 self-stretch bg-ink px-3 font-display text-sm tracking-wide text-highlighter uppercase"
       >

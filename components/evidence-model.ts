@@ -28,7 +28,10 @@ export type CardModel = {
 export type StatusGroup = { status: Status; heading: string; cards: CardModel[] };
 
 export function fill(template: string, vars: Record<string, string | number>): string {
-  return template.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
+  return template.replace(/\{(\w+)\}/g, (_m, k: string) => {
+    if (!(k in vars)) throw new Error(`Missing variable "${k}" for copy template: ${template}`);
+    return String(vars[k]);
+  });
 }
 
 export function configFor(id: string, configs: readonly SignalConfig[]): SignalConfig {
@@ -69,7 +72,8 @@ export function formatDateTimeET(iso: string): string {
 
 export function formatCountdown(fromIso: string, toIso: string, copy: EvidenceCopy["countdown"]): string {
   const ms = Date.parse(toIso) - Date.parse(fromIso);
-  if (!(ms > 0)) return copy.now;
+  if (ms < 0) return copy.past;
+  if (ms === 0) return copy.now;
   const totalMin = Math.floor(ms / 60_000);
   const days = Math.floor(totalMin / 1440);
   const hours = Math.floor((totalMin % 1440) / 60);
@@ -87,7 +91,12 @@ function nearest(candidates: number[], latest: number | null): number | null {
   return candidates.reduce((best, c) => (Math.abs(c - latest) < Math.abs(best - latest) ? c : best));
 }
 
-/** The "bullish if" line for the sparkline, derived from the scoring config (never retyped). */
+/**
+ * The "bullish if" line for the sparkline, derived from the scoring config (never retyped).
+ * Limits: `rules` look only at the first input and every numeric condition of a score >= 1 rule,
+ * ignoring that an earlier rule could shadow a later one; `bands` take edges where the "bullish"
+ * side (score >= 1) changes. The nearest edge to the latest value wins.
+ */
 export function bullThreshold(scoring: Scoring, latest: number | null): number | null {
   switch (scoring.kind) {
     case "bands": {
@@ -115,13 +124,18 @@ export function bullThreshold(scoring: Scoring, latest: number | null): number |
     }
     case "context":
       return nearest([...scoring.target], latest);
-    default:
+    case "human":
+    case "event":
       return null;
+    default: {
+      const unreachable: never = scoring;
+      return unreachable;
+    }
   }
 }
 
 export function allStale(signals: readonly BoardSignal[]): boolean {
-  return signals.length > 0 && signals.every((s) => s.stale);
+  return signals.length > 0 && signals.every((s) => s.stale || s.asOf === null);
 }
 
 export function groupSignals(

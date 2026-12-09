@@ -8,7 +8,7 @@ import { expect, test, type Locator, type Page, type TestInfo } from "@playwrigh
 import { Evidence } from "@/components/Evidence";
 import { SignalCard } from "@/components/SignalCard";
 import { Stamp } from "@/components/Stamp";
-import { groupSignals } from "@/components/evidence-model";
+import { formatDate, groupSignals } from "@/components/evidence-model";
 import { signals as configs } from "@/config/signals.config";
 import { site } from "@/config/site";
 import raw from "@/data/latest.json";
@@ -24,7 +24,7 @@ async function gotoBoard(page: Page) {
   await expect(page.locator("#evidence article")).toHaveCount(12);
 }
 const card = (page: Page, id: string) => page.locator(`#card-${id}`);
-const flipButton = (c: Locator) => c.getByRole("button", { name: /^Flip: why it matters/ });
+const flipButton = (c: Locator) => c.getByRole("button", { name: /^Flip/ });
 const isMobile = (info: TestInfo) => info.project.name === "mobile";
 
 function builtCss(): string {
@@ -107,8 +107,9 @@ test.describe("US1 rumor next to receipt", () => {
       await expect(a).toContainText(`▼ BEARISH IF ${c.bearIf}`);
       const links = a.locator("a[href^='https://']");
       await expect(links).toHaveCount(1);
+      if (s.source.kind === "fred") await expect(links).toHaveAttribute("href", s.source.url);
       await expect(links).toContainText(c.source.name.split(" ")[0] === "FRED" ? "FRED" : c.source.name);
-      await expect(a).toContainText("as of ");
+      await expect(a).toContainText(`as of ${formatDate(s.asOf!)}`);
     }
     await expect(card(page, "yield10").getByTestId("sparkline")).toBeVisible();
   });
@@ -120,7 +121,9 @@ test.describe("US1 rumor next to receipt", () => {
       const a = card(page, id);
       await expect(a).toContainText("READ BY A HUMAN · Dec 7");
       await expect(a).toContainText(s.display);
+      await expect(a).toContainText(s.note);
       const link = a.getByRole("link", { name: /chart/ });
+      if (s.source.kind === "human") await expect(link).toHaveAttribute("href", s.source.url);
       await expect(link).toBeVisible();
       expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
       await expect(a).toContainText("Good until Dec 14");
@@ -136,10 +139,13 @@ test.describe("US2 flip", () => {
 
   test("click flips only the target card", async ({ page }) => {
     const y = card(page, "brent");
+    await expect(y.locator("[data-face=back]")).toHaveAttribute("inert", "");
     await flipButton(y).click();
     await expect(y.getByRole("region", { name: "Brent oil" })).toBeVisible();
     await expect(y.getByRole("region")).toContainText("Why it matters:");
     await expect(y.getByRole("region")).toContainText("WEIGHT 10%");
+    await expect(y.getByRole("region")).toContainText(`Watch for: ${configs.find((c) => c.id === "brent")!.watchFor}`);
+    await expect(y.getByRole("region")).toContainText("SOURCE FRED DCOILBRENTEU");
     await expect(card(page, "breakeven10").getByRole("region")).toBeHidden();
     await expect(card(page, "breakeven10").locator("[data-face=front]")).toBeVisible();
   });
@@ -165,13 +171,14 @@ test.describe("US2 flip", () => {
     expect(await page.locator("#evidence article [aria-live]").count()).toBe(0);
   });
 
-  test("flip back returns the receipt, name is stable, target is 44px", async ({ page }) => {
+  test("flip back returns the receipt, name contains the visible text in both states, target is 44px", async ({ page }) => {
     const y = card(page, "brent");
     const btn = flipButton(y);
-    const name = await btn.getAttribute("aria-label");
+    expect(await btn.getAttribute("aria-label")).toContain("Flip: why it matters");
     await btn.click();
     await expect(btn).toContainText("Flip back to receipt");
-    expect(await btn.getAttribute("aria-label")).toBe(name);
+    expect(await btn.getAttribute("aria-label")).toContain("Flip back to receipt");
+    await expect(btn).toHaveAttribute("aria-expanded", "true");
     const box = (await btn.boundingBox())!;
     expect(box.height).toBeGreaterThanOrEqual(44);
     expect(box.width).toBeGreaterThanOrEqual(44);
@@ -180,14 +187,42 @@ test.describe("US2 flip", () => {
     await expect(y.getByRole("region")).toBeHidden();
   });
 
-  test("reduced motion: no animation or transition", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    const y = card(page, "brent");
-    await flipButton(y).click();
-    const face = y.locator("[data-face=back]");
-    expect(await face.evaluate((el) => el.getAnimations().length)).toBe(0);
-    const dur = await face.evaluate((el) => parseFloat(getComputedStyle(el).transitionDuration));
-    expect(dur).toBeLessThan(0.001);
+});
+
+test.describe("US2 motion", () => {
+  test.describe("reduced motion", () => {
+    test.use({ reducedMotion: "reduce" });
+    test("no animation or transition", async ({ page }) => {
+      await gotoBoard(page);
+      const y = card(page, "brent");
+      await flipButton(y).click();
+      const face = y.locator("[data-face=back]");
+      await expect(face).toBeVisible();
+      expect(await face.evaluate((el) => getComputedStyle(el).transitionProperty)).toBe("none");
+      const n = await face.evaluate(
+        (el) => new Promise<number>((r) => requestAnimationFrame(() => r(el.getAnimations().length))),
+      );
+      expect(n).toBe(0);
+    });
+  });
+  test.describe("no preference", () => {
+    test.use({ reducedMotion: "no-preference" });
+    test("control: a flip animates", async ({ page }) => {
+      await gotoBoard(page);
+      const y = card(page, "brent");
+      const face = y.locator("[data-face=back]");
+      await face.evaluate((el) => {
+        (window as unknown as { __seen: number }).__seen = 0;
+        const tick = () => {
+          const w = window as unknown as { __seen: number };
+          w.__seen = Math.max(w.__seen, el.getAnimations().length);
+          requestAnimationFrame(tick);
+        };
+        tick();
+      });
+      await flipButton(y).click();
+      await expect.poll(() => page.evaluate(() => (window as unknown as { __seen: number }).__seen)).toBeGreaterThan(0);
+    });
   });
 });
 
@@ -248,7 +283,7 @@ test.describe("US3 honest states", () => {
     await page.locator("#card-brent").screenshot({ path: "factory/evidence/s3-stale.png" });
   });
 
-  test("stale and Neutral stack; an expired human reading is stale too", async ({ page }) => {
+  test("stale and Neutral stack; a human reading flagged stale upstream keeps the stale treatment", async ({ page }) => {
     await renderVariant(page, variantCard("spy", { stale: true, status: "neutral" }));
     const a = page.locator("#card-spy");
     await expect(a.locator("[data-stamp=neutral]")).toBeVisible();
@@ -319,8 +354,17 @@ test("never-read human signal renders 'Not read yet' as stale, with no link", as
   );
   const front = page.locator("#card-spy [data-face=front]");
   await expect(front).toContainText("Not read yet");
+  await expect(front).not.toContainText(spy.display);
+  await expect(front).not.toContainText(spy.note);
+  await expect(front.getByTestId("sparkline")).toHaveCount(0);
   await expect(front).toHaveCSS("background-color", "rgb(226, 217, 195)");
   await expect(front.getByRole("link")).toHaveCount(0);
+});
+
+test("an empty board renders without Show all and without throwing", async ({ page }) => {
+  await renderVariant(page, createElement(Evidence, { board: { ...fixture, signals: [] } }), 1000);
+  await expect(page.locator("#evidence article")).toHaveCount(0);
+  await expect(page.getByTestId("show-all")).toHaveCount(0);
 });
 
 // ---------- polish ----------
@@ -330,7 +374,15 @@ test.describe("edge cases", () => {
     const long = "word".repeat(70);
     await renderVariant(page, variantCard("brent", { note: long, display: "x".repeat(60) }), 300);
     const a = page.locator("#card-brent");
-    expect(await a.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+    const overflow = await a.evaluate((el) => {
+      (el as HTMLElement).style.rotate = "0deg";
+      const box = el.getBoundingClientRect();
+      return [...el.querySelectorAll("*")]
+        .filter((c) => !(c instanceof SVGElement))
+        .map((c) => ({ tag: c.tagName, right: c.getBoundingClientRect().right - box.right, left: box.left - c.getBoundingClientRect().left }))
+        .filter((r) => r.right > 1 || r.left > 1);
+    });
+    expect(overflow).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 
@@ -345,6 +397,11 @@ test.describe("edge cases", () => {
 
   test("every link and button under #evidence is at least 44px, and axe is clean", async ({ page }) => {
     await gotoBoard(page);
+    const showAll = page.getByTestId("show-all");
+    if (await showAll.isVisible()) {
+      await showAll.click();
+      await expect(page.locator("#evidence article:visible")).toHaveCount(12);
+    }
     const small = await page.locator("#evidence a:visible, #evidence button:visible").evaluateAll((els) =>
       els
         .map((e) => {
