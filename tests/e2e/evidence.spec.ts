@@ -23,6 +23,10 @@ async function gotoBoard(page: Page) {
   await page.goto("/");
   await expect(page.locator("#evidence article")).toHaveCount(12);
 }
+/** Since spec 006 the default order is by weight, so "brent" is past the first 4 at 390px: reveal all cards. */
+async function revealAll(page: Page, info: TestInfo) {
+  if (isMobile(info)) await page.getByTestId("show-all").click();
+}
 const card = (page: Page, id: string) => page.locator(`#card-${id}`);
 const flipButton = (c: Locator) => c.getByRole("button", { name: /^Flip/ });
 const isMobile = (info: TestInfo) => info.project.name === "mobile";
@@ -76,6 +80,7 @@ test.describe("US1 rumor next to receipt", () => {
   test.beforeEach(async ({ page }) => gotoBoard(page));
 
   test("one card per signal, grouped in status order", async ({ page }) => {
+    await page.getByTestId("order-trend").click(); // the default is "By weight" since spec 006
     const headings = await page.locator("#evidence-groups h3").allTextContents();
     expect(headings).toEqual(["Bullish · 2", "Improving · 3", "Pending · 4", "Bearish · 3"]);
     for (const s of fixture.signals) await expect(card(page, s.id)).toHaveCount(1);
@@ -135,7 +140,10 @@ test.describe("US1 rumor next to receipt", () => {
 // ---------- US2: flip ----------
 
 test.describe("US2 flip", () => {
-  test.beforeEach(async ({ page }) => gotoBoard(page));
+  test.beforeEach(async ({ page }, info) => {
+    await gotoBoard(page);
+    await revealAll(page, info);
+  });
 
   test("click flips only the target card", async ({ page }) => {
     const y = card(page, "brent");
@@ -192,8 +200,9 @@ test.describe("US2 flip", () => {
 test.describe("US2 motion", () => {
   test.describe("reduced motion", () => {
     test.use({ reducedMotion: "reduce" });
-    test("no animation or transition", async ({ page }) => {
+    test("no animation or transition", async ({ page }, info) => {
       await gotoBoard(page);
+      await revealAll(page, info);
       const y = card(page, "brent");
       await flipButton(y).click();
       const face = y.locator("[data-face=back]");
@@ -207,8 +216,9 @@ test.describe("US2 motion", () => {
   });
   test.describe("no preference", () => {
     test.use({ reducedMotion: "no-preference" });
-    test("control: a flip animates", async ({ page }) => {
+    test("control: a flip animates", async ({ page }, info) => {
       await gotoBoard(page);
+      await revealAll(page, info);
       const y = card(page, "brent");
       const face = y.locator("[data-face=back]");
       await face.evaluate((el) => {
@@ -313,6 +323,7 @@ test.describe("US4 mobile evidence", () => {
     const btn = page.getByTestId("show-all");
     await expect(btn).toHaveText("Show all 12 signals ↓");
     expect((await btn.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await page.getByTestId("order-trend").click(); // the default is "By weight" since spec 006
     await expect(page.locator("#evidence-groups h3")).toHaveCount(4);
     for (const h of await page.locator("#evidence-groups h3").all()) await expect(h).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);

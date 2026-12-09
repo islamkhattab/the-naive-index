@@ -1,28 +1,85 @@
 "use client";
 
-/** Evidence slot (spec 003): legend, status groups of signal cards, mobile "Show all". */
-import { useEffect, useRef, useState } from "react";
+/**
+ * Evidence slot (spec 003, order toggle from spec 006): legend, signal cards in weight order (default)
+ * or grouped by trend, mobile "Show all". One keyed grid in both modes, so a flipped card and the
+ * "Show all" state survive a switch (spec 006 research R1).
+ */
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { SignalCard } from "@/components/SignalCard";
 import { StampLegend } from "@/components/StampLegend";
-import { allStale, fill, groupSignals } from "@/components/evidence-model";
+import { allStale, fill, groupSignals, orderByWeight, type CardModel } from "@/components/evidence-model";
 import { signals as configs } from "@/config/signals.config";
 import { site } from "@/config/site";
 import type { Latest } from "@/lib/schema";
 
 const copy = site.evidence;
+const ledger = site.ledger;
+
+const noopSubscribe = () => () => {};
+/** false in the server HTML and during hydration, true afterwards: the toggle is disabled until React is live. */
+const useHydrated = () => useSyncExternalStore(noopSubscribe, () => true, () => false);
+
+type OrderMode = "weight" | "trend";
+
+const TOGGLE_BASE =
+  "min-h-11 min-w-11 px-4 font-display text-lg tracking-wide uppercase disabled:cursor-default disabled:opacity-100";
 
 export function Evidence({ board }: { board: Latest }) {
   const [expanded, setExpanded] = useState(false);
+  const [mode, setMode] = useState<OrderMode>("weight");
+  const ready = useHydrated();
   const focusPending = useRef(false);
-  const groups = groupSignals(board.signals, configs, { copy, boardAsOf: board.asOf });
+  const ctx = { copy, boardAsOf: board.asOf };
+  const groups = mode === "trend" ? groupSignals(board.signals, configs, ctx) : [];
+  const flat: CardModel[] = mode === "trend" ? groups.flatMap((g) => g.cards) : orderByWeight(board.signals, configs, ctx);
   const total = board.signals.length;
 
   useEffect(() => {
     if (expanded && focusPending.current) {
       focusPending.current = false;
-      document.getElementById(`card-${firstHiddenId(groups)}`)?.focus();
+      document.getElementById(`card-${firstHiddenId(flat)}`)?.focus();
     }
   });
+
+  const cardEl = (card: CardModel): ReactNode => (
+    <div key={card.signal.id} className={!expanded && card.globalIndex >= copy.mobileInitial ? "max-sm:hidden" : undefined}>
+      <SignalCard card={card} copy={copy} />
+    </div>
+  );
+  const items: ReactNode[] =
+    mode === "trend"
+      ? groups.flatMap((g) => [
+          <h3
+            key={`h-${g.status}`}
+            className="col-span-full self-start justify-self-start border-2 border-ink bg-paper px-3 py-1 font-display text-xl tracking-wide uppercase"
+          >
+            {g.heading}
+          </h3>,
+          ...g.cards.map(cardEl),
+        ])
+      : flat.map(cardEl);
+  const toggle = (value: OrderMode, label: string) => {
+    const pressed = mode === value;
+    return (
+      <button
+        type="button"
+        data-testid={`order-${value}`}
+        aria-pressed={pressed}
+        aria-controls="evidence-groups"
+        disabled={!ready}
+        onClick={() => setMode(value)}
+        className={`${TOGGLE_BASE} ${pressed ? "bg-ink text-paper" : "bg-paper text-ink"}`}
+      >
+        {pressed && (
+          <span aria-hidden="true" className="mr-1.5">
+            {ledger.pressedGlyph}
+          </span>
+        )}
+        {label}
+      </button>
+    );
+  };
 
   return (
     <section id="evidence" aria-labelledby="evidence-title" className="flex flex-col gap-5">
@@ -35,24 +92,22 @@ export function Evidence({ board }: { board: Latest }) {
           {copy.staleGlyph} {copy.allStale}
         </p>
       )}
-      <div id="evidence-groups" className="flex flex-col gap-8">
-        {groups.map((g) => (
-          <section key={g.status} data-status={g.status} className="flex flex-col gap-4">
-            <h3 className="self-start border-2 border-ink bg-paper px-3 py-1 font-display text-xl tracking-wide uppercase">
-              {g.heading}
-            </h3>
-            <ul className="grid grid-cols-[repeat(auto-fill,minmax(270px,1fr))] gap-x-6 gap-y-8">
-              {g.cards.map((card) => (
-                <li
-                  key={card.signal.id}
-                  className={!expanded && card.globalIndex >= copy.mobileInitial ? "max-sm:hidden" : undefined}
-                >
-                  <SignalCard card={card} copy={copy} />
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
+      <div
+        data-testid="order-toggle"
+        role="group"
+        aria-label={ledger.orderLabel}
+        className="inline-flex self-start border-2 border-ink"
+      >
+        {toggle("weight", ledger.byWeight)}
+        {toggle("trend", ledger.byTrend)}
+      </div>
+      {mode === "weight" && <h3 className="sr-only">{ledger.byWeight}</h3>}
+      <div
+        id="evidence-groups"
+        data-order={mode}
+        className="grid grid-cols-[repeat(auto-fill,minmax(270px,1fr))] gap-x-6 gap-y-8"
+      >
+        {items}
       </div>
       {total > copy.mobileInitial && (
         <button
@@ -76,7 +131,6 @@ export function Evidence({ board }: { board: Latest }) {
   );
 }
 
-function firstHiddenId(groups: ReturnType<typeof groupSignals>): string | undefined {
-  const all = groups.flatMap((g) => g.cards);
+function firstHiddenId(all: readonly CardModel[]): string | undefined {
   return (all.find((c) => c.globalIndex >= copy.mobileInitial) ?? all[0])?.signal.id;
 }
