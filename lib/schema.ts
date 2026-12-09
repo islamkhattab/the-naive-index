@@ -265,3 +265,81 @@ export const ZoneConfig = z
   })
   .strict();
 export type ZoneConfig = z.infer<typeof ZoneConfig>;
+
+// ---- Engine input and config schemas (s1 HR-1, operator-approved 2026-12-09) ----
+
+export const Reading = z.object({
+  value: z.number(),
+  value20d: z.number().nullable(),
+  inputs: z.record(z.string(), z.number()).optional(),
+  inputs20d: z.record(z.string(), z.number()).nullable().optional(),
+  display: z.string(),
+  note: z.string(),
+  asOf: isoDate,
+  spark: z.array(z.number()).max(20),
+}).strict();
+export type Reading = z.infer<typeof Reading>;
+
+export const BoardInput = z.object({
+  now: isoDateTime,
+  nextRefresh: isoDateTime,
+  readings: z.partialRecord(SignalId, Reading.nullable()),
+  human: HumanReadings,
+  releases: z.object({ cpi: z.array(isoDateTime), jobs: z.array(isoDateTime) }).strict(),
+}).strict();
+export type BoardInput = z.infer<typeof BoardInput>;
+
+const OverrideFields = { setAt: isoDate, expiresAt: isoDateTime, note: z.string().max(120).optional() };
+export const OverridesConfig = z.object({
+  signals: z.partialRecord(SignalId, z.object({ score, ...OverrideFields }).strict()),
+  verdict: z.object({ label: z.string(), reason: z.string(), ...OverrideFields }).strict().nullable(),
+}).strict();
+export type OverridesConfig = z.infer<typeof OverridesConfig>;
+
+export const EventsConfig = z.object({
+  $comment: z.string().optional(),
+  source: httpsUrl,
+  verifiedAt: isoDate,
+  fomc: z.array(isoDateTime),
+  releaseTimeET: z.object({ cpi: z.string(), jobs: z.string() }).strict(),
+}).strict();
+export type EventsConfig = z.infer<typeof EventsConfig>;
+
+export const HolidaysConfig = z.object({
+  $comment: z.string().optional(),
+  source: httpsUrl,
+  expires: isoDate,
+  closed: z.array(isoDate),
+  earlyClose: z.array(isoDate),
+}).strict();
+export type HolidaysConfig = z.infer<typeof HolidaysConfig>;
+
+const EventCopy = z.object({ name: z.string(), tier: z.union([z.literal(1), z.literal(2)]), showTime: z.boolean(), note: z.string() }).strict();
+export const ScoringConfig = z.object({
+  eventWindowHours: z.number().positive(),
+  staleTradingDays: z.number().int().positive(),
+  lookbackTradingDays: z.number().int().positive(),
+  sparkLength: z.number().int().positive().max(20),
+  monthly: z.partialRecord(SignalId, z.enum(["cpi", "jobs"])),
+  events: z.object({ fomc: EventCopy, cpi: EventCopy, jobs: EventCopy }).strict(),
+  verdict: z.object({
+    thresholds: z.object({
+      euphoriaIndex: z.number().int(), confirmBullish: z.number().int(), leanBullish: z.number().int(),
+      moderateMargin: z.number().int(), bearBearish: z.number().int(), bearIndex: z.number().int(),
+    }).strict(),
+    labels: z.object({
+      euphoria: z.string(), confirmed: z.string(), leaning: z.string(),
+      moderate: z.string(), bear: z.string(), mixed: z.string(),
+    }).strict(),
+    reason: z.object({ withEvents: z.string(), noEvents: z.string() }).strict(),
+  }).strict(),
+  numberWords: z.array(z.string()).min(13),
+  human: z.object({
+    sourceName: z.string(),
+    trendNotes: z.object({ toward: z.string(), flat: z.string(), away: z.string() }).strict(),
+    missing: z.string(),
+  }).strict(),
+  missing: z.object({ display: z.string(), note: z.string() }).strict(),
+  noNextEvent: z.string(),
+}).strict();
+export type ScoringConfig = z.infer<typeof ScoringConfig>;
