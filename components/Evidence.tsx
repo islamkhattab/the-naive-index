@@ -8,7 +8,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { SignalCard } from "@/components/SignalCard";
 import { StampLegend } from "@/components/StampLegend";
-import { allStale, fill, groupSignals, orderByWeight, type CardModel } from "@/components/evidence-model";
+import { ORDER_MODES, allStale, fill, groupSignals, orderByWeight, type CardModel, type OrderMode } from "@/components/evidence-model";
 import { signals as configs } from "@/config/signals.config";
 import { site } from "@/config/site";
 import type { Latest } from "@/lib/schema";
@@ -20,10 +20,8 @@ const noopSubscribe = () => () => {};
 /** false in the server HTML and during hydration, true afterwards: the toggle is disabled until React is live. */
 const useHydrated = () => useSyncExternalStore(noopSubscribe, () => true, () => false);
 
-type OrderMode = "weight" | "trend";
-
 const TOGGLE_BASE =
-  "min-h-11 min-w-11 px-4 font-display text-lg tracking-wide uppercase disabled:cursor-default disabled:opacity-100";
+  "min-h-11 min-w-11 px-4 font-display text-lg tracking-wide uppercase disabled:cursor-default disabled:opacity-60";
 
 export function Evidence({ board }: { board: Latest }) {
   const [expanded, setExpanded] = useState(false);
@@ -43,7 +41,7 @@ export function Evidence({ board }: { board: Latest }) {
   });
 
   const cardEl = (card: CardModel): ReactNode => (
-    <div key={card.signal.id} className={!expanded && card.globalIndex >= copy.mobileInitial ? "max-sm:hidden" : undefined}>
+    <div key={card.signal.id} className={!expanded && card.weightRank >= copy.mobileInitial ? "max-sm:hidden" : undefined}>
       <SignalCard card={card} copy={copy} />
     </div>
   );
@@ -98,8 +96,7 @@ export function Evidence({ board }: { board: Latest }) {
         aria-label={ledger.orderLabel}
         className="inline-flex self-start border-2 border-ink"
       >
-        {toggle("weight", ledger.byWeight)}
-        {toggle("trend", ledger.byTrend)}
+        {ORDER_MODES.map((m) => toggle(m, m === "weight" ? ledger.byWeight : ledger.byTrend))}
       </div>
       {mode === "weight" && <h3 className="sr-only">{ledger.byWeight}</h3>}
       <div
@@ -132,5 +129,5 @@ export function Evidence({ board }: { board: Latest }) {
 }
 
 function firstHiddenId(all: readonly CardModel[]): string | undefined {
-  return (all.find((c) => c.globalIndex >= copy.mobileInitial) ?? all[0])?.signal.id;
+  return (all.find((c) => c.weightRank >= copy.mobileInitial) ?? all[0])?.signal.id;
 }

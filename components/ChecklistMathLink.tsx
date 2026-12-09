@@ -10,6 +10,7 @@ export function ChecklistMathLink() {
       data-testid="read-full-math"
       className="mt-1 inline-flex min-h-11 items-center font-display text-lg underline underline-offset-4"
       onClick={(e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return; // let the browser open a new tab or window
         const target = document.getElementById("math-title");
         if (!target) return; // fall back to the plain hash
         e.preventDefault();

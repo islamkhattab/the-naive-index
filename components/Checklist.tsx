@@ -35,10 +35,14 @@ function Row({ row }: { row: ChecklistRow }) {
         {row.summary}
       </p>
       <p data-cell="weight" className={`${CELL} font-mono text-sm font-bold max-sm:col-start-2 max-sm:row-start-3 max-sm:text-right`}>
+        <span className="sr-only">{copy.columns.weight}: </span>
         {row.weightLabel}
       </p>
       <div data-cell="value" className={`${CELL} flex flex-col font-mono text-sm max-sm:col-start-1 max-sm:row-start-3`}>
-        <span className="font-bold">{row.valueLabel}</span>
+        <span className="font-bold">
+          <span className="sr-only">{copy.columns.reading}: </span>
+          {row.valueLabel}
+        </span>
         {row.asOfLabel && <span>{row.asOfLabel}</span>}
         {row.stale && (
           <span data-cell="stale" className="font-bold">
@@ -53,6 +57,7 @@ function Row({ row }: { row: ChecklistRow }) {
         )}
       </div>
       <div data-cell="stamp" className="justify-self-end max-sm:col-start-2 max-sm:row-start-1 sm:justify-self-start">
+        <span className="sr-only">{copy.columns.stamp}: </span>
         <Stamp status={row.status} size="sm" />
       </div>
     </li>

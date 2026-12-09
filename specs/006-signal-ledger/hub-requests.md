@@ -87,3 +87,9 @@ No figures are copied from licensed sources (principle 2); `hySpread` names no I
 **Why**: once `OutroSection` renders the checklist it needs `board`; the two s2 render tests called it with no props and threw, so `npm run check` failed.
 
 **Change made on `s6-ledger`**: `createElement(OutroSection)` becomes `createElement(OutroSection, { board })` in the two places (the `board` from `dec8()` is already in scope). No assertion changed. Hub: keep this when merging, or apply the same two-line edit on `mvp`.
+
+## HR-6: `components/MobileTopBar.tsx` (s2 file), add `data-testid="mobile-top-bar"` (applied by s6, please ratify)
+
+**Why**: the "Read the full math" e2e measured `header` for the sticky bar, which is not the sticky element on mobile, so it always measured 0 (review TA1). The test needs the real bar.
+
+**Change made on `s6-ledger`**: one attribute on the root `<div>`. No class, markup or behaviour change. Hub: keep this when merging, or apply the same one-attribute edit on `mvp`.
