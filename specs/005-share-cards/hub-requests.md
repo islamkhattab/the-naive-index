@@ -30,3 +30,19 @@ s5 does not edit these files. The hub applies them on `mvp` (escalated paths go 
 **Why**: AS-3.1 says `"NEEDED < 4.50%"`, copied from the ReceiptCard design. The PRD §8 asks only for "needed". s5 renders the signal's config `bullIf` copy, upper-cased: `NEEDED UNDER 4.5%` (research R8, principle 3 and 9). Deriving a comparator and a two-decimal unit from band tables would be fragile and only work for band-scored signals.
 
 **Change**: in `specs/005-share-cards/spec.md` AS-3.1, replace `"NEEDED < 4.50%"` with `"NEEDED" followed by the signal's bullish-if copy (Dec 8: "NEEDED UNDER 4.5%")`. If the operator prefers the design's form, the alternative is a per-signal `needed` string in `config/signals.config.ts` (escalated, schema change in `lib/schema.ts`).
+
+## Status (builder, wave 2)
+
+- HR-2, HR-3, HR-4: applied on `mvp` (37f87eb), synced into this branch.
+- HR-1 (`prebuild`): still waiting for the operator. s5 runs `npm run cards` by hand before every build and e2e run. T034's prebuild wiring is left to the hub.
+
+## HR-5: `tests/e2e/hero.spec.ts`, the "share" test assumes no sheet exists (s2-owned test, blocks the full e2e gate)
+
+**Why**: the test "share" in `tests/e2e/hero.spec.ts` clicks the trigger and expects `#share-status` to read "Link copied" and the clipboard to hold `site.url`. That was the s2 fallback while no sheet was registered. Now that `ShareSheet` handles `naive:share-open`, the click opens the dialog instead (the s2 contract working as designed), so the test fails on both projects. s5 did not edit s2's test file.
+
+**Change** (suggested): replace the body after the size check with an open-the-sheet assertion, and keep the fallback covered by the existing "share is suppressed when a share sheet takes over" test plus a new one that stops the sheet from opening:
+```ts
+await trigger.click();
+await expect(page.locator("dialog#share-sheet")).toBeVisible();
+```
+The old clipboard path can be checked by `page.evaluate(() => document.querySelector("dialog#share-sheet")?.remove())` before the click, then asserting `#share-status` "Link copied" and `navigator.clipboard.readText()` equals `site.url`.

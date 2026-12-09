@@ -1,5 +1,4 @@
 /** What each card says (SC-002, AS-1.1, AS-3.1, AS-4.1) and the guardrails on every fixture (principle 7). */
-import { createElement } from "react";
 import { describe, expect, it } from "vitest";
 import { AgeWellCard } from "@/cards/AgeWellCard";
 import { OgCard } from "@/cards/OgCard";
