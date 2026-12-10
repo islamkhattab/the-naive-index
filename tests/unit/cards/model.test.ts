@@ -44,7 +44,7 @@ describe("share helpers (Dec 8)", () => {
     expect(etDate("2026-07-08T16:00:00-04:00")).toBe("2026-07-08");
   });
   it("shareText is the PRD text with no @", () => {
-    expect(shareText(dec8)).toBe("Today's market vibe: 45 — 47 Tabs Open. 2 bullish, 3 bearish. naiveindex.com");
+    expect(shareText(dec8)).toBe("Today's market vibe: 45 — 47 Tabs Open. 2 bullish, 3 bearish. the-naive-index.pages.dev");
     expect(shareText(longLabels)).not.toContain("@");
   });
   it("xIntentUrl carries only text", () => {

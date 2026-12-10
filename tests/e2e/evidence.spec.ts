@@ -372,6 +372,25 @@ test("never-read human signal renders 'Not read yet' as stale, with no link", as
   await expect(front.getByTestId("sparkline")).toHaveCount(0);
   await expect(front).toHaveCSS("background-color", "rgb(226, 217, 195)");
   await expect(front.getByRole("link")).toHaveCount(0);
+  const stamp = front.locator("[data-stamp=unread]");
+  await expect(stamp).toHaveText(site.evidence.unreadStamp);
+  await expect(front.locator("[data-stamp=neutral]")).toHaveCount(0);
+  await expect(stamp).toHaveCSS("border-top-style", "dashed");
+});
+
+test("a board with an unread human signal: no NEUTRAL stamp, own trend group, legend unchanged", async ({ page }) => {
+  const spy = fixture.signals.find((s) => s.id === "spy")!;
+  const signals = fixture.signals.map((s) =>
+    s.id === "spy"
+      ? ({ ...s, asOf: null, stale: true, score: null, status: "neutral", source: { ...spy.source, kind: "human", name: "Read by a human", url: "" as never, readAt: null, expiresAt: null } } as BoardSignal)
+      : s,
+  );
+  const board = { ...fixture, signals };
+  await renderVariant(page, createElement(Evidence, { board }), 390);
+  await expect(page.locator("#evidence [data-stamp=neutral]")).toHaveCount(0);
+  await expect(page.locator("#card-spy [data-stamp=unread]")).toHaveText(site.evidence.unreadStamp);
+  await expect(page.getByTestId("stamp-legend").locator("[data-stamp=unread], [data-stamp=neutral]")).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
 
 test("an empty board renders without Show all and without throwing", async ({ page }) => {

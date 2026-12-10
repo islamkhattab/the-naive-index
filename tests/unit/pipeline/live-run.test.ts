@@ -268,3 +268,36 @@ describe("unknownLiveArgument", () => {
     expect(unknownLiveArgument(["--live", "--oops"])).toBe("--oops");
   });
 });
+
+describe("runLive passes the static release schedule through (UAT review F5)", () => {
+  const stat = (cpi: string[], jobs: string[]) => ({
+    $comment: "test",
+    verifiedAt: "2026-12-10",
+    cpi: { source: "https://www.bls.gov/schedule/news_release/cpi.htm", dates: cpi },
+    jobs: { source: "https://www.bls.gov/schedule/news_release/empsit.htm", dates: jobs },
+  });
+
+  it("merges the configured static dates after FRED\u0027s last one, and the record says so", async () => {
+    const dir = tmp();
+    const r = await runLive(opts(dir, { config: { staticReleases: stat(["2027-02-17"], ["2027-02-19"]) } }));
+    const rel = JSON.parse(read(dir, "releases.json"));
+    expect(rel.cpi).toContain("2027-02-17T13:30:00Z");
+    expect(rel.jobs).toContain("2027-02-19T13:30:00Z");
+    expect(r.staticReleases?.used).toEqual(["cpi", "jobs"]);
+    // 2027-02-19 is ~72 days after NOW, so no near-end warning.
+    expect(r.staticReleases?.warnings).toEqual([]);
+  });
+
+  it("warns, and still succeeds, when the static schedule ends within 60 days", async () => {
+    const dir = tmp();
+    const r = await runLive(opts(dir, { config: { staticReleases: stat(["2027-01-20"], ["2027-01-22"]) } }));
+    expect(r.outcome).toBe("ok");
+    expect(r.staticReleases?.warnings).toHaveLength(2);
+    expect(r.staticReleases?.warnings[0]).toContain("cpi");
+  });
+
+  it("rejects a malformed static file as a fatal run", async () => {
+    const r = await runLive(opts(tmp(), { config: { staticReleases: { nope: 1 } } }));
+    expect(r.outcome).toBe("fatal");
+  });
+});

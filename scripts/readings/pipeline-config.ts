@@ -38,6 +38,7 @@ export const PipelineConfig = z
             limit: z.number().int().positive(),
             keepPastDays: z.number().int().min(0),
             keepFutureDays: z.number().int().min(0),
+            staticWarnDays: z.number().int().min(0),
           })
           .strict(),
       })

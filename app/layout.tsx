@@ -19,7 +19,7 @@ const mono = Space_Mono({ weight: "400", subsets: ["latin"], display: "swap", pr
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: site.name,
-  description: site.tagline,
+  description: site.metaDescription,
   ...shareMetadata, // slot owned by 005 (share cards)
 };
 

@@ -1,0 +1,38 @@
+{
+  "$comment": "BLS's published 2027 release schedule, used where FRED's release-dates API does not list future dates yet. Dates only (YYYY-MM-DD); the 08:30 ET time comes from config/events.2026-2027.json releaseTimeET. Merged with the fetched dates (union, de-duplicated) in scripts/readings/releases.ts. Delete this file's entries once FRED lists them.",
+  "verifiedAt": "2026-12-10",
+  "cpi": {
+    "source": "https://www.bls.gov/schedule/news_release/cpi.htm",
+    "dates": [
+      "2027-01-13",
+      "2027-02-11",
+      "2027-03-10",
+      "2027-04-13",
+      "2027-05-12",
+      "2027-06-10",
+      "2027-07-14",
+      "2027-08-11",
+      "2027-09-14",
+      "2027-10-14",
+      "2027-11-10",
+      "2027-12-10"
+    ]
+  },
+  "jobs": {
+    "source": "https://www.bls.gov/schedule/news_release/empsit.htm",
+    "dates": [
+      "2027-01-08",
+      "2027-02-05",
+      "2027-03-05",
+      "2027-04-02",
+      "2027-05-07",
+      "2027-06-04",
+      "2027-07-02",
+      "2027-08-06",
+      "2027-09-03",
+      "2027-10-08",
+      "2027-11-05",
+      "2027-12-03"
+    ]
+  }
+}

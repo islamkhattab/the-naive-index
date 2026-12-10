@@ -156,7 +156,10 @@ describe("release dates fail (US4-AS2)", () => {
     );
     expect(r.outcome).toBe("partial");
     expect(r.sources.find((s) => s.id === "release:cpi")?.status).toBe("failed");
-    expect(JSON.parse(read(dir, "releases.json")).cpi).toEqual(before.cpi);
+    // The cached list is kept as is; the static schedule only adds dates after its latest one.
+    const after: string[] = JSON.parse(read(dir, "releases.json")).cpi;
+    expect(after.slice(0, before.cpi.length)).toEqual(before.cpi);
+    expect(after.slice(before.cpi.length).every((at) => at > before.cpi.at(-1))).toBe(true);
     expect(board(dir).events.find((e) => e.id === "cpi")?.at).toBe("2026-12-10T13:30:00Z");
     expect(tile(dir, "yield10").value).toBe(5); // the market tiles refreshed
     expect(tile(dir, "breakeven10").value).toBe(2.3);

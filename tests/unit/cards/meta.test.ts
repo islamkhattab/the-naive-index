@@ -36,6 +36,12 @@ describe("shareMetadataFor (AS-1.2)", () => {
     expect(og.siteName).toBe(site.name);
     expect(og.type).toBe("website");
   });
+  it("uses metaDescription (at least 100 chars, for LinkedIn) for og and twitter, not the tagline", () => {
+    expect(site.metaDescription.length).toBeGreaterThanOrEqual(100);
+    expect(site.metaDescription).not.toBe(site.tagline);
+    expect((meta.openGraph as Record<string, unknown>).description).toBe(site.metaDescription);
+    expect((meta.twitter as Record<string, unknown>).description).toBe(site.metaDescription);
+  });
   it("builds the URL from site.url", () => {
     expect(JSON.stringify(meta)).toContain(site.url);
   });

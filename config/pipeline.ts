@@ -23,7 +23,7 @@ export const pipeline = {
       CPIAUCSL: { lookbackDays: 760, range: [100, 1000] }, // seasonally adjusted, as PRD §5 says
       PAYEMS: { lookbackDays: 400, range: [100_000, 250_000] }, // thousands of persons
     },
-    releases: { cpi: 10, jobs: 50, limit: 24, keepPastDays: 120, keepFutureDays: 400 },
+    releases: { cpi: 10, jobs: 50, limit: 24, keepPastDays: 120, keepFutureDays: 400, staticWarnDays: 60 },
   },
   schedule: { slotsET: ["09:30", "11:30", "13:30", "15:30", "16:30"], windowMinutes: 45 },
   readings: {
@@ -43,7 +43,7 @@ export const pipeline = {
     breakeven10: { decimals: 2, display: "{value}%", note: "20 days ago: {display20d}" },
     realYield: { decimals: 2, display: "{value}%", note: "20 days ago: {display20d}" },
     brent: { decimals: 2, display: "${value}", note: "20 days ago: {display20d}" },
-    jobs: { decimals: 0, display: "{signed}k/mo", note: "Next report {nextRelease}" },
+    jobs: { decimals: 0, display: "{signed}k/mo · 3-mo avg", note: "Next report {nextRelease}" },
   },
   freshness: { maxTradingDays: 2 },
 } satisfies PipelineConfig;

@@ -87,6 +87,13 @@ describe("checkSignalsConfig (FR-008)", () => {
   });
 });
 
+describe("watchFor copy stays evergreen (UAT 2026-12-10)", () => {
+  it("never names a calendar date, so it cannot go stale", () => {
+    const dated = /\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.? \d{1,2}\b/;
+    expect(signals.filter((s) => dated.test(s.watchFor)).map((s) => s.id)).toEqual([]);
+  });
+});
+
 describe("sample tuning (SC-003): config alone moves a score", () => {
   it("moving the yield10 5.0 edge to 5.1 scores 5.05 as 0 instead of −1", () => {
     const original = find(copy(), "yield10");

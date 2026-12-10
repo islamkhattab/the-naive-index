@@ -17,6 +17,13 @@
       "criteria": "6/6",
       "at": "2026-12-10T16:09:28.763Z",
       "station": "evaluator"
+    },
+    {
+      "branch": "s7-uat-fixes",
+      "sha": "491edf0f9cf5bcff941b615eb1f57f2335e8d81c",
+      "result": "merged",
+      "at": "2026-12-10T16:12:20.370Z",
+      "station": "merge-queue"
     }
   ]
 }

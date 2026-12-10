@@ -25,19 +25,22 @@ const SIZE = {
 
 export function Stamp({
   status,
+  unread = false,
   size = "md",
   className = "",
 }: {
   status: Status;
+  /** Never read: same dashed zone-3 look as Neutral, but the word says so. Not counted anywhere. */
+  unread?: boolean;
   size?: keyof typeof SIZE;
   className?: string;
 }) {
   return (
     <span
-      data-stamp={status}
-      className={`inline-block -rotate-6 font-display leading-tight tracking-wider whitespace-nowrap ${COLOR[status]} ${SIZE[size]} ${className}`}
+      data-stamp={unread ? "unread" : status}
+      className={`inline-block -rotate-6 font-display leading-tight tracking-wider whitespace-nowrap ${COLOR[unread ? "neutral" : status]} ${SIZE[size]} ${className}`}
     >
-      {site.evidence.statusWord[status]}
+      {unread ? site.evidence.unreadStamp : site.evidence.statusWord[status]}
     </span>
   );
 }

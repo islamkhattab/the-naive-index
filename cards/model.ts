@@ -8,6 +8,7 @@ import { site } from "@/config/site";
 import type { ColorToken } from "@/config/tokens";
 import { zones } from "@/config/zones";
 import { type Featured, NO_FEATURED_MESSAGE, pickFeaturedSignal } from "@/lib/featured";
+import { isUnread } from "@/lib/board";
 import { fill, formatEt, zoneById } from "@/lib/hero";
 import { nyDate } from "@/lib/calendar";
 import type { BoardSignal, Counts, Latest, SignalConfig, Status, ZoneId } from "@/lib/schema";
@@ -297,7 +298,7 @@ export type ReceiptModel = {
 };
 
 function receiptLine(signal: BoardSignal, config: SignalConfig): ReceiptLine {
-  const unread = signal.kind !== "event" && signal.score === null && signal.asOf === null;
+  const unread = isUnread(signal);
   const suffix: ReceiptLine["suffix"] = unread
     ? cards.copy.suffix.unread
     : signal.stale
@@ -309,7 +310,7 @@ function receiptLine(signal: BoardSignal, config: SignalConfig): ReceiptLine {
     label: clip(config.label, cards.maxLen.label),
     status: signal.status,
     mark: signal.status,
-    word: cards.copy.word[signal.status],
+    word: unread ? site.evidence.unreadStamp : cards.copy.word[signal.status],
     suffix,
   };
 }

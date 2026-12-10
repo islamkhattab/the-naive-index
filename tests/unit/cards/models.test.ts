@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ageWellModel, ogModel, receiptModel } from "@/cards/model";
 import { cards } from "@/config/cards";
+import { site } from "@/config/site";
 import type { Latest } from "@/lib/schema";
 import { configs, dec8, humanFeatured, longConfigs, longLabels, noFlip, staleBoard } from "./fixtures";
 
@@ -24,7 +25,7 @@ describe("ogModel", () => {
     expect(m.post.parodyLabel).toBe("Overheard on X · parody");
     expect(m.stamp).toBe("bearish");
     expect(m.pose).toBe("tabs-open");
-    expect(m.domain).toBe("naiveindex.com");
+    expect(m.domain).toBe("the-naive-index.pages.dev");
     expect(m.disclaimer).toContain("Not financial advice");
     expect(m.fredNotice).toContain("FRED");
   });
@@ -104,7 +105,10 @@ describe("receiptModel", () => {
     h.score = null;
     h.asOf = null;
     const r = receiptModel(b, configs);
-    expect(r.lines.find((l) => l.label === "HY credit spreads")!.suffix).toBe("not read yet");
+    const hy = r.lines.find((l) => l.label === "HY credit spreads")!;
+    expect(hy.suffix).toBe("not read yet");
+    expect(hy.word).toBe(site.evidence.unreadStamp);
+    expect(hy.word).not.toBe("NEUTRAL");
     const s = receiptModel(staleBoard, configs);
     expect(s.lines.find((l) => l.label === "10Y yield")!.suffix).toBe("(stale)");
   });

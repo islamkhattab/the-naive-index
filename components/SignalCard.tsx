@@ -29,7 +29,7 @@ export function SignalCard({ card, copy }: { card: CardModel; copy: EvidenceCopy
   const flipName = flipped ? flipLabel.replace(copy.flip, copy.flipBack) : flipLabel;
   const labelId = `label-${s.id}`;
   const backId = `back-${s.id}`;
-  const unread = card.asOfLabel === null;
+  const unread = card.unread;
   const stale = s.stale || unread;
   const src = s.source;
 
@@ -83,7 +83,7 @@ export function SignalCard({ card, copy }: { card: CardModel; copy: EvidenceCopy
             <h4 id={labelId} className="min-w-0 font-display text-lg leading-tight uppercase break-words">
               {c.label}
             </h4>
-            <Stamp status={s.status} size="sm" className="mt-1 shrink-0" />
+            <Stamp status={s.status} unread={card.unread} size="sm" className="mt-1 shrink-0" />
           </div>
 
           {variant === "human" ? (

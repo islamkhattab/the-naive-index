@@ -4,6 +4,7 @@
  */
 import { compareByWeight, fill, formatDate, type EvidenceCopy } from "@/components/evidence-model";
 import type { site } from "@/config/site";
+import { isUnread } from "@/lib/board";
 import { checkSignalsConfig } from "@/lib/score";
 import { SUMMARY_MAX, type Latest, type SignalConfig, type Status } from "@/lib/schema";
 
@@ -77,7 +78,7 @@ export function checklistModel(
       sourceName: signal.source.name,
       status: signal.status,
     };
-    if (signal.asOf === null) {
+    if (isUnread(signal) || signal.asOf === null) {
       return { ...base, valueLabel: evidenceCopy.notReadYet, unread: true, asOfLabel: null, stale: false };
     }
     if (signal.source.url === null) {

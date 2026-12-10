@@ -36,6 +36,14 @@ import type {
 import { isImproving, pendingEvents, statusFor, type CalendarEvent } from "@/lib/status";
 import { countStatuses, reasonFor, verdictFor } from "@/lib/verdict";
 
+/**
+ * The one definition of "unread": a never-read tile is left out of the index and the verdict counts, so no view
+ * may stamp it NEUTRAL. Event tiles keep their own behaviour (a date or "Date TBA"), so they are never unread.
+ */
+export function isUnread(signal: Pick<BoardSignal, "kind" | "asOf">): boolean {
+  return signal.kind !== "event" && signal.asOf === null;
+}
+
 /** Tuning that has no home in the shared `ScoringConfig` schema yet; values live in config/scoring.ts. */
 export type EngineTuning = {
   /** How many trading days before the 20-day target a saved board may be and still count for trend20d. */

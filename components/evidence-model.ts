@@ -3,6 +3,7 @@
  * The board's own timestamp is passed in wherever "now" is needed.
  */
 import type { site } from "@/config/site";
+import { isUnread } from "@/lib/board";
 import type { BoardSignal, Scoring, SignalConfig, Status } from "@/lib/schema";
 
 export type EvidenceCopy = typeof site.evidence;
@@ -23,6 +24,8 @@ export type CardModel = {
   weightRank: number;
   tiltDeg: number;
   weightLabel: string;
+  /** Never read and not an event: the stamp says "not read yet" instead of the status word. */
+  unread: boolean;
   asOfLabel: string | null; // null: never read
   countdown: string | null;
   readAtLabel: string | null;
@@ -30,7 +33,10 @@ export type CardModel = {
   threshold: number | null;
 };
 
-export type StatusGroup = { status: Status; heading: string; cards: CardModel[] };
+/** `unread: true` marks the trailing "Not read yet" group; its `status` is "neutral" only because the board says so. */
+export type StatusGroup = { status: Status; unread?: boolean; heading: string; cards: CardModel[] };
+
+export { isUnread };
 
 export function fill(template: string, vars: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (_m, k: string) => {
@@ -158,6 +164,7 @@ function toCard(s: BoardSignal, config: SignalConfig, globalIndex: number, weigh
     weightRank,
     tiltDeg: tiltFor(s.id, copy.tiltMaxDeg),
     weightLabel: weightLabel(s, config, copy),
+    unread: isUnread(s),
     asOfLabel: s.asOf ? formatDate(s.asOf) : null,
     countdown: variant === "event" && s.nextEventAt ? formatCountdown(boardAsOf, s.nextEventAt, copy.countdown) : null,
     readAtLabel: s.source.kind === "human" && s.source.readAt ? formatDateTimeET(s.source.readAt) : null,
@@ -202,7 +209,7 @@ export function groupSignals(
   let globalIndex = 0;
   for (const status of STATUS_ORDER) {
     const members = signals
-      .filter((s) => s.status === status)
+      .filter((s) => s.status === status && !isUnread(s))
       .map((s) => ({ s, config: configFor(s.id, configs) }))
       .sort((a, b) => order(a.s.id) - order(b.s.id));
     if (members.length === 0) continue;
@@ -210,6 +217,19 @@ export function groupSignals(
     groups.push({
       status,
       heading: fill(copy.groupHeading, { status: copy.statusName[status], count: cards.length }),
+      cards,
+    });
+  }
+  const unread = signals
+    .filter(isUnread)
+    .map((s) => ({ s, config: configFor(s.id, configs) }))
+    .sort((a, b) => order(a.s.id) - order(b.s.id));
+  if (unread.length > 0) {
+    const cards = unread.map(({ s, config }) => toCard(s, config, globalIndex++, rankOf.get(s.id)!, ctx));
+    groups.push({
+      status: "neutral",
+      unread: true,
+      heading: fill(copy.groupHeading, { status: copy.notReadYet, count: cards.length }),
       cards,
     });
   }

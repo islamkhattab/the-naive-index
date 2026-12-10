@@ -11,7 +11,7 @@ describe("jobsReading", () => {
     // Changes ... 70, 60, 50 (thousands): (50 + 60 + 70) / 3 = 60
     expect(r.value).toBe(60);
     expect(r.asOf).toBe("2026-10-01");
-    expect(r.display).toBe("+60k/mo");
+    expect(r.display).toBe("+60k/mo · 3-mo avg");
     expect(r.note).toBe("Next report Dec 10, 8:30am");
   });
 
@@ -26,7 +26,7 @@ describe("jobsReading", () => {
     const r = jobsReading(obs, ctx);
     // Changes 10, -5, -15, -12: (-5 - 15 - 12) / 3 = -10.67, so -11
     expect(r.value).toBe(-11);
-    expect(r.display).toBe("−11k/mo");
+    expect(r.display).toBe("−11k/mo · 3-mo avg");
   });
 
   it("fails with fewer than 4 observations", () => {
