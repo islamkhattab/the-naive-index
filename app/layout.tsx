@@ -20,6 +20,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: site.name,
   description: site.metaDescription,
+  alternates: { canonical: "/" },
   ...shareMetadata, // slot owned by 005 (share cards)
 };
 
