@@ -1,0 +1,14 @@
+{
+  "stream": "s7",
+  "events": [
+    {
+      "round": "1",
+      "sha": "02728a2",
+      "verdict": "PASS",
+      "criteria": "8/8",
+      "needs_human": "lighthouse-performance",
+      "at": "2026-12-10T16:03:02.269Z",
+      "station": "evaluator"
+    }
+  ]
+}
