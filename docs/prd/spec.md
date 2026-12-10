@@ -246,7 +246,7 @@ All three are rendered at build time with Satori/`@vercel/og` from `latest.json`
 | **Daily receipt** | 1080×1080 | Yellow background, "Today's market, itemized": every signal as a line item (▲ BULL / ↗ IMPROVING / … PENDING / ▼ BEAR), counts, **TOTAL VIBE = index**, zone, "No refunds. Not financial advice." Cashier: "Some Guy on X" | Instagram / LinkedIn square |
 
 - The **Share today's vibe** button opens a sheet with all three cards: download, copy link, post to X (with prefilled text), and post to LinkedIn.
-- Prefilled post text: `Today's market vibe: 45 — 47 Tabs Open. 2 bullish, 3 bearish. naiveindex.com`
+- Prefilled post text: `Today's market vibe: 45 — 47 Tabs Open. 2 bullish, 3 bearish. the-naive-index.pages.dev`
 
 ---
 
@@ -260,7 +260,7 @@ All three are rendered at build time with Satori/`@vercel/og` from `latest.json`
 | Data | `data/latest.json`, `data/history.json` on the `data` branch |
 | Scheduler | GitHub Actions cron (public repo, free) |
 | Hosting | **Cloudflare Pages** (free); DNS already on Cloudflare |
-| Domain | Cloudflare Registrar, at cost (~$10/yr `.com`). Candidates: `naiveindex.com`, `thenaiveindex.com` |
+| Domain | None. The site stays on the free Cloudflare Pages address `the-naive-index.pages.dev` (operator decision, 2026-12-10). |
 | Analytics | Cloudflare Web Analytics (free, no cookies) |
 
 Repo layout:
