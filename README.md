@@ -21,6 +21,76 @@ Everyone online has a "the market will rip when…" theory. This is a one-page c
 
 All thresholds, weights, copy and posts live in [`config/`](config/). The math in [`lib/`](lib/) is pure and tested, including a permanent Dec 8 golden fixture: index 45, "Leaning bull-moderate, not confirmed".
 
+## Architecture
+
+Everything runs on free tiers: GitHub Actions does the work, the `data` branch is the database, and Cloudflare Pages serves static files. There is no server.
+
+```mermaid
+flowchart LR
+  subgraph Sources["Sources"]
+    FRED[("FRED API<br/>8 series + CPI/jobs release dates")]
+    HUMAN["Human chart readings<br/>(manual run: spy, aiTrade, hySpread)"]
+  end
+
+  subgraph Repo["GitHub repo"]
+    CONFIG["config/<br/>signals, bands, weights, zones,<br/>events, copy, release schedule"]
+    DATA[("data branch<br/>latest · history · human<br/>readings · releases")]
+  end
+
+  subgraph Job["GitHub Actions: refresh (production env, main only)"]
+    FETCH["scripts/fetch.ts<br/>timeouts, retry, key redacted"]
+    ENGINE["lib/ engine (pure)<br/>score → status → index → verdict"]
+    CARDS["render share cards<br/>(Satori → PNG)"]
+    BUILD["next build<br/>static export"]
+  end
+
+  CF["Cloudflare Pages<br/>the-naive-index.pages.dev"]
+  VISITORS(["Visitors<br/>X / LinkedIn previews"])
+
+  FRED --> FETCH
+  HUMAN --> DATA
+  DATA -->|"last good values"| FETCH
+  FETCH --> ENGINE
+  CONFIG --> ENGINE
+  ENGINE -->|"latest.json"| CARDS --> BUILD
+  BUILD -->|"1. deploy"| CF
+  ENGINE -.->|"2. commit, only after the deploy works"| DATA
+  CF --> VISITORS
+```
+
+### One refresh run
+
+The cron fires every 30 minutes on weekdays, but a run only does work in one of five ET slots (9:30, 11:30, 13:30, 15:30, and 16:30 after the close). A failed source never blanks the board: it keeps its last value, goes stale, and the run exits red.
+
+```mermaid
+flowchart TD
+  T(["cron / manual run / push to main"]) --> G{"In a slot that<br/>hasn't run yet?"}
+  G -->|no| SKIP(["skip: keep the current board"])
+  G -->|yes| F["Fetch FRED"]
+  F --> OK{"Every source OK?"}
+  OK -->|yes| S["Score with lib/ + config/"]
+  OK -->|"no"| KEEP["Keep that tile's last value,<br/>mark it stale"] --> S
+  S --> FR{"Board fresh?<br/>(≤ 2 US trading days)"}
+  FR -->|no| STOP(["stop: never deploy stale data"])
+  FR -->|yes| B["Render cards → build → secret scan"]
+  B --> D["Deploy to Cloudflare Pages"]
+  D --> C["Commit data branch"]
+  C --> E{"Did a source fail?"}
+  E -->|yes| RED(["exit non-zero:<br/>site serves the rest"])
+  E -->|no| GREEN(["done"])
+```
+
+### From readings to the needle
+
+```mermaid
+flowchart LR
+  V["Each signal's value<br/>(+ as-of date)"] --> BAND["Band table<br/>score −2 … +2"]
+  BAND --> ST["Stamp, first match wins:<br/>Pending → Bullish → Bearish<br/>→ Improving → Neutral"]
+  BAND --> AVG["Weighted average<br/>never-read signals left out,<br/>other weights rescaled"]
+  AVG --> IDX["Index 0–100"] --> ZONE["Zone<br/>Phone Face-Down … Posting Rockets"]
+  ST --> CNT["Stamp counts"] --> VER["Verdict<br/>first matching rule"]
+```
+
 ## Stack
 
 - Next.js static export (no server, no database), Tailwind, zod, hand-drawn SVG for the gauge and the mascot.
