@@ -14,7 +14,7 @@ export function shareMetadataFor(b: Latest): Metadata {
   // Absolute URL on purpose: metadataBase is ignored for it, so the ?v= cache-buster stays verbatim.
   const url = `${site.url}${og.href}`;
   const title = site.name;
-  const description = site.tagline;
+  const description = site.metaDescription;
   return {
     openGraph: {
       type: "website",

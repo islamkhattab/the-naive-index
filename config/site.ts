@@ -5,6 +5,9 @@ export const site = {
   url: "https://the-naive-index.pages.dev",
   domainLabel: "the-naive-index.pages.dev",
   tagline: "I read every hot take on X so you don't have to. Hopefully they were right.",
+  /** Page, Open Graph and Twitter description (LinkedIn wants at least 100 characters). The header keeps `tagline`. */
+  metaDescription:
+    "Parody market hot takes pinned next to real FRED data, stamped bull or bear, and rolled into one 0–100 Patience-o-Meter. Not financial advice.",
   taglineHighlight: "Hopefully they were right.",
   intro:
     "Everyone online has a \"the market will rip when…\" theory. I pinned the ones I kept seeing to this board, then checked each one against real data, every 2 hours. One needle tells you if stocks look bearish or bullish for the next quarter. Most days it barely moves. That's the point.",
@@ -102,6 +105,8 @@ export const site = {
     heading: "The evidence",
     legendSuffix: "= what it means for stocks",
     statusWord: { bullish: "BULLISH", improving: "IMPROVING", pending: "PENDING", bearish: "BEARISH", neutral: "NEUTRAL" },
+    /** Stamp for a never-read tile (score null, left out of the index and the counts). Replaces NEUTRAL there. */
+    unreadStamp: "NOT READ YET",
     statusName: { bullish: "Bullish", improving: "Improving", pending: "Pending", bearish: "Bearish", neutral: "Neutral" },
     groupHeading: "{status} · {count}",
     bullIf: "▲ BULLISH IF",
