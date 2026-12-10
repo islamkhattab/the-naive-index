@@ -6,7 +6,7 @@ import { BoardInput } from "@/lib/schema";
 import type { RawSeries } from "@/scripts/fetch";
 import { parseReleaseDates } from "@/scripts/readings/observations";
 import { nextReleaseText } from "@/scripts/readings/compute";
-import { parseStaticReleases, releasesOrCache, toReleaseInstants } from "@/scripts/readings/releases";
+import { parseStaticReleases, releasesOrCache, staticScheduleWarnings, toReleaseInstants } from "@/scripts/readings/releases";
 import { engineConfig } from "./helpers";
 
 const NOW = "2026-12-09T14:37:00Z";
@@ -69,6 +69,71 @@ describe("static release schedule (UAT: FRED lists no future CPI dates yet)", ()
     expect(releases.jobs.filter((at) => at > NOW_UAT)[0]).toBe("2027-01-08T13:30:00Z");
     expect(nextReleaseText(releases, NOW_UAT).cpi).toContain("Jan 13");
     expect(cpiTile(releases)).toMatchObject({ at: "2027-01-13T13:30:00Z", tier: 1 });
+  });
+
+  it("F4 DST: a static CPI date on 2027-04-13 is 12:30Z (EDT), January is 13:30Z (EST)", () => {
+    const { releases } = releasesOrCache(
+      { cpi: raw("release:cpi", pastOnly), jobs: raw("release:jobs", pastOnly) },
+      { cpi: [], jobs: [] },
+      timeET,
+      NOW_UAT,
+      cfg,
+      staticDates,
+    );
+    expect(releases.cpi).toContain("2027-04-13T12:30:00Z");
+    expect(releases.cpi).toContain("2027-01-13T13:30:00Z");
+  });
+
+  it("F1: static dates only fill after the latest FRED date, so a rescheduled release never sits beside a stale one", () => {
+    // BLS said 2027-03-10; FRED has moved it to 03-11. Nothing static may appear on or before 03-11.
+    const { releases, staticUsed } = releasesOrCache(
+      { cpi: raw("release:cpi", [...pastOnly, "2027-03-11"]), jobs: raw("release:jobs", pastOnly) },
+      { cpi: [], jobs: [] },
+      timeET,
+      NOW_UAT,
+      cfg,
+      staticDates,
+    );
+    expect(releases.cpi).toContain("2027-03-11T13:30:00Z");
+    expect(releases.cpi).not.toContain("2027-03-10T13:30:00Z");
+    expect(releases.cpi).not.toContain("2027-01-13T13:30:00Z");
+    expect(releases.cpi.filter((at) => at > "2027-03-11T13:30:00Z")[0]).toBe("2027-04-13T12:30:00Z");
+    expect(staticUsed).toEqual(["cpi", "jobs"]);
+  });
+
+  it("F1 on the cache path: the latest cached date wins the same way", () => {
+    const { releases } = releasesOrCache(
+      { cpi: raw("release:cpi", null), jobs: raw("release:jobs", null) },
+      { cpi: ["2026-12-10T13:30:00Z", "2027-03-11T13:30:00Z"], jobs: [] },
+      timeET,
+      NOW_UAT,
+      cfg,
+      staticDates,
+    );
+    expect(releases.cpi).not.toContain("2027-03-10T13:30:00Z");
+    expect(releases.cpi).toContain("2027-03-11T13:30:00Z");
+    expect(releases.cpi.filter((at) => at > "2027-03-11T13:30:00Z")[0]).toBe("2027-04-13T12:30:00Z");
+  });
+
+  it("F2: staticUsed is empty when FRED already covers every static date", () => {
+    const { staticUsed } = releasesOrCache(
+      { cpi: raw("release:cpi", ["2028-01-01"]), jobs: raw("release:jobs", ["2028-01-01"]) },
+      { cpi: [], jobs: [] },
+      timeET,
+      "2027-12-20T16:00:00Z",
+      cfg,
+      staticDates,
+    );
+    expect(staticUsed).toEqual([]);
+  });
+
+  it("F2: warns, without failing, when a kind has under 60 days of static schedule left", () => {
+    expect(staticScheduleWarnings(staticDates, NOW_UAT, 60)).toEqual([]);
+    const w = staticScheduleWarnings(staticDates, "2027-10-20T16:00:00Z", 60);
+    expect(w).toHaveLength(2);
+    expect(w[0]).toMatch(/cpi.*2027-12-10.*config\/releases\.2027\.json/);
+    expect(w[1]).toMatch(/jobs.*2027-12-03/);
+    expect(staticScheduleWarnings(staticDates, "2027-10-20T16:00:00Z", 30)).toEqual([]);
   });
 
   it("also applies when the fetch failed and the cache has only past dates", () => {
