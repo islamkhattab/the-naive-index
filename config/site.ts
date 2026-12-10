@@ -50,8 +50,8 @@ export const site = {
     heading: "Who pinned all this?",
     photoCaption: "the culprit",
     photoAlt: "Islam, the culprit",
-    /** "/culprit.jpg" once the owner supplies it (s2 HR-07); null renders the cartoon placeholder. */
-    photo: null as string | null,
+    /** The owner's photo (s2 HR-07), 400×400 JPEG; null renders the cartoon placeholder. */
+    photo: "/culprit.jpg" as string | null,
     body: [
       "I'm Islam, a software architect and a self-confessed naive investor. Finance posts kept giving me whiplash, so I turned the ones I kept seeing into a checklist and wired it to real data.",
       "Built in a weekend with Claude Code. The receipts and the math are open source.",

@@ -119,10 +119,16 @@ describe("Outro, Zones and Footer, US3", () => {
     expect(out.match(/aria-current="true"/g)).toHaveLength(1);
     expect(out.match(new RegExp(site.zonesCard.current, "g"))).toHaveLength(1);
   });
-  it("renders the placeholder when there is no photo, with no alt text", () => {
+  it("renders the owner's photo with alt text, or the decorative placeholder when there is none", () => {
     const out = renderToStaticMarkup(createElement(Outro));
-    expect(out).not.toContain("<img");
-    expect(out).toContain('aria-hidden="true"');
+    if (site.outro.photo) {
+      expect(out).toContain("<img");
+      expect(out).toContain(`alt="${esc(site.outro.photoAlt)}"`);
+      expect(out).toContain(site.outro.photo);
+    } else {
+      expect(out).not.toContain("<img");
+      expect(out).toContain('aria-hidden="true"');
+    }
     expect(out).toContain(site.outro.photoCaption);
     expect(out).toContain(esc(site.outro.signoff));
   });
