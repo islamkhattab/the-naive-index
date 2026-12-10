@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://the-naive-index.pages.dev/sitemap.xml
