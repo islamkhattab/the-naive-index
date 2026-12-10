@@ -24,19 +24,30 @@ function Row({ row }: { row: ChecklistRow }) {
       data-id={row.id}
       data-stale={row.stale}
       data-unread={row.unread}
-      className={`grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 border-b-2 border-dashed border-ink px-3 py-2 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,2fr)_auto_minmax(0,1.5fr)_auto] sm:items-center sm:gap-x-4 ${
+      className={`grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 border-b-2 border-dashed border-ink px-3 py-2 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,2fr)_auto_auto_minmax(0,1.5fr)_auto] sm:items-center sm:gap-x-4 ${
         row.stale ? "bg-zone-3" : ""
       }`}
     >
       <p data-cell="label" className={`${CELL} font-display text-lg leading-tight uppercase max-sm:col-start-1 max-sm:row-start-1`}>
         {row.label}
       </p>
-      <p data-cell="summary" className={`${CELL} text-sm max-sm:col-span-2 max-sm:row-start-2`}>
+      <p data-cell="summary" className={`${CELL} text-sm max-sm:col-start-1 max-sm:row-start-2`}>
         {row.summary}
       </p>
       <p data-cell="weight" className={`${CELL} font-mono text-sm font-bold max-sm:col-start-2 max-sm:row-start-3 max-sm:text-right`}>
         <span className="sr-only">{copy.columns.weight}: </span>
         {row.weightLabel}
+      </p>
+      <p data-cell="score" className={`${CELL} font-mono text-sm font-bold max-sm:col-start-2 max-sm:row-start-2 max-sm:text-right`}>
+        <span className="sr-only">{copy.columns.score}: </span>
+        {row.scored ? (
+          row.scoreLabel
+        ) : (
+          <>
+            <span aria-hidden="true">{row.scoreLabel}</span>
+            <span className="sr-only">{row.scoreSrLabel}</span>
+          </>
+        )}
       </p>
       <div data-cell="value" className={`${CELL} flex flex-col font-mono text-sm max-sm:col-start-1 max-sm:row-start-3`}>
         <span className="font-bold">
@@ -75,11 +86,12 @@ export function Checklist({ board }: { board: Latest }) {
         <span aria-hidden="true" className="absolute -top-2 left-1/2 size-4 -translate-x-1/2 rounded-full border-2 border-ink bg-pin" />
         <div
           aria-hidden="true"
-          className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,2fr)_auto_minmax(0,1.5fr)_auto] gap-x-4 border-y-2 border-ink px-3 py-1 font-display text-sm uppercase max-sm:hidden"
+          className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,2fr)_auto_auto_minmax(0,1.5fr)_auto] gap-x-4 border-y-2 border-ink px-3 py-1 font-display text-sm uppercase max-sm:hidden"
         >
           <span>{copy.columns.signal}</span>
           <span />
           <span>{copy.columns.weight}</span>
+          <span>{copy.columns.score}</span>
           <span>{copy.columns.reading}</span>
           <span>{copy.columns.stamp}</span>
         </div>
@@ -88,6 +100,9 @@ export function Checklist({ board }: { board: Latest }) {
             <Row key={row.id} row={row} />
           ))}
         </ol>
+        <p data-testid="checklist-sum" className="border-t-2 border-ink px-3 py-2 font-mono text-sm break-words">
+          {model.sumLine}
+        </p>
         <div data-testid="checklist-total" className="flex flex-col gap-1 border-t-4 border-double border-ink px-3 py-3">
           <p className="flex justify-between gap-3 font-display text-xl uppercase">
             <span>{copy.totalLabel}</span>

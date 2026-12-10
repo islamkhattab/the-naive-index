@@ -83,7 +83,13 @@ export const site = {
     byTrend: "By trend",
     pressedGlyph: "✓",
     heading: "The whole checklist",
-    columns: { signal: "Signal", weight: "Weight", reading: "Reading", stamp: "Stamp" },
+    columns: { signal: "Signal", weight: "Weight", score: "Score", reading: "Reading", stamp: "Stamp" },
+    /** Shown in the Score column for context, event and never-read rows (left out of the sum). */
+    scoreNone: "—",
+    scoreContextLabel: "not scored, context only",
+    scoreUnreadLabel: "not scored, not read yet",
+    /** {avg} is Σ score × weight ÷ Σ weight to 2 decimals; {index} is the 0–100 index. Built from the board and config weights. */
+    sumLine: "Σ score × weight ÷ Σ weight = {avg} → ({avg} + 2) ÷ 4 × 100 = {index}",
     weight: "{pct}%",
     contextOnly: "context only",
     stale: "STALE",
