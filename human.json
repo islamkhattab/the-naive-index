@@ -1,5 +1,12 @@
 {
-  "spy": null,
+  "spy": {
+    "signal": "spy",
+    "score": 0,
+    "trend": "toward",
+    "note": "Higher lows 687 -> 695 -> 715 since Nov 20, but price is sitting on the 50-wk avg (~726), not clearly above.",
+    "link": "https://finance.yahoo.com/quote/SPY/chart/",
+    "readAt": "2026-12-10T16:29:00Z"
+  },
   "aiTrade": null,
   "hySpread": null
 }

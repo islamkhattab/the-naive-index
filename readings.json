@@ -27,7 +27,7 @@
       "yoyPrev2": 3.3
     },
     "display": "3.7%",
-    "note": "Next print Date TBA",
+    "note": "Next print Jan 13, 8:30am",
     "asOf": "2026-11-01",
     "spark": [
       3.5,
@@ -96,8 +96,8 @@
   "jobs": {
     "value": 47,
     "value20d": 111,
-    "display": "+47k/mo",
-    "note": "Next report Date TBA",
+    "display": "+47k/mo · 3-mo avg",
+    "note": "Next report Jan 8, 8:30am",
     "asOf": "2026-11-01",
     "spark": [
       28,
