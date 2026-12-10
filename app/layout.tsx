@@ -21,6 +21,7 @@ export const metadata: Metadata = {
   title: site.name,
   description: site.metaDescription,
   alternates: { canonical: "/" },
+  verification: { google: site.googleSiteVerification },
   ...shareMetadata, // slot owned by 005 (share cards)
 };
 
