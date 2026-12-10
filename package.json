@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "npm run cards",
     "build": "next build",
     "start": "node scripts/serve-out.mjs",
     "lint": "eslint",
