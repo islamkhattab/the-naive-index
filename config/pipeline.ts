@@ -43,7 +43,7 @@ export const pipeline = {
     breakeven10: { decimals: 2, display: "{value}%", note: "20 days ago: {display20d}" },
     realYield: { decimals: 2, display: "{value}%", note: "20 days ago: {display20d}" },
     brent: { decimals: 2, display: "${value}", note: "20 days ago: {display20d}" },
-    jobs: { decimals: 0, display: "{signed}k/mo", note: "Next report {nextRelease}" },
+    jobs: { decimals: 0, display: "{signed}k/mo · 3-mo avg", note: "Next report {nextRelease}" },
   },
   freshness: { maxTradingDays: 2 },
 } satisfies PipelineConfig;
