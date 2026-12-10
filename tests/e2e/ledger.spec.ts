@@ -217,7 +217,7 @@ test.describe("US2 checklist", () => {
     for (const id of CHECKLIST_ORDER) {
       const row = page.locator(`[data-testid=checklist-row][data-id=${id}]`);
       const s = fixture.signals.find((x) => x.id === id)!;
-      for (const cell of ["label", "summary", "weight", "value", "stamp"]) await expect(row.locator(`[data-cell=${cell}]`)).toHaveCount(1);
+      for (const cell of ["label", "summary", "weight", "score", "value", "stamp"]) await expect(row.locator(`[data-cell=${cell}]`)).toHaveCount(1);
       await expect(row.locator("[data-stamp]")).toHaveText(site.evidence.statusWord[s.status]);
       await expect(row.locator("[data-cell=value]")).toContainText(s.display);
       const link = row.locator("[data-cell=value] a");
@@ -229,6 +229,24 @@ test.describe("US2 checklist", () => {
     }
     await expect(page.locator("[data-testid=checklist-row][data-id=jobs] [data-cell=weight]")).toHaveText(`${ledger.columns.weight}: ${ledger.contextOnly}`);
     await expect(page.locator("[data-testid=checklist-row][data-id=cpi] [data-cell=value]")).toContainText("as of Oct 1");
+  });
+
+  test("score column and the one-line sum (s8)", async ({ page }) => {
+    const MINUS = "\u2212";
+    const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `${MINUS}${-n}` : "0");
+    for (const id of CHECKLIST_ORDER) {
+      const s = fixture.signals.find((x) => x.id === id)!;
+      const cell = page.locator(`[data-testid=checklist-row][data-id=${id}] [data-cell=score]`);
+      if (s.kind === "scored" && s.score !== null) await expect(cell).toHaveText(`${ledger.columns.score}: ${signed(s.score)}`);
+    }
+    await expect(page.locator("[data-testid=checklist-row][data-id=spy] [data-cell=score]")).toContainText("+1");
+    await expect(page.locator("[data-testid=checklist-row][data-id=cpi] [data-cell=score]")).toContainText(`${MINUS}1`);
+    const jobs = page.locator("[data-testid=checklist-row][data-id=jobs] [data-cell=score]");
+    await expect(jobs).toContainText(ledger.scoreContextLabel);
+    await expect(jobs.locator("[aria-hidden=true]")).toHaveText(ledger.scoreNone);
+    await expect(jobs).toHaveText(`${ledger.columns.score}: ${ledger.scoreNone}${ledger.scoreContextLabel}`);
+    const sum = page.getByTestId("checklist-sum");
+    await expect(sum).toHaveText(`\u03a3 score \u00d7 weight \u00f7 \u03a3 weight = ${MINUS}0.20 \u2192 (${MINUS}0.20 + 2) \u00f7 4 \u00d7 100 = ${fixture.index}`);
   });
 
   test("total reads 100% and there is no never-read note (US2-2)", async ({ page }) => {
@@ -247,6 +265,12 @@ test.describe("US2 checklist", () => {
         const value = (await row.locator("[data-cell=value]").boundingBox())!;
         expect(Math.abs(label.y - stamp.y)).toBeLessThanOrEqual(width < 640 ? 8 : 20);
         if (width < 640) expect(value.y).toBeGreaterThan(label.y + label.height - 1);
+        const score = (await row.locator("[data-cell=score]").boundingBox())!;
+        const summary = (await row.locator("[data-cell=summary]").boundingBox())!;
+        if (width < 640) {
+          expect(Math.abs(score.y - summary.y)).toBeLessThanOrEqual(8); // score rides the second line
+          expect(score.y).toBeGreaterThan(label.y + label.height - 1);
+        }
       }
     }
   });

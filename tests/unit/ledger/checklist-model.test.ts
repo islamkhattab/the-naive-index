@@ -132,3 +132,54 @@ describe("checklistModel guards (review round 1)", () => {
     expect(r.stale).toBe(false);
   });
 });
+
+describe("checklistModel score column and sum line (s8)", () => {
+  const unreadVariant = () => {
+    let b = board;
+    for (const id of ["spy", "aiTrade"]) {
+      const src = b.signals.find((s) => s.id === id)!.source;
+      b = {
+        ...b,
+        signals: b.signals.map((s) =>
+          s.id === id
+            ? ({ ...s, asOf: null, score: null, status: "neutral", source: { ...src, url: null, readAt: null, expiresAt: null } } as BoardSignal)
+            : s,
+        ),
+      };
+    }
+    return b;
+  };
+  it("shows each score signed with a real minus, and a dash for context", () => {
+    const m = checklistModel(board, configs, ctx);
+    const by = Object.fromEntries(m.rows.map((r) => [r.id, r]));
+    expect(by.spy.scoreLabel).toBe("+1");
+    expect(by.cpi.scoreLabel).toBe("\u22121");
+    expect(by.brent.scoreLabel).toBe("0");
+    expect(by.jobs.scoreLabel).toBe(site.ledger.scoreNone);
+    expect(by.jobs.scoreSrLabel).toBe(site.ledger.scoreContextLabel);
+  });
+  it("shows a dash and an accessible label for a never-read row", () => {
+    const r = checklistModel(unreadVariant(), configs, ctx).rows.find((x) => x.id === "spy")!;
+    expect(r.scoreLabel).toBe(site.ledger.scoreNone);
+    expect(r.scoreSrLabel).toBe(site.ledger.scoreUnreadLabel);
+  });
+  it("the Dec 8 sum line ends at board.index (45)", () => {
+    const m = checklistModel(board, configs, ctx);
+    expect(board.index).toBe(45);
+    expect(m.sumLine).toBe("\u03a3 score \u00d7 weight \u00f7 \u03a3 weight = \u22120.20 \u2192 (\u22120.20 + 2) \u00f7 4 \u00d7 100 = 45");
+    expect(m.sumLine.endsWith(` = ${board.index}`)).toBe(true);
+  });
+  it("with unread signals the denominator is the scored weights and the line still lands on the index", () => {
+    const b = unreadVariant();
+    const m = checklistModel(b, configs, ctx);
+    // hand check: sum score*w = -25, scored weights = 75 -> -0.33 -> (1.6667/4)*100 = 41.67 -> 42
+    expect(m.sumLine).toContain("\u22120.33");
+    expect(m.sumLine.endsWith(" = 42")).toBe(true);
+  });
+  it("a positive average has no sign and a zero average never reads minus zero", () => {
+    const up = checklistModel(withSignal("cpi", { score: 2 } as Partial<BoardSignal>), configs, ctx);
+    expect(up.sumLine).toContain("= 0.25 \u2192 (0.25 + 2)");
+    const flat = checklistModel(withSignal("brent", { score: 2 } as Partial<BoardSignal>), configs, ctx);
+    expect(flat.sumLine).toContain("= 0.00 \u2192 (0.00 + 2)");
+  });
+});

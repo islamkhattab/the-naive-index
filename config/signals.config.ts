@@ -78,7 +78,7 @@ export const signals = [
     bullIf: "under 4.5%",
     bearIf: "over 5.0%",
     why: "Higher yields make stocks look expensive next to safe bonds.",
-    watchFor: "A clean break back under 4.75%. Holding over 5% keeps pressure on.",
+    watchFor: "A break back under 4.5% turns this bullish. Over 5% keeps pressure on.",
     weightBp: 1000,
     source: FRED("DGS10"),
     affectedBy: [],
