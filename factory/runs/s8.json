@@ -1,0 +1,13 @@
+{
+  "stream": "s8",
+  "events": [
+    {
+      "round": "1",
+      "sha": "8de9349",
+      "verdict": "PASS",
+      "criteria": "4/4",
+      "at": "2026-12-10T16:52:57.050Z",
+      "station": "evaluator"
+    }
+  ]
+}
