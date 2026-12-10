@@ -1,7 +1,7 @@
 {
-  "asOf": "2026-12-10T16:33:00Z",
+  "asOf": "2026-12-10T16:34:00Z",
   "nextRefresh": "2026-12-10T18:30:00Z",
-  "index": 43,
+  "index": 45,
   "delta1d": null,
   "trend20d": null,
   "zone": "tabs-open",
@@ -9,7 +9,7 @@
     "quarter": "2027Q1",
     "label": "Mixed: hold, small buys",
     "counts": {
-      "bullish": 1,
+      "bullish": 2,
       "improving": 1,
       "pending": 0,
       "bearish": 4,
@@ -229,19 +229,19 @@
       "id": "hySpread",
       "kind": "scored",
       "value": null,
-      "display": "Not read yet",
-      "note": "",
-      "score": null,
-      "status": "neutral",
-      "stale": true,
-      "asOf": null,
+      "display": "Still tight and calm, but edged slightly wider over the past week; no sign of a blowout.",
+      "note": "Trend: away from bullish",
+      "score": 1,
+      "status": "bullish",
+      "stale": false,
+      "asOf": "2026-12-10",
       "spark": null,
       "source": {
         "kind": "human",
         "name": "Read by a human",
-        "url": null,
-        "readAt": null,
-        "expiresAt": null
+        "url": "https://fred.stlouisfed.org/series/BAMLH0A0HYM2",
+        "readAt": "2026-12-10T16:34:00Z",
+        "expiresAt": "2026-12-17T16:34:00Z"
       },
       "override": null,
       "nextEventAt": null
@@ -311,9 +311,9 @@
     }
   ],
   "lastFlip": {
-    "signalId": "aiTrade",
+    "signalId": "hySpread",
     "from": "neutral",
-    "to": "bearish",
+    "to": "bullish",
     "at": "2026-12-10"
   }
 }

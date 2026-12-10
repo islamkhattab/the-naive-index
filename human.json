@@ -15,5 +15,12 @@
     "link": "https://finance.yahoo.com/quote/NVDA/chart/",
     "readAt": "2026-12-10T16:33:00Z"
   },
-  "hySpread": null
+  "hySpread": {
+    "signal": "hySpread",
+    "score": 1,
+    "trend": "away",
+    "note": "Still tight and calm, but edged slightly wider over the past week; no sign of a blowout.",
+    "link": "https://fred.stlouisfed.org/series/BAMLH0A0HYM2",
+    "readAt": "2026-12-10T16:34:00Z"
+  }
 }
