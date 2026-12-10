@@ -2,6 +2,7 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { site } from "@/config/site";
 
 const URL_DAY = "https://the-naive-index.pages.dev/?d=2026-12-08";
 const TEXT = "Today's market vibe: 45 — 47 Tabs Open. 2 bullish, 3 bearish. the-naive-index.pages.dev";
@@ -164,4 +165,9 @@ test("the head carries the Open Graph and Twitter tags", async ({ page }) => {
   expect(await content('property="og:image:alt"')).toBe("Patience-o-Meter 45, 47 Tabs Open, 2 bullish, 3 bearish");
   expect(await content('name="twitter:card"')).toBe("summary_large_image");
   expect(await content('name="twitter:image"')).toBe(img);
+  for (const sel of ['name="description"', 'property="og:description"', 'name="twitter:description"']) {
+    const d = await content(sel);
+    expect(d, sel).toBe(site.metaDescription);
+    expect(d!.length, sel).toBeGreaterThanOrEqual(100);
+  }
 });

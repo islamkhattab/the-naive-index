@@ -58,7 +58,7 @@ function Row({ row }: { row: ChecklistRow }) {
       </div>
       <div data-cell="stamp" className="justify-self-end max-sm:col-start-2 max-sm:row-start-1 sm:justify-self-start">
         <span className="sr-only">{copy.columns.stamp}: </span>
-        <Stamp status={row.status} size="sm" />
+        <Stamp status={row.status} unread={row.unread} size="sm" />
       </div>
     </li>
   );

@@ -49,7 +49,7 @@ export function Evidence({ board }: { board: Latest }) {
     mode === "trend"
       ? groups.flatMap((g) => [
           <h3
-            key={`h-${g.status}`}
+            key={`h-${g.status}${g.unread ? "-unread" : ""}`}
             className="col-span-full self-start justify-self-start border-2 border-ink bg-paper px-3 py-1 font-display text-xl tracking-wide uppercase"
           >
             {g.heading}

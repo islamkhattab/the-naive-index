@@ -83,7 +83,7 @@ export function SignalCard({ card, copy }: { card: CardModel; copy: EvidenceCopy
             <h4 id={labelId} className="min-w-0 font-display text-lg leading-tight uppercase break-words">
               {c.label}
             </h4>
-            <Stamp status={s.status} size="sm" className="mt-1 shrink-0" />
+            <Stamp status={s.status} unread={card.unread} size="sm" className="mt-1 shrink-0" />
           </div>
 
           {variant === "human" ? (

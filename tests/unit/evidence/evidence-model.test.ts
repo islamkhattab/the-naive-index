@@ -13,6 +13,8 @@ import {
   formatDate,
   formatDateTimeET,
   groupSignals,
+  isUnread,
+  orderByWeight,
   tiltFor,
   weightLabel,
 } from "@/components/evidence-model";
@@ -167,6 +169,45 @@ describe("allStale", () => {
   });
   it("counts a never-read signal (asOf null) as stale", () => {
     expect(allStale([{ ...sig("jobs"), asOf: null, stale: false }])).toBe(true);
+  });
+});
+
+describe("unread tiles are not Neutral (UAT 2026-12-10)", () => {
+  const unreadSpy = {
+    ...sig("spy"),
+    asOf: null,
+    stale: true,
+    score: null,
+    status: "neutral" as const,
+    source: { kind: "human" as const, name: "Read by a human", url: "", readAt: null, expiresAt: null },
+  };
+  const ctx = { copy, boardAsOf: board.asOf };
+  const withUnread = board.signals.map((s) => (s.id === "spy" ? unreadSpy : s));
+
+  it("isUnread is true for a never-read scored or context tile, false for a read one", () => {
+    expect(isUnread(unreadSpy)).toBe(true);
+    expect(isUnread(sig("spy"))).toBe(false);
+  });
+  it("event tiles keep their behaviour even with no asOf", () => {
+    const event = board.signals.find((s) => s.kind === "event");
+    if (event) expect(isUnread({ ...event, asOf: null })).toBe(false);
+  });
+  it("the card flags unread, in weight order", () => {
+    const byWeight = orderByWeight(withUnread, configs, ctx);
+    expect(byWeight.filter((c) => c.unread).map((c) => c.signal.id)).toEqual(["spy"]);
+  });
+  it("trend grouping puts unread cards in their own 'Not read yet' group, never in Neutral", () => {
+    const groups = groupSignals(withUnread, configs, ctx);
+    const unread = groups.filter((g) => g.unread);
+    expect(unread).toHaveLength(1);
+    expect(unread[0].heading).toBe("Not read yet · 1");
+    expect(unread[0].cards.map((c) => c.signal.id)).toEqual(["spy"]);
+    expect(groups.find((g) => g.status === "neutral" && !g.unread)).toBeUndefined();
+    expect(groups[groups.length - 1].unread).toBe(true);
+  });
+  it("the stamp word for an unread tile comes from config and is not NEUTRAL", () => {
+    expect(copy.unreadStamp).toBe("NOT READ YET");
+    expect(copy.unreadStamp).not.toBe(copy.statusWord.neutral);
   });
 });
 

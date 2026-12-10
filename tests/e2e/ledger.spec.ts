@@ -295,7 +295,7 @@ test.describe("US2 checklist variants", () => {
     expect(res.violations).toEqual([]);
   });
 
-  test("a never-read row: not read yet, no link, Neutral stamp, and the note", async ({ page }) => {
+  test("a never-read row: not read yet, no link, a NOT READ YET stamp (not Neutral), and the note", async ({ page }) => {
     const src = fixture.signals.find((s) => s.id === "spy")!.source;
     const board = boardWith("spy", {
       asOf: null,
@@ -307,7 +307,8 @@ test.describe("US2 checklist variants", () => {
     await expect(row).toHaveAttribute("data-unread", "true");
     await expect(row.locator("[data-cell=value]")).toContainText(site.evidence.notReadYet);
     await expect(row.locator("a")).toHaveCount(0);
-    await expect(row.locator("[data-stamp=neutral]")).toHaveText("NEUTRAL");
+    await expect(row.locator("[data-stamp=unread]")).toHaveText(site.evidence.unreadStamp);
+    await expect(row.locator("[data-stamp=neutral]")).toHaveCount(0);
     await expect(page.getByTestId("never-read-note")).toContainText(ledger.neverReadNote);
   });
 });
