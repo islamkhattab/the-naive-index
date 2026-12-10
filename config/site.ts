@@ -3,7 +3,7 @@ export const site = {
   name: "The Naive Index",
   /** Public URL; the Cloudflare Pages URL until a domain is bought (operator gate). */
   url: "https://the-naive-index.pages.dev",
-  domainLabel: "naiveindex.com",
+  domainLabel: "the-naive-index.pages.dev",
   tagline: "I read every hot take on X so you don't have to. Hopefully they were right.",
   taglineHighlight: "Hopefully they were right.",
   intro:

@@ -24,7 +24,7 @@ describe("ogModel", () => {
     expect(m.post.parodyLabel).toBe("Overheard on X · parody");
     expect(m.stamp).toBe("bearish");
     expect(m.pose).toBe("tabs-open");
-    expect(m.domain).toBe("naiveindex.com");
+    expect(m.domain).toBe("the-naive-index.pages.dev");
     expect(m.disclaimer).toContain("Not financial advice");
     expect(m.fredNotice).toContain("FRED");
   });
