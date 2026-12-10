@@ -109,6 +109,20 @@ npm run build && npm start   # the static site from out/
 npm run data -- --fixture    # rebuild data/latest.json from the stored fixture
 ```
 
+## Operating it
+
+One-time setup on GitHub and Cloudflare (all free tiers):
+
+1. **Secrets:** Settings → Environments → `production`, with deployment branches limited to `main`. Add `FRED_API_KEY`, `CLOUDFLARE_API_TOKEN` (Account → Cloudflare Pages → Edit, nothing else) and `CLOUDFLARE_ACCOUNT_ID`. They never go in the repo.
+2. **Pages project:** `npx wrangler pages project create the-naive-index --production-branch=main` (direct upload; the workflow deploys `out/`).
+3. **Protect the `data` branch:** Settings → Rules → Rulesets → New ruleset → New branch ruleset.
+   - Name `data-branch`, enforcement **Active**.
+   - Target branches → Add target → Include by pattern → `data`.
+   - Turn on **Restrict deletions** and **Block force pushes**. The refresh job only adds commits, so these never get in its way.
+   - Leave off anything that needs a pull request or status checks: the bot pushes directly.
+   - Optional, stricter: **Restrict updates** with **GitHub Actions** in the bypass list, so only the workflow can write. Only add it if GitHub Actions is offered as a bypass actor; otherwise the refresh job's push is rejected.
+4. **Human readings:** Actions → refresh → Run workflow on `main`, pick the signal, score (−2…+2), trend, a one-line note and the chart link. One run at a time. Readings go stale after 2 trading days.
+
 ## How it's built
 
 The requirements are in [`docs/prd/spec.md`](docs/prd/spec.md), and the binding rules are in [`.specify/memory/constitution.md`](.specify/memory/constitution.md). Each feature is a spec under [`specs/`](specs/). The specs were built by Claude Code agents in a small "software factory": a planner, a test-first builder, a read-only evaluator, parallel reviewers, and a merge queue that re-runs every check. See [`docs/factory/`](docs/factory/) and the ledger in [`factory/board.md`](factory/board.md).
