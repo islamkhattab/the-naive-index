@@ -61,7 +61,8 @@ export function releasesOrCache(
     const fresh = r.status === "ok" && r.dates !== undefined;
     if (!fresh) failed.push(r.id);
     const known = fresh ? [...new Set(r.dates!.map((d) => etToUtc(d, releaseTimeET[kind])))] : [...cache[kind]];
-    const latest = known.reduce((max, at) => Math.max(max, Date.parse(at)), -Infinity);
+    // Only dates inside the window count: an odd far-future date must not hide the whole static schedule.
+    const latest = inWindow(known, now, window).reduce((max, at) => Math.max(max, Date.parse(at)), -Infinity);
     const filler = [...new Set(staticDates[kind].map((d) => etToUtc(d, releaseTimeET[kind])))].filter((at) => Date.parse(at) > latest);
     const out = inWindow([...known, ...filler], now, window);
     if (filler.some((at) => out.includes(at))) staticUsed.push(kind);

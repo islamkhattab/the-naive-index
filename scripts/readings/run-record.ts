@@ -18,6 +18,8 @@ export type RunRecord = {
   fallback: SignalId[];
   staleSignals: SignalId[];
   human: HumanReadId | null;
+  /** Which release kinds used BLS static dates, and warnings that the static schedule is about to run out. Set by live runs that got that far. */
+  staticReleases?: { used: Array<"cpi" | "jobs">; warnings: string[] };
   /** Skipped runs only: why the gate said no. */
   reason?: string;
   /** Fatal runs only: the redacted reason. */
@@ -39,6 +41,7 @@ export function buildRunRecord(input: RunRecordInput): RunRecord {
     staleSignals: board ? board.signals.filter((s) => s.stale).map((s) => s.id) : [],
     human: rest.human,
   };
+  if (rest.staticReleases !== undefined) record.staticReleases = rest.staticReleases;
   if (reason !== undefined) record.reason = reason;
   if (error !== undefined) record.error = redact(error);
   return record;
@@ -60,6 +63,12 @@ export function toStepSummary(record: RunRecord): string {
     `- Signals on a fallback reading: ${record.fallback.join(", ") || "none"}`,
     `- Signals marked stale: ${record.staleSignals.join(", ") || "none"}`,
     `- Human reading: ${record.human ?? "none"}`,
+    ...(record.staticReleases
+      ? [
+          `- Static release dates used for: ${record.staticReleases.used.join(", ") || "none"}`,
+          ...record.staticReleases.warnings.map((w) => `- Warning: ${w}`),
+        ]
+      : []),
     ...(record.reason ? [`- Skipped: ${record.reason}`] : []),
     ...(record.error ? [`- Error: ${record.error}`] : []),
     "",

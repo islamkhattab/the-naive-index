@@ -74,3 +74,21 @@ describe("exitCodeOf", () => {
     expect(exitCodeOf("fatal")).toBe(1);
   });
 });
+
+describe("static release schedule in the run record (UAT review F2)", () => {
+  it("adds nothing when the run did not report it", () => {
+    expect(buildRunRecord(base)).not.toHaveProperty("staticReleases");
+  });
+  it("lists the kinds that used static dates and the warnings, in the step summary", () => {
+    const r = buildRunRecord({ ...base, staticReleases: { used: ["cpi"], warnings: ["static release schedule for cpi ends 2027-12-10"] } });
+    expect(r.staticReleases).toEqual({ used: ["cpi"], warnings: ["static release schedule for cpi ends 2027-12-10"] });
+    const md = toStepSummary(r);
+    expect(md).toContain("- Static release dates used for: cpi");
+    expect(md).toContain("- Warning: static release schedule for cpi ends 2027-12-10");
+  });
+  it("says none when no kind needed the static schedule", () => {
+    const md = toStepSummary(buildRunRecord({ ...base, staticReleases: { used: [], warnings: [] } }));
+    expect(md).toContain("- Static release dates used for: none");
+    expect(md).not.toContain("Warning");
+  });
+});
