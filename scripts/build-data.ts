@@ -11,6 +11,7 @@ import { join } from "node:path";
 import { ZodError } from "zod";
 import events from "@/config/events.2026-2027.json";
 import holidays from "@/config/holidays.json";
+import staticReleases from "@/config/releases.2027.json";
 import overridesConfig from "@/config/overrides.json";
 import { pipeline as pipelineConfig } from "@/config/pipeline";
 import { engineTuning, scoring } from "@/config/scoring";
@@ -36,7 +37,7 @@ import { computeReadings, nextReleaseText } from "@/scripts/readings/compute";
 import { checkFresh } from "@/scripts/readings/freshness";
 import { mergeHuman, toHumanReading } from "@/scripts/readings/human-input";
 import { PipelineConfig, checkPipelineConfig } from "@/scripts/readings/pipeline-config";
-import { releasesOrCache } from "@/scripts/readings/releases";
+import { parseStaticReleases, releasesOrCache } from "@/scripts/readings/releases";
 import { buildRunRecord, exitCodeOf, toStepSummary, type RunRecord, type SourceStatus } from "@/scripts/readings/run-record";
 import { readDataDir, upsertHistory, writeDataDir } from "@/scripts/readings/store";
 import { nextSlot, shouldRun } from "@/scripts/schedule";
@@ -125,7 +126,7 @@ export type LiveOptions = {
   /** Test seams. */
   sleep?: (ms: number) => Promise<void>;
   clock?: () => string;
-  config?: { holidays?: unknown; events?: unknown; pipeline?: unknown; overrides?: unknown };
+  config?: { holidays?: unknown; events?: unknown; pipeline?: unknown; overrides?: unknown; staticReleases?: unknown };
 };
 
 const wallClock = () => new Date().toISOString().replace(/\.\d+Z$/, "Z");
@@ -210,7 +211,7 @@ export async function runLive(opts: LiveOptions): Promise<RunRecord> {
     // 4. Fetch, compute, score.
     const raw = await fetchAll({ apiKey, fetchImpl: opts.fetchImpl, failSources: opts.failSources, now: at, sleep: opts.sleep, cfg: pipe.fred });
     known = Object.values(raw).map((r) => (r.status === "failed" ? { id: r.id, status: "failed", error: r.error } : { id: r.id, status: "ok" }));
-    const rel = releasesOrCache({ cpi: raw["release:cpi"], jobs: raw["release:jobs"] }, data.releases, eventsCfg.releaseTimeET, at, pipe.fred.releases);
+    const rel = releasesOrCache({ cpi: raw["release:cpi"], jobs: raw["release:jobs"] }, data.releases, eventsCfg.releaseTimeET, at, pipe.fred.releases, parseStaticReleases(opts.config?.staticReleases ?? staticReleases));
     const computed = computeReadings(
       raw,
       data.readings,

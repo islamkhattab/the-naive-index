@@ -5,7 +5,8 @@ import { buildBoard } from "@/lib/board";
 import { BoardInput } from "@/lib/schema";
 import type { RawSeries } from "@/scripts/fetch";
 import { parseReleaseDates } from "@/scripts/readings/observations";
-import { releasesOrCache, toReleaseInstants } from "@/scripts/readings/releases";
+import { nextReleaseText } from "@/scripts/readings/compute";
+import { parseStaticReleases, releasesOrCache, toReleaseInstants } from "@/scripts/readings/releases";
 import { engineConfig } from "./helpers";
 
 const NOW = "2026-12-09T14:37:00Z";
@@ -28,6 +29,83 @@ describe("toReleaseInstants", () => {
     expect(out).toEqual(["2026-10-15T12:30:00Z", "2026-11-13T13:30:00Z", "2026-12-10T13:30:00Z", "2027-01-13T13:30:00Z"]);
     // 2025-01-15 is too old and 2028-06-14 is too far ahead
   });
+});
+
+describe("static release schedule (UAT: FRED lists no future CPI dates yet)", () => {
+  const NOW_UAT = "2026-12-10T16:00:00Z";
+  const timeET = { cpi: "08:30", jobs: "08:30" };
+  const pastOnly = ["2026-10-15", "2026-11-13", "2026-12-10"];
+  const staticDates = parseStaticReleases(JSON.parse(readFileSync("config/releases.2027.json", "utf8")));
+
+  it("the shipped file validates: 12 ascending dates per kind, a verifiedAt and https sources", () => {
+    for (const kind of ["cpi", "jobs"] as const) {
+      expect(staticDates[kind]).toHaveLength(12);
+      expect([...staticDates[kind]].sort()).toEqual(staticDates[kind]);
+    }
+    expect(staticDates.cpi[0]).toBe("2027-01-13");
+    expect(staticDates.jobs[0]).toBe("2027-01-08");
+  });
+
+  it("rejects a malformed file", () => {
+    const ok = JSON.parse(readFileSync("config/releases.2027.json", "utf8"));
+    expect(() => parseStaticReleases({ ...ok, cpi: { ...ok.cpi, dates: ["2027-1-13"] } })).toThrow();
+    expect(() => parseStaticReleases({ ...ok, verifiedAt: "yesterday" })).toThrow();
+    expect(() => parseStaticReleases({ ...ok, cpi: { ...ok.cpi, source: "not a url" } })).toThrow();
+    expect(() => parseStaticReleases({ ...ok, extra: 1 })).toThrow();
+  });
+
+  it("with only past FRED dates the next CPI is 2027-01-13T13:30Z (EST), and the CPI tile is dated", () => {
+    const { releases, failed } = releasesOrCache(
+      { cpi: raw("release:cpi", pastOnly), jobs: raw("release:jobs", pastOnly) },
+      { cpi: [], jobs: [] },
+      timeET,
+      NOW_UAT,
+      cfg,
+      staticDates,
+    );
+    expect(failed).toEqual([]);
+    expect(releases.cpi).toContain("2027-01-13T13:30:00Z");
+    expect(releases.cpi.filter((at) => at > NOW_UAT)[0]).toBe("2027-01-13T13:30:00Z");
+    expect(releases.jobs.filter((at) => at > NOW_UAT)[0]).toBe("2027-01-08T13:30:00Z");
+    expect(nextReleaseText(releases, NOW_UAT).cpi).toContain("Jan 13");
+    expect(cpiTile(releases)).toMatchObject({ at: "2027-01-13T13:30:00Z", tier: 1 });
+  });
+
+  it("also applies when the fetch failed and the cache has only past dates", () => {
+    const { releases, failed } = releasesOrCache(
+      { cpi: raw("release:cpi", null), jobs: raw("release:jobs", null) },
+      { cpi: ["2026-11-13T13:30:00Z", "2026-12-10T13:30:00Z"], jobs: ["2026-12-04T13:30:00Z"] },
+      timeET,
+      NOW_UAT,
+      cfg,
+      staticDates,
+    );
+    expect(failed).toEqual(["release:cpi", "release:jobs"]);
+    expect(releases.cpi.filter((at) => at > NOW_UAT)[0]).toBe("2027-01-13T13:30:00Z");
+    expect(releases.cpi).toContain("2026-12-10T13:30:00Z");
+    expect(cpiTile(releases)).toMatchObject({ at: "2027-01-13T13:30:00Z" });
+  });
+
+  it("de-duplicates dates FRED already lists and keeps the existing window", () => {
+    const { releases } = releasesOrCache(
+      { cpi: raw("release:cpi", ["2027-01-13", "2030-01-01"]), jobs: raw("release:jobs", ["2027-01-08"]) },
+      { cpi: [], jobs: [] },
+      timeET,
+      NOW_UAT,
+      cfg,
+      staticDates,
+    );
+    expect(releases.cpi.filter((at) => at === "2027-01-13T13:30:00Z")).toHaveLength(1);
+    expect(releases.cpi).not.toContain("2030-01-01T13:30:00Z");
+    expect(releases.cpi.every((at) => Date.parse(at) <= Date.parse(NOW_UAT) + cfg.keepFutureDays * 86_400_000)).toBe(true);
+    expect(releases.cpi).toEqual([...releases.cpi].sort());
+  });
+
+  function cpiTile(releases: { cpi: string[]; jobs: string[] }) {
+    const fixture = JSON.parse(readFileSync("data/fixtures/dec8/readings.json", "utf8"));
+    const input = BoardInput.parse({ ...fixture, now: NOW_UAT, nextRefresh: "2026-12-10T16:30:00Z", releases, human: { spy: null, aiTrade: null, hySpread: null } });
+    return buildBoard(input, [], engineConfig()).events.find((e) => e.id === "cpi");
+  }
 });
 
 describe("releasesOrCache", () => {
