@@ -12,6 +12,7 @@ name: refresh
 
 on:
   schedule:
+    # :07 and :37 past each hour, 13:00-22:59 UTC, Mon-Fri; the job gates itself to the five ET slots.
     - cron: "7,37 13-22 * * 1-5"
   workflow_dispatch:
     inputs:
