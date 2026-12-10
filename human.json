@@ -7,6 +7,13 @@
     "link": "https://finance.yahoo.com/quote/SPY/chart/",
     "readAt": "2026-12-10T16:29:00Z"
   },
-  "aiTrade": null,
+  "aiTrade": {
+    "signal": "aiTrade",
+    "score": -1,
+    "trend": "flat",
+    "note": "AI leaders avg -8.5% vs SPY -3.4% over 20d; NVDA, TSM, MSFT down 14-21%; most 15%+ off highs.",
+    "link": "https://finance.yahoo.com/quote/NVDA/chart/",
+    "readAt": "2026-12-10T16:33:00Z"
+  },
   "hySpread": null
 }

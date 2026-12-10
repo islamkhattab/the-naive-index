@@ -1,7 +1,7 @@
 {
-  "asOf": "2026-12-10T16:29:00Z",
-  "nextRefresh": "2026-12-10T16:30:00Z",
-  "index": 46,
+  "asOf": "2026-12-10T16:33:00Z",
+  "nextRefresh": "2026-12-10T18:30:00Z",
+  "index": 43,
   "delta1d": null,
   "trend20d": null,
   "zone": "tabs-open",
@@ -12,7 +12,7 @@
       "bullish": 1,
       "improving": 1,
       "pending": 0,
-      "bearish": 3,
+      "bearish": 4,
       "neutral": 3
     },
     "reason": "Confirms at 3–4 bullish; no big event in the next 48h.",
@@ -208,19 +208,19 @@
       "id": "aiTrade",
       "kind": "scored",
       "value": null,
-      "display": "Not read yet",
-      "note": "",
-      "score": null,
-      "status": "neutral",
-      "stale": true,
-      "asOf": null,
+      "display": "AI leaders avg -8.5% vs SPY -3.4% over 20d; NVDA, TSM, MSFT down 14-21%; most 15%+ off highs.",
+      "note": "Trend: flat",
+      "score": -1,
+      "status": "bearish",
+      "stale": false,
+      "asOf": "2026-12-10",
       "spark": null,
       "source": {
         "kind": "human",
         "name": "Read by a human",
-        "url": null,
-        "readAt": null,
-        "expiresAt": null
+        "url": "https://finance.yahoo.com/quote/NVDA/chart/",
+        "readAt": "2026-12-10T16:33:00Z",
+        "expiresAt": "2026-12-17T16:33:00Z"
       },
       "override": null,
       "nextEventAt": null
@@ -311,9 +311,9 @@
     }
   ],
   "lastFlip": {
-    "signalId": "spy",
+    "signalId": "aiTrade",
     "from": "neutral",
-    "to": "improving",
+    "to": "bearish",
     "at": "2026-12-10"
   }
 }
