@@ -1,8 +1,12 @@
 # The Naive Index
 
 [![Build](https://github.com/islamkhattab/the-naive-index/actions/workflows/ci.yml/badge.svg)](https://github.com/islamkhattab/the-naive-index/actions/workflows/ci.yml)
-![Deploy](https://img.shields.io/badge/deploy-pending-lightgrey)
-<!-- Deploy badge: replace with the Cloudflare Pages status once the project is connected (spec 004). -->
+[![Refresh](https://github.com/islamkhattab/the-naive-index/actions/workflows/refresh.yml/badge.svg)](https://github.com/islamkhattab/the-naive-index/actions/workflows/refresh.yml)
+[![Live](https://img.shields.io/badge/live-the--naive--index.pages.dev-orange)](https://the-naive-index.pages.dev)
+
+**Live: [the-naive-index.pages.dev](https://the-naive-index.pages.dev)**, refreshed every 2 hours on US trading days.
+
+[![The Naive Index: the corkboard with the Patience-o-Meter, the verdict sticky note and the mascot](docs/screenshot.png)](https://the-naive-index.pages.dev)
 
 Everyone online has a "the market will rip when…" theory. This is a one-page corkboard that pins the ones I kept seeing next to what the data actually says, stamps each one, and rolls them into a single 0–100 needle: the **Patience-o-Meter™**.
 
