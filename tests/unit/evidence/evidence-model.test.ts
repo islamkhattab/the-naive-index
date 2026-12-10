@@ -189,8 +189,11 @@ describe("unread tiles are not Neutral (UAT 2026-12-10)", () => {
     expect(isUnread(sig("spy"))).toBe(false);
   });
   it("event tiles keep their behaviour even with no asOf", () => {
-    const event = board.signals.find((s) => s.kind === "event");
-    if (event) expect(isUnread({ ...event, asOf: null })).toBe(false);
+    const event = board.signals.find((s) => s.kind === "event")!;
+    expect(event).toBeDefined();
+    expect(isUnread({ ...event, asOf: null })).toBe(false);
+    const card = orderByWeight([{ ...event, asOf: null }], configs, ctx)[0];
+    expect(card.unread).toBe(false);
   });
   it("the card flags unread, in weight order", () => {
     const byWeight = orderByWeight(withUnread, configs, ctx);

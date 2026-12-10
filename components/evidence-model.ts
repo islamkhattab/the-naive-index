@@ -3,6 +3,7 @@
  * The board's own timestamp is passed in wherever "now" is needed.
  */
 import type { site } from "@/config/site";
+import { isUnread } from "@/lib/board";
 import type { BoardSignal, Scoring, SignalConfig, Status } from "@/lib/schema";
 
 export type EvidenceCopy = typeof site.evidence;
@@ -35,13 +36,7 @@ export type CardModel = {
 /** `unread: true` marks the trailing "Not read yet" group; its `status` is "neutral" only because the board says so. */
 export type StatusGroup = { status: Status; unread?: boolean; heading: string; cards: CardModel[] };
 
-/**
- * A never-read tile is left out of the index and the verdict counts, so it must not wear a NEUTRAL stamp.
- * Event tiles keep their own behaviour (a date or "Date TBA"), so they are never "unread" here.
- */
-export function isUnread(signal: BoardSignal): boolean {
-  return signal.kind !== "event" && signal.asOf === null;
-}
+export { isUnread };
 
 export function fill(template: string, vars: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (_m, k: string) => {
