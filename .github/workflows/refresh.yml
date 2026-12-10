@@ -73,6 +73,9 @@ jobs:
   refresh:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    # The three secrets live in the "production" environment, which only main may use
+    # (Settings → Environments → production → Deployment branches: main).
+    environment: production
     env:
       PAGES_PROJECT: the-naive-index
     steps:
