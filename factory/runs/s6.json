@@ -1,0 +1,12 @@
+{
+  "stream": "s6",
+  "events": [
+    {
+      "branch": "s6-ledger",
+      "sha": "372110efbabd026b735813338bed749793dcec6b",
+      "result": "merged",
+      "at": "2026-12-10T13:35:51.569Z",
+      "station": "merge-queue"
+    }
+  ]
+}

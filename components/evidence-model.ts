@@ -9,6 +9,9 @@ export type EvidenceCopy = typeof site.evidence;
 
 export const STATUS_ORDER: readonly Status[] = ["bullish", "improving", "pending", "bearish", "neutral"];
 
+export const ORDER_MODES = ["weight", "trend"] as const;
+export type OrderMode = (typeof ORDER_MODES)[number];
+
 export type CardVariant = "data" | "human" | "event";
 
 export type CardModel = {
@@ -16,6 +19,8 @@ export type CardModel = {
   config: SignalConfig;
   variant: CardVariant;
   globalIndex: number;
+  /** Position in weight order, in every mode: the mobile "first 4" rule keys off this, not the per-mode index. */
+  weightRank: number;
   tiltDeg: number;
   weightLabel: string;
   asOfLabel: string | null; // null: never read
@@ -138,13 +143,61 @@ export function allStale(signals: readonly BoardSignal[]): boolean {
   return signals.length > 0 && signals.every((s) => s.stale || s.asOf === null);
 }
 
+type CardCtx = { copy: EvidenceCopy; boardAsOf: string };
+
+/** One card view model; `globalIndex` is the position in whichever order the caller shows. */
+function toCard(s: BoardSignal, config: SignalConfig, globalIndex: number, weightRank: number, ctx: CardCtx): CardModel {
+  const { copy, boardAsOf } = ctx;
+  const variant: CardVariant = s.kind === "event" ? "event" : s.source.kind === "human" ? "human" : "data";
+  const last = s.spark && s.spark.length >= 2 ? s.spark[s.spark.length - 1] : null;
+  return {
+    signal: s,
+    config,
+    variant,
+    globalIndex,
+    weightRank,
+    tiltDeg: tiltFor(s.id, copy.tiltMaxDeg),
+    weightLabel: weightLabel(s, config, copy),
+    asOfLabel: s.asOf ? formatDate(s.asOf) : null,
+    countdown: variant === "event" && s.nextEventAt ? formatCountdown(boardAsOf, s.nextEventAt, copy.countdown) : null,
+    readAtLabel: s.source.kind === "human" && s.source.readAt ? formatDateTimeET(s.source.readAt) : null,
+    expiresLabel: s.source.kind === "human" && s.source.expiresAt ? formatDateTimeET(s.source.expiresAt) : null,
+    threshold: last === null ? null : bullThreshold(config.scoring, last),
+  };
+}
+
+/** Heavier first; equal weights keep config order. Takes signal ids so it sorts cards, rows or board signals. */
+export function compareByWeight(configs: readonly SignalConfig[]): (a: string, b: string) => number {
+  const find = (id: string) => configs.findIndex((c) => c.id === id);
+  return (a, b) => {
+    const ia = find(a);
+    const ib = find(b);
+    return configs[ib].weightBp - configs[ia].weightBp || ia - ib;
+  };
+}
+
+/** Every signal as one flat run in weight order (spec 006, the default view). */
+export function orderByWeight(
+  signals: readonly BoardSignal[],
+  configs: readonly SignalConfig[],
+  ctx: CardCtx,
+): CardModel[] {
+  const cmp = compareByWeight(configs);
+  return signals
+    .map((s) => ({ s, config: configFor(s.id, configs) }))
+    .sort((a, b) => cmp(a.s.id, b.s.id))
+    .map(({ s, config }, i) => toCard(s, config, i, i, ctx));
+}
+
 export function groupSignals(
   signals: readonly BoardSignal[],
   configs: readonly SignalConfig[],
   ctx: { copy: EvidenceCopy; boardAsOf: string },
 ): StatusGroup[] {
-  const { copy, boardAsOf } = ctx;
+  const { copy } = ctx;
   const order = (id: string) => configs.findIndex((c) => c.id === id);
+  const byWeight = compareByWeight(configs);
+  const rankOf = new Map([...signals].sort((a, b) => byWeight(a.id, b.id)).map((s, i) => [s.id, i]));
   const groups: StatusGroup[] = [];
   let globalIndex = 0;
   for (const status of STATUS_ORDER) {
@@ -153,23 +206,7 @@ export function groupSignals(
       .map((s) => ({ s, config: configFor(s.id, configs) }))
       .sort((a, b) => order(a.s.id) - order(b.s.id));
     if (members.length === 0) continue;
-    const cards = members.map(({ s, config }): CardModel => {
-      const variant: CardVariant = s.kind === "event" ? "event" : s.source.kind === "human" ? "human" : "data";
-      const last = s.spark && s.spark.length >= 2 ? s.spark[s.spark.length - 1] : null;
-      return {
-        signal: s,
-        config,
-        variant,
-        globalIndex: globalIndex++,
-        tiltDeg: tiltFor(s.id, copy.tiltMaxDeg),
-        weightLabel: weightLabel(s, config, copy),
-        asOfLabel: s.asOf ? formatDate(s.asOf) : null,
-        countdown: variant === "event" && s.nextEventAt ? formatCountdown(boardAsOf, s.nextEventAt, copy.countdown) : null,
-        readAtLabel: s.source.kind === "human" && s.source.readAt ? formatDateTimeET(s.source.readAt) : null,
-        expiresLabel: s.source.kind === "human" && s.source.expiresAt ? formatDateTimeET(s.source.expiresAt) : null,
-        threshold: last === null ? null : bullThreshold(config.scoring, last),
-      };
-    });
+    const cards = members.map(({ s, config }) => toCard(s, config, globalIndex++, rankOf.get(s.id)!, ctx));
     groups.push({
       status,
       heading: fill(copy.groupHeading, { status: copy.statusName[status], count: cards.length }),

@@ -1,4 +1,5 @@
 /** "How the needle moves": a lined-paper note. All ink text. */
+import { ChecklistMathLink } from "@/components/ChecklistMathLink";
 import { site } from "@/config/site";
 
 export function HowItMoves() {
@@ -15,6 +16,7 @@ export function HowItMoves() {
           <li key={line}>{line}</li>
         ))}
       </ol>
+      <ChecklistMathLink />
     </section>
   );
 }
