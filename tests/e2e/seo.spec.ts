@@ -9,6 +9,13 @@ test("the page has exactly one canonical link, at the site URL", async ({ page }
   await expect(canonical).toHaveAttribute("href", site.url);
 });
 
+test("the page carries the Google Search Console verification tag", async ({ page }) => {
+  await page.goto("/");
+  const tag = page.locator('head meta[name="google-site-verification"]');
+  await expect(tag).toHaveCount(1);
+  await expect(tag).toHaveAttribute("content", site.googleSiteVerification);
+});
+
 test("sitemap.xml ships and lists the canonical URL", async ({ request }) => {
   const res = await request.get("/sitemap.xml");
   expect(res.ok()).toBe(true);

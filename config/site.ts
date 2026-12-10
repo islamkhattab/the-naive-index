@@ -4,6 +4,8 @@ export const site = {
   /** Public URL; the Cloudflare Pages URL until a domain is bought (operator gate). */
   url: "https://the-naive-index.pages.dev",
   domainLabel: "the-naive-index.pages.dev",
+  /** Google Search Console ownership token (HTML-tag method). Public by design; not a secret. */
+  googleSiteVerification: "Mgwi7yw8PsrNFXstVXo3acm8mnTDENSNw5Wob1zc32g",
   tagline: "I read every hot take on X so you don't have to. Hopefully they were right.",
   /** Page, Open Graph and Twitter description (LinkedIn wants at least 100 characters). The header keeps `tagline`. */
   metaDescription:
