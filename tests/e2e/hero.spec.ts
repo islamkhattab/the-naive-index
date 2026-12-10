@@ -53,6 +53,17 @@ test("share", async ({ page, context }) => {
   expect(box!.height).toBeGreaterThanOrEqual(44);
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await trigger.click();
+  await expect(page.locator("dialog#share-sheet")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("dialog#share-sheet")).toBeHidden();
+  // When the sheet cannot open (showModal throws) it leaves the event alone and the s2 fallback copies the link.
+  await page.evaluate(() => {
+    HTMLDialogElement.prototype.showModal = () => {
+      throw new Error("blocked for the fallback test");
+    };
+  });
+  await trigger.click();
+  await expect(page.locator("dialog#share-sheet")).toBeHidden();
   await expect(page.locator("#share-status")).toHaveText("Link copied");
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(site.url);
 });

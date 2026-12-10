@@ -1,0 +1,12 @@
+{
+  "stream": "s5",
+  "events": [
+    {
+      "branch": "s5-share",
+      "sha": "164fcb7300ed54784f3ef5a58930b7779476b4e3",
+      "result": "merged",
+      "at": "2026-12-10T13:37:40.905Z",
+      "station": "merge-queue"
+    }
+  ]
+}
