@@ -93,7 +93,7 @@ The Fed calendar, the CPI and jobs release dates, and the market holidays that d
 
 **Acceptance Scenarios**:
 
-1. **Given** the FRED release-dates source, **When** events are built, **Then** the upcoming CPI and jobs release times are included with the static FOMC dates for the year, each with a Tier-1 flag. (check: unit)
+1. **Given** the FRED release-dates source, **When** events are built, **Then** the board's event tiles are the upcoming CPI release and the static FOMC dates for the year, each with a Tier-1 flag; the upcoming jobs release dates are fetched and used for jobs staleness, but jobs has no event tile (001 lists only `fomc` and `cpiDate`; hub decision on s4 review TA2, 2026-12-09). (check: unit)
 2. **Given** the release-dates source fails, **When** events are built, **Then** the last known event list is used and the run is flagged but not blocked. (check: unit)
 
 ### Edge Cases
@@ -104,7 +104,7 @@ The Fed calendar, the CPI and jobs release dates, and the market holidays that d
 - **Partial series.** FRED returns "." for a missing observation. That observation is skipped, and the latest valid one is used with its own date.
 - **Long history.** `history.json` grows without limit over a month (about 200 entries). Each entry is the compact board, so the file stays under 1 MB.
 - **Deploy failure.** If the deploy trigger fails after the data commit, the job exits non-zero. The data is still committed, and the next run deploys again.
-- **Secrets missing.** If `FRED_API_KEY` or the market key is absent, the job exits non-zero immediately with a clear message and writes nothing.
+- **Secrets missing.** If `FRED_API_KEY`, `CLOUDFLARE_API_TOKEN` or `CLOUDFLARE_ACCOUNT_ID` is absent, the job exits non-zero immediately with a clear message and writes nothing.
 - **Clock drift.** The runner's clock decides the timestamps. A run never writes an `asOf` in the future.
 
 ## Requirements *(mandatory)*
@@ -113,18 +113,18 @@ The Fed calendar, the CPI and jobs release dates, and the market holidays that d
 
 - **FR-001**: The pipeline MUST run at the slots 9:30, 11:30, 13:30, 15:30 and 16:30 US Eastern on weekdays that are not market holidays, and support a manual trigger.
   - Because CI cron is UTC-only, frequent UTC crons cover both DST offsets.
-  - A pure `shouldRun(nowUtc, lastSlot)` gate picks the nearest unserved slot within ±45 minutes; otherwise the run exits 0 without doing anything.
+  - A pure `shouldRun(nowUtc, lastSlot)` gate picks the latest unserved slot with `slot ≤ now ≤ slot + 45 min` (so `asOf` is never in the future; amended per s4 HR-3); otherwise the run exits 0 without doing anything.
   - Runs never overlap (concurrency group).
 - **FR-002**: The pipeline MUST fetch these FRED series: `DGS2`, `DFEDTARU`, `CPIAUCSL`, `DGS10`, `T10YIE`, `DFII10`, `DCOILBRENTEU` and `PAYEMS`, plus the CPI and jobs release dates. Fetches MUST use timeouts and a bounded retry. It MUST NOT fetch any licensed data (ICE BofA, S&P, Nasdaq, market-data vendors). Human-read signals MUST come only from `data/human.json`, written by a manual `workflow_dispatch` run with typed inputs (`signal` choice, `score` choice −2…+2, `trend` choice, `note`, `link`) that are validated before anything is written.
 - **FR-003**: The pipeline MUST compute each signal's reading from the raw data (value, display, note, as-of date, value 20 days earlier), following the PRD §5 definitions.
-- **FR-004**: The pipeline MUST validate every reading. If a fetch fails or a value is invalid, it MUST keep that signal's previous reading (with its original observation date, read from the `data` branch's `latest.json`) and continue with the others. `stale` is derived by 001's calendar rule, not set by the fetcher. The run record lists the failed sources.
+- **FR-004**: The pipeline MUST validate every reading. If a fetch fails or a value is invalid, it MUST keep that signal's previous reading (with its original observation date, read from the `data` branch's `readings.json` cache, the last good engine reading per signal; amended per s4 HR-3) and continue with the others. `stale` is derived by 001's calendar rule, not set by the fetcher. The run record lists the failed sources.
 - **FR-005**: The pipeline MUST build the board with the scoring engine (001), applying active overrides, then validate it against the schema and write `latest.json`. It MUST append one compact entry per slot to `history.json`. Entries contain `index`, `zone`, counts, and each signal's `score` and `status`, but never the `hySpread` value or spark (ICE licensing).
 - **FR-006**: The pipeline MUST render the share images (005) from the new board when that step is available.
 - **FR-007**: One workflow MUST:
   1. check out `main`, plus the `data` branch into `data/`;
   2. fetch, score and render the cards into the build output;
   3. build the static site and deploy it to Cloudflare Pages by direct upload;
-  4. commit the changed `data/*.json` files to the `data` branch.
+  4. commit the changed `data/*.json` files to the `data` branch only after a successful deploy (hub decision on s4 review r1, 2026-12-09: a failed deploy leaves the slot unserved, so the next cron run in the window redoes it; supersedes the HR-3 order).
   PNGs are build artifacts and are never committed. Pushes to `main` run the same build and deploy.
 - **FR-008**: On a source failure, the job MUST still commit and deploy the partial board, then fail with a non-zero exit. If schema validation fails or a secret is missing, nothing is committed or deployed, and the job fails. A deploy failure also fails the job. The previously deployed site MUST keep serving the last good data.
 - **FR-009**: The secrets (`FRED_API_KEY`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`) MUST be read only from CI secrets. They MUST never be written to any file, log, error message (fetch errors redact `api_key` from URLs) or client bundle.
@@ -150,7 +150,7 @@ The Fed calendar, the CPI and jobs release dates, and the market holidays that d
 ## Assumptions
 
 - **Market feed.** None (resolved 2026-12-09). `spy`, `aiTrade` and `hySpread` are human-read, because no free source allows public display.
-- **How data reaches the site.** The deploy builds the site with the `data` branch files copied into `data/` before the static build. Hosting is Cloudflare Pages, triggered by a deploy hook or a direct upload from the job.
+- **How data reaches the site.** The deploy builds the site with the `data` branch files copied into `data/` before the static build. Hosting is Cloudflare Pages, deployed by a direct upload from the job.
 - **Events and holidays.** FOMC dates for 2026–2027 and the US market holidays are static lists in config, owned by 001.
 - **History source.** Each reading's 20-trading-day-earlier value comes from the fetched series itself, so the first run is complete. `delta1d` and `trend20d` come from `history.json` and stay `null` until enough entries exist.
 - **Licensing.** No licensed series is fetched or stored. Every fetched FRED series is public domain or citation-only (checked on 2026-12-09).

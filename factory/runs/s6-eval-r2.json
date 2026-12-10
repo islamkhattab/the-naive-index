@@ -1,0 +1,11 @@
+{"stream":"s6","round":2,"verdict":"PASS","checks":{"check":"pass (403 unit)","e2e":"pass (149 passed, 9 skipped)","build":"pass"},
+"criteria":[
+{"id":"CR1-flipped-card-mobile","met":true,"check":"probe","evidence":"390 collapsed: spy flipped, switch to trend, spy visible and aria-expanded=true"},
+{"id":"checklist-column-names","met":true,"check":"probe","evidence":"cells carry sr-only prefixes (Weight:, Reading:, Stamp:)"},
+{"id":"disabled-toggle","met":true,"check":"html","evidence":"prerendered button has disabled and disabled:opacity-60"},
+{"id":"modifier-click","met":true,"check":"probe","evidence":"metaKey click not prevented, plain click prevented"},
+{"id":"no-stored-pref","met":true,"check":"probe","evidence":"after trend+reload weight pressed, localStorage 0, cookie empty"},
+{"id":"assertion-diff","met":true,"check":"diff","evidence":"trend order now heaviest-four per CR1 and weight cell prefix; intent kept, extra tests added"},
+{"id":"no-hscroll","met":true,"check":"probe","evidence":"scrollWidth==innerWidth at 320, 390, 1280"},
+{"id":"lighthouse","met":true,"check":"lighthouse","evidence":"a11y 100 mobile and desktop, best-practices 100, SEO 91 (robots-txt invalid from static server); perf not exposed by tool"}],
+"failures":[]}

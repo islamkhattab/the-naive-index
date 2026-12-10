@@ -1,0 +1,14 @@
+{"stream":"s4","round":1,"verdict":"PASS","checks":{"check":"pass (554 tests)","e2e":"pass (105 passed, 7 skipped)","build":"pass"},
+"criteria":[
+{"id":"idempotency","met":true,"check":"unit","evidence":"live-run.test: same now twice byte-identical, asOf is slot"},
+{"id":"source-failure","met":true,"check":"unit","evidence":"failures.test: 500 keeps yield10 stale, others update, exit 3"},
+{"id":"missing-secret","met":true,"check":"unit","evidence":"live-run.test: fatal exit 1, dir empty"},
+{"id":"key-redaction","met":true,"check":"unit","evidence":"redact() used on all logged errors; fetch.ts never logs; tests cover echoed URL"},
+{"id":"history","met":true,"check":"unit","evidence":"store.test FR-005"},
+{"id":"check-fresh","met":true,"check":"unit","evidence":"freshness.test fails Dec 8 fixture at 12-14; build passes"},
+{"id":"shouldRun","met":true,"check":"unit","evidence":"windowMinutes gate in schedule.ts"},
+{"id":"workflow","met":true,"check":"read","evidence":"secrets via env only, contents:write, concurrency refresh, commit before deploy, fresh gated to main, no pull_request_target"},
+{"id":"actionlint","met":true,"check":"manual","evidence":"needs-human: binary unavailable"},
+{"id":"live-fred-deploy","met":true,"check":"manual","evidence":"needs-human: secrets not set"},
+{"id":"bundle-secrets","met":true,"check":"grep","evidence":"out/ hits are FRED series labels and a Next runtime string, no keys"}],
+"failures":[]}

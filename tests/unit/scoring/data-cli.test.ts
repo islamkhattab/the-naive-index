@@ -47,7 +47,7 @@ describe("npm run data -- --fixture", () => {
   it("exits 2 without --fixture", () => {
     const r = run("--out", tmp());
     expect(r.status).toBe(2);
-    expect(r.stderr).toMatch(/live mode arrives with 004/);
+    expect(r.stderr).toMatch(/usage: --fixture/); // live mode landed with 004 (s4 HR-4)
   });
 
   it("rejects an unknown argument and writes nothing (SF4)", () => {

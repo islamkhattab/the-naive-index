@@ -1,0 +1,12 @@
+{"stream":"s5","round":2,"verdict":"PASS",
+"checks":{"check":"pass (466 unit)","e2e":"pass (133 passed, 7 skipped)","build":"pass; guard fails with 'share cards missing ... Run npm run cards'"},
+"criteria":[
+{"id":"R1-rerender","met":true,"check":"manual","evidence":"copy change re-rendered receipt.png; revert -> up to date"},
+{"id":"R1-no-literals","met":true,"check":"manual","evidence":"no domain/count literals in cards/*.ts(x)"},
+{"id":"R1-bad-flags","met":true,"check":"manual","evidence":"--bogus exit 1 with Usage"},
+{"id":"R1-focus-return","met":true,"check":"manual","evidence":"mouse click, Esc, focus on trigger; e2e test added"},
+{"id":"R1-download-thumb-tests","met":true,"check":"e2e","evidence":"naturalWidth>0 poll and PNG magic-byte checks in share.spec.ts"},
+{"id":"sheet-modal","met":true,"check":"manual","evidence":"modal, focus inside, 0 targets <44px, no hscroll at 1280 and 390"},
+{"id":"lighthouse","met":true,"check":"lighthouse","evidence":"a11y 100 mobile and desktop, BP 100, SEO 100"},
+{"id":"cards-disclaimer","met":true,"check":"screenshot","evidence":"factory/evidence/s5/r2-{og,age-well,receipt}.png all show disclaimer"}],
+"failures":[]}

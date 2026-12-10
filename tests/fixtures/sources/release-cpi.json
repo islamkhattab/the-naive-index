@@ -1,0 +1,35 @@
+{
+  "realtime_start": "2026-12-09",
+  "realtime_end": "2026-12-09",
+  "order_by": "release_date",
+  "sort_order": "desc",
+  "count": 6,
+  "offset": 0,
+  "limit": 24,
+  "release_dates": [
+    {
+      "release_id": 10,
+      "date": "2028-06-14"
+    },
+    {
+      "release_id": 10,
+      "date": "2027-01-13"
+    },
+    {
+      "release_id": 10,
+      "date": "2026-12-10"
+    },
+    {
+      "release_id": 10,
+      "date": "2026-11-13"
+    },
+    {
+      "release_id": 10,
+      "date": "2026-10-15"
+    },
+    {
+      "release_id": 10,
+      "date": "2025-01-15"
+    }
+  ]
+}
