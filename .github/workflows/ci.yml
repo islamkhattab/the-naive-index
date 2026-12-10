@@ -1,12 +1,12 @@
-# CI: check, then e2e (which builds the static export), on PRs and pushes to mvp and main.
+# CI: check, then e2e (which builds the static export), on every pull request and on pushes to main only
+# (operator decision 2026-12-10: no CI runs for pushes to mvp or any other branch).
 # Escalated path (factory/config.json): changes go to the operator.
 name: ci
 
 on:
   pull_request:
-    branches: [mvp, main]
   push:
-    branches: [mvp, main]
+    branches: [main]
 
 permissions:
   contents: read
