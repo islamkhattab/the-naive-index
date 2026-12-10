@@ -1,7 +1,7 @@
 {
-  "asOf": "2026-12-10T16:34:00Z",
+  "asOf": "2026-12-10T16:45:00Z",
   "nextRefresh": "2026-12-10T18:30:00Z",
-  "index": 45,
+  "index": 43,
   "delta1d": null,
   "trend20d": null,
   "zone": "tabs-open",
@@ -208,9 +208,9 @@
       "id": "aiTrade",
       "kind": "scored",
       "value": null,
-      "display": "AI leaders avg -8.5% vs SPY -3.4% over 20d; NVDA, TSM, MSFT down 14-21%; most 15%+ off highs.",
-      "note": "Trend: flat",
-      "score": -1,
+      "display": "AI leaders lag SPY over 20d; NVDA probes (SEC/DOJ) disclosed and Nscale data-center pause add pressure.",
+      "note": "Trend: away from bullish",
+      "score": -2,
       "status": "bearish",
       "stale": false,
       "asOf": "2026-12-10",
@@ -219,8 +219,8 @@
         "kind": "human",
         "name": "Read by a human",
         "url": "https://finance.yahoo.com/quote/NVDA/chart/",
-        "readAt": "2026-12-10T16:33:00Z",
-        "expiresAt": "2026-12-17T16:33:00Z"
+        "readAt": "2026-12-10T16:45:00Z",
+        "expiresAt": "2026-12-17T16:45:00Z"
       },
       "override": null,
       "nextEventAt": null

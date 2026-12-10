@@ -9,11 +9,11 @@
   },
   "aiTrade": {
     "signal": "aiTrade",
-    "score": -1,
-    "trend": "flat",
-    "note": "AI leaders avg -8.5% vs SPY -3.4% over 20d; NVDA, TSM, MSFT down 14-21%; most 15%+ off highs.",
+    "score": -2,
+    "trend": "away",
+    "note": "AI leaders lag SPY over 20d; NVDA probes (SEC/DOJ) disclosed and Nscale data-center pause add pressure.",
     "link": "https://finance.yahoo.com/quote/NVDA/chart/",
-    "readAt": "2026-12-10T16:33:00Z"
+    "readAt": "2026-12-10T16:45:00Z"
   },
   "hySpread": {
     "signal": "hySpread",
