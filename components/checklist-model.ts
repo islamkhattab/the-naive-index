@@ -78,7 +78,7 @@ export function checklistModel(
       sourceName: signal.source.name,
       status: signal.status,
     };
-    if (isUnread(signal)) {
+    if (isUnread(signal) || signal.asOf === null) {
       return { ...base, valueLabel: evidenceCopy.notReadYet, unread: true, asOfLabel: null, stale: false };
     }
     if (signal.source.url === null) {
