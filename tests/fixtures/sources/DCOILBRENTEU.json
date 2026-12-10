@@ -1,0 +1,292 @@
+{
+  "realtime_start": "2026-12-09",
+  "realtime_end": "2026-12-09",
+  "observation_start": "2026-10-01",
+  "observation_end": "9999-12-31",
+  "units": "lin",
+  "output_type": 1,
+  "file_type": "json",
+  "order_by": "observation_date",
+  "sort_order": "asc",
+  "count": 46,
+  "offset": 0,
+  "limit": 100000,
+  "observations": [
+    {
+      "realtime_start": "2026-12-09",
+      "realtime_end": "2026-12-09",
+      "date": "2026-10-01",
+      "value": "66.50"
+    },
+    {
+      "realtime_start": "2026-12-09",
+      "realtime_end": "2026-12-09",
+      "date": "2026-10-02",
+      "value": "67.00"
+    },
+    {
+      "realtime_start": "2026-12-09",
+      "realtime_end": "2026-12-09",
+      "date": "2026-10-05",
+      "value": "67.50"
+    },
+    {
+      "realtime_start": "2026-12-09",
+      "realtime_end": "2026-12-09",
+      "date": "2026-10-06",
+      "value": "68.00"
+    },
+    {
+      "realtime_start": "2026-12-09",
+      "realtime_end": "2026-12-09",
+      "date": "2026-10-07",
+      "value": "68.50"
+    },
+    {
+      "realtime_start": "2026-12-09",
+      "realtime_end": "2026-12-09",
+      "date": "2026-10-08",
+      "value": "69.00"
+    },
+    {
+      "realtime_start": "2026-12-09",
+      "realtime_end": "2026-12-09",
+      "date": "2026-10-09",
+      "value": "69.50"
+    },
+    {
+      "realtime_start": "2026-12-09",
+      "realtime_end": "2026-12-09",
+      "date": "2026-10-12",
+      "value": "70.00"
+    },
+    {
+      "realtime_start": "2026-12-09",
+      "realtime_end": "2026-12-09",
+      "date": "2026-10-13",
+      "value": "70.50"
+    },
+    {
+      "realtime_start": "2026-12-09",
+      "realtime_end": "2026-12-09",
+      "date": "2026-10-14",
+      "value": "71.00"
+    },
+    {
+      "realtime_start": "2026-12-09",
+      "realtime_end": "2026-12-09",
+      "date": "2026-10-15",
+      "value": "71.50"
+    },
+    {
+      "realtime_start": "2026-12-09",
+      "realtime_end": "2026-12-09",
+      "date": "2026-10-16",
+      "value": "72.00"
+    },
+    {
+      "realtime_start": "2026-12-09",
+      "realtime_end": "2026-12-09",
+      "date": "2026-10-19",
+      "value": "72.50"
+    },
+    {
+      "realtime_start": "2026-12-09",
+      "realtime_end": "2026-12-09",
+      "date": "2026-10-20",
+      "value": "73.00"
+    },
+    {
+      "realtime_start": "2026-12-09",
+      "realtime_end": "2026-12-09",
+      "date": "2026-10-21",
+      "value": "73.50"
+    },
+    {
+      "realtime_start": "2026-12-09",
+      "realtime_end": "2026-12-09",
+      "date": "2026-10-22",
+      "value": "74.00"
+    },
+    {
+      "realtime_start": "2026-12-09",
+      "realtime_end": "2026-12-09",
+      "date": "2026-10-23",
+      "value": "74.50"
+    },
+    {
+      "realtime_start": "2026-12-09",
+      "realtime_end": "2026-12-09",
+      "date": "2026-10-26",
+      "value": "75.00"
+    },
+    {
+      "realtime_start": "2026-12-09",
+      "realtime_end": "2026-12-09",
+      "date": "2026-10-27",
+      "value": "75.50"
+    },
+    {
+      "realtime_start": "2026-12-09",
+      "realtime_end": "2026-12-09",
+      "date": "2026-10-28",
+      "value": "76.00"
+    },
+    {
+      "realtime_start": "2026-12-09",
+      "realtime_end": "2026-12-09",
+      "date": "2026-10-29",
+      "value": "76.50"
+    },
+    {
+      "realtime_start": "2026-12-09",
+      "realtime_end": "2026-12-09",
+      "date": "2026-10-30",
+      "value": "77.00"
+    },
+    {
+      "realtime_start": "2026-12-09",
+      "realtime_end": "2026-12-09",
+      "date": "2026-11-02",
+      "value": "77.50"
+    },
+    {
+      "realtime_start": "2026-12-09",
+      "realtime_end": "2026-12-09",
+      "date": "2026-11-03",
+      "value": "78.00"
+    },
+    {
+      "realtime_start": "2026-12-09",
+      "realtime_end": "2026-12-09",
+      "date": "2026-11-04",
+      "value": "78.50"
+    },
+    {
+      "realtime_start": "2026-12-09",
+      "realtime_end": "2026-12-09",
+      "date": "2026-11-05",
+      "value": "79.00"
+    },
+    {
+      "realtime_start": "2026-12-09",
+      "realtime_end": "2026-12-09",
+      "date": "2026-11-06",
+      "value": "79.50"
+    },
+    {
+      "realtime_start": "2026-12-09",
+      "realtime_end": "2026-12-09",
+      "date": "2026-11-09",
+      "value": "80.00"
+    },
+    {
+      "realtime_start": "2026-12-09",
+      "realtime_end": "2026-12-09",
+      "date": "2026-11-10",
+      "value": "80.50"
+    },
+    {
+      "realtime_start": "2026-12-09",
+      "realtime_end": "2026-12-09",
+      "date": "2026-11-11",
+      "value": "81.00"
+    },
+    {
+      "realtime_start": "2026-12-09",
+      "realtime_end": "2026-12-09",
+      "date": "2026-11-12",
+      "value": "81.50"
+    },
+    {
+      "realtime_start": "2026-12-09",
+      "realtime_end": "2026-12-09",
+      "date": "2026-11-13",
+      "value": "82.00"
+    },
+    {
+      "realtime_start": "2026-12-09",
+      "realtime_end": "2026-12-09",
+      "date": "2026-11-16",
+      "value": "82.50"
+    },
+    {
+      "realtime_start": "2026-12-09",
+      "realtime_end": "2026-12-09",
+      "date": "2026-11-17",
+      "value": "83.00"
+    },
+    {
+      "realtime_start": "2026-12-09",
+      "realtime_end": "2026-12-09",
+      "date": "2026-11-18",
+      "value": "83.50"
+    },
+    {
+      "realtime_start": "2026-12-09",
+      "realtime_end": "2026-12-09",
+      "date": "2026-11-19",
+      "value": "84.00"
+    },
+    {
+      "realtime_start": "2026-12-09",
+      "realtime_end": "2026-12-09",
+      "date": "2026-11-20",
+      "value": "84.50"
+    },
+    {
+      "realtime_start": "2026-12-09",
+      "realtime_end": "2026-12-09",
+      "date": "2026-11-23",
+      "value": "85.00"
+    },
+    {
+      "realtime_start": "2026-12-09",
+      "realtime_end": "2026-12-09",
+      "date": "2026-11-24",
+      "value": "85.50"
+    },
+    {
+      "realtime_start": "2026-12-09",
+      "realtime_end": "2026-12-09",
+      "date": "2026-11-25",
+      "value": "86.00"
+    },
+    {
+      "realtime_start": "2026-12-09",
+      "realtime_end": "2026-12-09",
+      "date": "2026-11-26",
+      "value": "."
+    },
+    {
+      "realtime_start": "2026-12-09",
+      "realtime_end": "2026-12-09",
+      "date": "2026-11-27",
+      "value": "86.50"
+    },
+    {
+      "realtime_start": "2026-12-09",
+      "realtime_end": "2026-12-09",
+      "date": "2026-11-30",
+      "value": "87.00"
+    },
+    {
+      "realtime_start": "2026-12-09",
+      "realtime_end": "2026-12-09",
+      "date": "2026-12-01",
+      "value": "87.50"
+    },
+    {
+      "realtime_start": "2026-12-09",
+      "realtime_end": "2026-12-09",
+      "date": "2026-12-02",
+      "value": "88.00"
+    },
+    {
+      "realtime_start": "2026-12-09",
+      "realtime_end": "2026-12-09",
+      "date": "2026-12-03",
+      "value": "88.50"
+    }
+  ]
+}
