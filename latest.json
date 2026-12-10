@@ -1,0 +1,308 @@
+{
+  "asOf": "2026-12-10T15:36:00Z",
+  "nextRefresh": "2026-12-10T16:30:00Z",
+  "index": 45,
+  "delta1d": null,
+  "trend20d": null,
+  "zone": "tabs-open",
+  "verdict": {
+    "quarter": "2027Q1",
+    "label": "Mixed: hold, small buys",
+    "counts": {
+      "bullish": 1,
+      "improving": 0,
+      "pending": 0,
+      "bearish": 3,
+      "neutral": 3
+    },
+    "reason": "Confirms at 3–4 bullish; no big event in the next 48h.",
+    "override": null
+  },
+  "events": [
+    {
+      "id": "fomc",
+      "name": "Fed decision",
+      "at": "2027-01-27T19:00:00Z",
+      "tier": 1
+    }
+  ],
+  "signals": [
+    {
+      "id": "fedPath",
+      "kind": "scored",
+      "value": 3.3,
+      "display": "3.3 hikes: Fed seen far behind",
+      "note": "20 days ago: 2.2 hikes priced",
+      "score": -1,
+      "status": "bearish",
+      "stale": false,
+      "asOf": "2026-12-08",
+      "spark": [
+        2.2,
+        3.3,
+        2.5,
+        3.4,
+        3.3
+      ],
+      "source": {
+        "kind": "fred",
+        "name": "FRED DGS2 − DFEDTARU",
+        "url": "https://fred.stlouisfed.org/series/DGS2"
+      },
+      "override": null,
+      "nextEventAt": null
+    },
+    {
+      "id": "cpi",
+      "kind": "scored",
+      "value": 3.7,
+      "display": "3.7%",
+      "note": "Next print Date TBA",
+      "score": 0,
+      "status": "neutral",
+      "stale": false,
+      "asOf": "2026-11-01",
+      "spark": [
+        3.5,
+        3.3,
+        3.4,
+        3.7,
+        3.7
+      ],
+      "source": {
+        "kind": "fred",
+        "name": "FRED CPIAUCSL",
+        "url": "https://fred.stlouisfed.org/series/CPIAUCSL"
+      },
+      "override": null,
+      "nextEventAt": null
+    },
+    {
+      "id": "yield10",
+      "kind": "scored",
+      "value": 5.01,
+      "display": "5.01%",
+      "note": "20 days ago: 4.88%",
+      "score": -1,
+      "status": "bearish",
+      "stale": false,
+      "asOf": "2026-12-08",
+      "spark": [
+        4.88,
+        5.12,
+        4.92,
+        5.06,
+        5.01
+      ],
+      "source": {
+        "kind": "fred",
+        "name": "FRED DGS10",
+        "url": "https://fred.stlouisfed.org/series/DGS10"
+      },
+      "override": null,
+      "nextEventAt": null
+    },
+    {
+      "id": "breakeven10",
+      "kind": "scored",
+      "value": 2.11,
+      "display": "2.11%",
+      "note": "20 days ago: 2.20%",
+      "score": 2,
+      "status": "bullish",
+      "stale": false,
+      "asOf": "2026-12-09",
+      "spark": [
+        2.2,
+        2.21,
+        2.12,
+        2.16,
+        2.11
+      ],
+      "source": {
+        "kind": "fred",
+        "name": "FRED T10YIE",
+        "url": "https://fred.stlouisfed.org/series/T10YIE"
+      },
+      "override": null,
+      "nextEventAt": null
+    },
+    {
+      "id": "realYield",
+      "kind": "scored",
+      "value": 2.88,
+      "display": "2.88%",
+      "note": "20 days ago: 2.66%",
+      "score": -1,
+      "status": "bearish",
+      "stale": false,
+      "asOf": "2026-12-08",
+      "spark": [
+        2.66,
+        2.92,
+        2.79,
+        2.88,
+        2.88
+      ],
+      "source": {
+        "kind": "fred",
+        "name": "FRED DFII10",
+        "url": "https://fred.stlouisfed.org/series/DFII10"
+      },
+      "override": null,
+      "nextEventAt": null
+    },
+    {
+      "id": "brent",
+      "kind": "scored",
+      "value": 101.36,
+      "display": "$101.36",
+      "note": "20 days ago: $91.03",
+      "score": 0,
+      "status": "neutral",
+      "stale": false,
+      "asOf": "2026-12-08",
+      "spark": [
+        91.03,
+        92.9,
+        91.2,
+        98.28,
+        101.36
+      ],
+      "source": {
+        "kind": "fred",
+        "name": "FRED DCOILBRENTEU",
+        "url": "https://fred.stlouisfed.org/series/DCOILBRENTEU"
+      },
+      "override": null,
+      "nextEventAt": null
+    },
+    {
+      "id": "spy",
+      "kind": "scored",
+      "value": null,
+      "display": "Not read yet",
+      "note": "",
+      "score": null,
+      "status": "neutral",
+      "stale": true,
+      "asOf": null,
+      "spark": null,
+      "source": {
+        "kind": "human",
+        "name": "Read by a human",
+        "url": null,
+        "readAt": null,
+        "expiresAt": null
+      },
+      "override": null,
+      "nextEventAt": null
+    },
+    {
+      "id": "aiTrade",
+      "kind": "scored",
+      "value": null,
+      "display": "Not read yet",
+      "note": "",
+      "score": null,
+      "status": "neutral",
+      "stale": true,
+      "asOf": null,
+      "spark": null,
+      "source": {
+        "kind": "human",
+        "name": "Read by a human",
+        "url": null,
+        "readAt": null,
+        "expiresAt": null
+      },
+      "override": null,
+      "nextEventAt": null
+    },
+    {
+      "id": "hySpread",
+      "kind": "scored",
+      "value": null,
+      "display": "Not read yet",
+      "note": "",
+      "score": null,
+      "status": "neutral",
+      "stale": true,
+      "asOf": null,
+      "spark": null,
+      "source": {
+        "kind": "human",
+        "name": "Read by a human",
+        "url": null,
+        "readAt": null,
+        "expiresAt": null
+      },
+      "override": null,
+      "nextEventAt": null
+    },
+    {
+      "id": "jobs",
+      "kind": "context",
+      "value": 47,
+      "display": "+47k/mo",
+      "note": "Next report Date TBA",
+      "score": 0,
+      "status": "neutral",
+      "stale": false,
+      "asOf": "2026-11-01",
+      "spark": [
+        28,
+        69,
+        60,
+        111,
+        47
+      ],
+      "source": {
+        "kind": "fred",
+        "name": "FRED PAYEMS",
+        "url": "https://fred.stlouisfed.org/series/PAYEMS"
+      },
+      "override": null,
+      "nextEventAt": null
+    },
+    {
+      "id": "fomc",
+      "kind": "event",
+      "value": null,
+      "display": "Jan 27",
+      "note": "Watch the 2027 outlook",
+      "score": null,
+      "status": "neutral",
+      "stale": false,
+      "asOf": "2026-12-10",
+      "spark": null,
+      "source": {
+        "kind": "calendar",
+        "name": "Fed calendar",
+        "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+      },
+      "override": null,
+      "nextEventAt": "2027-01-27T19:00:00Z"
+    },
+    {
+      "id": "cpiDate",
+      "kind": "event",
+      "value": null,
+      "display": "Date TBA",
+      "note": "CPI",
+      "score": null,
+      "status": "neutral",
+      "stale": true,
+      "asOf": "2026-12-10",
+      "spark": null,
+      "source": {
+        "kind": "calendar",
+        "name": "FRED release dates",
+        "url": "https://fred.stlouisfed.org/releases/calendar"
+      },
+      "override": null,
+      "nextEventAt": null
+    }
+  ],
+  "lastFlip": null
+}
