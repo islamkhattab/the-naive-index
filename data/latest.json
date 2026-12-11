@@ -1,9 +1,9 @@
 {
   "asOf": "2026-12-08T19:00:00Z",
   "nextRefresh": "2026-12-08T21:00:00Z",
-  "index": 45,
+  "index": 46,
   "delta1d": null,
-  "trend20d": 6,
+  "trend20d": 7,
   "zone": "tabs-open",
   "verdict": {
     "quarter": "2027Q1",
@@ -12,8 +12,8 @@
       "bullish": 2,
       "improving": 3,
       "pending": 2,
-      "bearish": 3,
-      "neutral": 0
+      "bearish": 2,
+      "neutral": 1
     },
     "reason": "Confirms at 3–4 bullish; Dec 9 and 10 can flip two.",
     "override": null
@@ -85,12 +85,12 @@
     },
     {
       "id": "yield10",
-      "kind": "scored",
+      "kind": "context",
       "value": 5.03,
       "display": "5.03%",
       "note": "Target: below 4.75%",
-      "score": -1,
-      "status": "bearish",
+      "score": 0,
+      "status": "neutral",
       "stale": false,
       "asOf": "2026-12-07",
       "spark": [
@@ -312,8 +312,8 @@
   ],
   "lastFlip": {
     "signalId": "yield10",
-    "from": "improving",
-    "to": "bearish",
-    "at": "2026-12-04"
+    "from": "bearish",
+    "to": "neutral",
+    "at": "2026-12-08"
   }
 }

@@ -72,13 +72,13 @@ describe("lastFlip", () => {
     expect(lastFlip([], today("bearish"), NOW)).toBeNull();
   });
 
-  it("finds yield10 improving to bearish at 2026-12-04 in the fixture", () => {
+  it("finds yield10 bearish to neutral at 2026-12-08 in the fixture (v2: the 10-yr is context only)", () => {
     const todays = board.signals.map((s) => ({ id: s.id, kind: s.kind, status: s.status }));
     expect(lastFlip(history, todays, NOW)).toEqual({
       signalId: "yield10",
-      from: "improving",
-      to: "bearish",
-      at: "2026-12-04",
+      from: "bearish",
+      to: "neutral",
+      at: "2026-12-08",
     });
   });
 
@@ -136,7 +136,7 @@ describe("toHistoryEntry", () => {
   it("produces an entry that parses with HistoryEntry and carries no values", () => {
     const e = toHistoryEntry(board);
     expect(HistoryEntry.parse(e)).toEqual(e);
-    expect(e.index).toBe(45);
+    expect(e.index).toBe(46);
     expect(e.asOf).toBe(board.asOf);
     expect(e.counts).toEqual(board.verdict.counts);
     expect(e.signals).toHaveLength(board.signals.length);
