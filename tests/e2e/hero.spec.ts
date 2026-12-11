@@ -25,10 +25,10 @@ test.describe("header chip", () => {
 });
 
 test("gauge", async ({ page }) => {
-  const gauge = page.getByRole("img", { name: "Patience-o-Meter: 45 of 100, 47 Tabs Open" });
+  const gauge = page.getByRole("img", { name: "Patience-o-Meter: 46 of 100, 47 Tabs Open" });
   await expect(gauge).toBeVisible();
-  await expect(gauge.locator("g[transform^='rotate(81']")).toHaveCount(1);
-  await expect(page.getByText("45", { exact: true }).first()).toBeVisible();
+  await expect(gauge.locator("g[transform^='rotate(82.8']")).toHaveCount(1);
+  await expect(page.getByText("46", { exact: true }).first()).toBeVisible();
   await expect(page.getByText("47 Tabs Open", { exact: true }).first()).toBeVisible();
   await expect(page.getByText("Small steady buys only. Fed decision Dec 9.")).toBeVisible();
 });
@@ -37,7 +37,7 @@ test("verdict", async ({ page }) => {
   await expect(page.getByText("Q1 2027 VERDICT · DEC 8")).toBeVisible();
   await expect(page.getByText("Leaning bull-moderate, not confirmed").first()).toBeVisible();
   const sticky = page.locator("section[aria-labelledby='verdict-title']");
-  for (const [word, n] of [["BULLISH", 2], ["IMPROVING", 3], ["PENDING", 2], ["BEARISH", 3]] as const) {
+  for (const [word, n] of [["BULLISH", 2], ["IMPROVING", 3], ["PENDING", 2], ["BEARISH", 2]] as const) {
     await expect(sticky.locator(`[data-stamp]`, { hasText: word }).locator("xpath=../span[2]")).toHaveText(String(n));
   }
   await expect(sticky.getByText("Confirms at 3–4 bullish; Dec 9 and 10 can flip two.")).toBeVisible();
@@ -183,7 +183,7 @@ test.describe("motion", () => {
     await page.goto("/");
     const running = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running").length);
     expect(running).toBe(0);
-    await expect(page.locator("svg[role='img'] g[transform^='rotate(81']")).toHaveCount(1);
+    await expect(page.locator("svg[role='img'] g[transform^='rotate(82.8']")).toHaveCount(1);
   });
   test("one needle sweep and nothing else", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -235,7 +235,7 @@ test.describe("review round 1", () => {
   for (const width of [320, 390, 1024, 1280]) {
     test(`CR1: the gauge fits inside its sheet at ${width}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
-      const gauge = await page.getByRole("img", { name: /Patience-o-Meter: 45 of 100/ }).boundingBox();
+      const gauge = await page.getByRole("img", { name: /Patience-o-Meter: 46 of 100/ }).boundingBox();
       const sheet = await page.locator("section[aria-labelledby='meter-title']").boundingBox();
       expect(gauge!.x).toBeGreaterThanOrEqual(sheet!.x - 1);
       expect(gauge!.x + gauge!.width).toBeLessThanOrEqual(sheet!.x + sheet!.width + 1);
@@ -247,7 +247,7 @@ test.describe("review round 1", () => {
   }
 
   test("TA6: one needle sweep when motion is allowed, none under reduce, same resting place", async ({ page }) => {
-    const needle = "svg[role='img'] g[transform^='rotate(81'] > g";
+    const needle = "svg[role='img'] g[transform^='rotate(82.8'] > g";
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/");
     expect(await page.evaluate(() => document.getAnimations().length)).toBe(1);

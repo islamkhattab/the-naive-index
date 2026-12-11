@@ -1,0 +1,20 @@
+{
+  "stream": "s9",
+  "events": [
+    {
+      "round": "2",
+      "sha": "25dff94",
+      "verdict": "PASS",
+      "criteria": "6/6",
+      "at": "2026-12-11T14:11:47.940Z",
+      "station": "evaluator"
+    },
+    {
+      "branch": "s9-scoring-v2",
+      "sha": "25dff94942503cbf17b659acbc72c0b43c46148a",
+      "result": "merged",
+      "at": "2026-12-11T14:42:19.866Z",
+      "station": "merge-queue"
+    }
+  ]
+}

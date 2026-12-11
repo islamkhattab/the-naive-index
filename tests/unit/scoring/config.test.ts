@@ -33,30 +33,30 @@ describe("checkSignalsConfig (FR-008)", () => {
 
   it("reports a band gap", () => {
     const c = copy();
-    const y = find(c, "yield10").scoring as Extract<SignalConfig["scoring"], { kind: "bands" }>;
-    y.bands[1].max = 4.4; // the 4.4–4.5 stretch is now uncovered
-    expect(has(checkSignalsConfig(c), /yield10.*gap/i)).toBe(true);
+    const y = find(c, "realYield").scoring as Extract<SignalConfig["scoring"], { kind: "bands" }>;
+    y.bands[1].max = 1.9; // the 1.9–2.0 stretch is now uncovered
+    expect(has(checkSignalsConfig(c), /realYield.*gap/i)).toBe(true);
   });
 
   it("reports a band that is covered twice", () => {
     const c = copy();
-    const y = find(c, "yield10").scoring as Extract<SignalConfig["scoring"], { kind: "bands" }>;
-    y.bands[1].max = 4.6; // overlaps the 4.5–5.0 band
-    expect(has(checkSignalsConfig(c), /yield10.*overlap/i)).toBe(true);
+    const y = find(c, "realYield").scoring as Extract<SignalConfig["scoring"], { kind: "bands" }>;
+    y.bands[1].max = 2.1; // overlaps the 2.0–2.5 band
+    expect(has(checkSignalsConfig(c), /realYield.*overlap/i)).toBe(true);
   });
 
   it("reports an edge both bands include or both exclude", () => {
     const c = copy();
-    const y = find(c, "yield10").scoring as Extract<SignalConfig["scoring"], { kind: "bands" }>;
-    y.bands[0].maxInclusive = true; // 4.0 now belongs to two bands
-    expect(has(checkSignalsConfig(c), /yield10.*overlap/i)).toBe(true);
+    const y = find(c, "realYield").scoring as Extract<SignalConfig["scoring"], { kind: "bands" }>;
+    y.bands[0].maxInclusive = true; // 1.5 now belongs to two bands
+    expect(has(checkSignalsConfig(c), /realYield.*overlap/i)).toBe(true);
   });
 
   it("reports bands that do not reach infinity", () => {
     const c = copy();
-    const y = find(c, "yield10").scoring as Extract<SignalConfig["scoring"], { kind: "bands" }>;
+    const y = find(c, "realYield").scoring as Extract<SignalConfig["scoring"], { kind: "bands" }>;
     y.bands[4].max = 9;
-    expect(has(checkSignalsConfig(c), /yield10/i)).toBe(true);
+    expect(has(checkSignalsConfig(c), /realYield/i)).toBe(true);
   });
 
   it("reports a rules list without the catch-all", () => {
@@ -95,15 +95,41 @@ describe("watchFor copy stays evergreen (UAT 2026-12-10)", () => {
 });
 
 describe("sample tuning (SC-003): config alone moves a score", () => {
-  it("moving the yield10 5.0 edge to 5.1 scores 5.05 as 0 instead of −1", () => {
-    const original = find(copy(), "yield10");
-    expect(scoreSignal(original, { value: 5.05 })).toBe(-1);
+  it("moving the realYield 2.5 edge to 2.6 scores 2.55 as 0 instead of −1", () => {
+    const original = find(copy(), "realYield");
+    expect(scoreSignal(original, { value: 2.55 })).toBe(-1);
 
-    const tuned = find(copy(), "yield10");
+    const tuned = find(copy(), "realYield");
     const bands = (tuned.scoring as Extract<SignalConfig["scoring"], { kind: "bands" }>).bands;
-    bands[2].max = 5.1;
-    bands[3].min = 5.1;
-    expect(scoreSignal(tuned, { value: 5.05 })).toBe(0);
-    expect(checkSignalsConfig(copy().map((s) => (s.id === "yield10" ? tuned : s)))).toEqual([]);
+    bands[2].max = 2.6;
+    bands[3].min = 2.6;
+    expect(scoreSignal(tuned, { value: 2.55 })).toBe(0);
+    expect(checkSignalsConfig(copy().map((s) => (s.id === "realYield" ? tuned : s)))).toEqual([]);
+  });
+});
+
+describe("v2 weights (2026-12-11)", () => {
+  it("are fixed in basis points and sum to 10000", () => {
+    const weights = Object.fromEntries(signals.map((s) => [s.id, s.weightBp]));
+    expect(weights).toEqual({
+      fedPath: 1500, cpi: 1500, realYield: 1500, yield10: 0, breakeven10: 1000, brent: 1000,
+      spy: 1500, aiTrade: 1000, hySpread: 1000, jobs: 0, fomc: 0, cpiDate: 0,
+    });
+    expect(signals.reduce((a, s) => a + s.weightBp, 0)).toBe(10000);
+  });
+
+  it("make the 10-yr a context row, like jobs, with no band scoring", () => {
+    expect(find(copy(), "yield10").scoring.kind).toBe("context");
+    expect(find(copy(), "jobs").scoring.kind).toBe("context");
+  });
+
+  it("the Fed path copy says about the next 2 years, never 12 months", () => {
+    const f = find(copy(), "fedPath");
+    expect(`${f.summary} ${f.why}`).toMatch(/about the next 2 years/);
+    expect(`${f.summary} ${f.why} ${f.bullIf} ${f.bearIf} ${f.watchFor}`).not.toMatch(/12 months/);
+  });
+
+  it("Brent bears from $95", () => {
+    expect(find(copy(), "brent").bearIf).toBe("over $95");
   });
 });

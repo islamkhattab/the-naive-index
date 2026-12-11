@@ -74,13 +74,14 @@ describe("buildBoard on the Dec 8 inputs", () => {
   });
 
   it("sets index, zone, quarter and verdict", () => {
-    expect(board.index).toBe(45);
+    expect(board.index).toBe(46); // v2 weights; the v1 golden (45) is in golden.test.ts
     expect(board.zone).toBe("tabs-open");
     expect(board.verdict.quarter).toBe("2027Q1");
     expect(board.verdict.label).toBe("Leaning bull-moderate, not confirmed");
-    expect(board.verdict.counts).toEqual({ bullish: 2, improving: 3, pending: 2, bearish: 3, neutral: 0 });
+    // the 10-yr is context only under v2, so it counts as neutral instead of bearish
+    expect(board.verdict.counts).toEqual({ bullish: 2, improving: 3, pending: 2, bearish: 2, neutral: 1 });
     expect(board.verdict.override).toBeNull();
-    expect(board.trend20d).toBe(6);
+    expect(board.trend20d).toBe(7); // 46 − 39
     expect(board.delta1d).toBeNull();
   });
 
@@ -142,21 +143,21 @@ describe("overrides (D2: a hand-entered value in place of the source reading)", 
   const until = "2026-12-15T19:00:00Z";
 
   it("scores the entered value through the normal bands and changes status, index and counts", () => {
-    const o = active({ signals: { yield10: { value: 4.2, display: "4.2% (hand)", setAt: "2026-12-08", expiresAt: until, note: "manual" } } });
+    const o = active({ signals: { realYield: { value: 1.8, display: "1.8% (hand)", setAt: "2026-12-08", expiresAt: until, note: "manual" } } });
     const b = buildBoard(input(), history, config({ overrides: o }));
-    expect(sig(b, "yield10")).toMatchObject({
-      value: 4.2, display: "4.2% (hand)", score: 1, status: "bullish", stale: false, asOf: "2026-12-08",
+    expect(sig(b, "realYield")).toMatchObject({
+      value: 1.8, display: "1.8% (hand)", score: 1, status: "bullish", stale: false, asOf: "2026-12-08",
       override: { setAt: "2026-12-08", expiresAt: until, note: "manual" },
     });
-    expect(b.index).toBe(50); // yield10 −1 → +1 on 1000 bp: sumBp −2000 + 2000 = 0
-    expect(b.verdict.counts).toEqual({ bullish: 3, improving: 3, pending: 2, bearish: 2, neutral: 0 });
+    expect(b.index).toBe(54); // realYield −1 → +1 on 1500 bp: sumBp −1500 + 3000 = 1500 → 53.75
+    expect(b.verdict.counts).toEqual({ bullish: 3, improving: 3, pending: 2, bearish: 1, neutral: 1 });
   });
 
   it("takes value20d from the source reading for Improving", () => {
-    // source brent 91 (value20d 96) is Improving; an override of 99 moves away from the bull line → Neutral
+    // source brent 91 (value20d 96) is Improving; an override of 99 scores −1 (v2: over $95), so it is Bearish
     const o = active({ signals: { brent: { value: 99, display: "$99", setAt: "2026-12-08", expiresAt: until } } });
     const b = buildBoard(input(), history, config({ overrides: o }));
-    expect(sig(b, "brent")).toMatchObject({ score: 0, status: "neutral", spark: expect.any(Array) });
+    expect(sig(b, "brent")).toMatchObject({ score: -1, status: "bearish", spark: expect.any(Array) });
     const near = active({ signals: { brent: { value: 92, display: "$92", setAt: "2026-12-08", expiresAt: until } } });
     expect(sig(buildBoard(input(), history, config({ overrides: near })), "brent").status).toBe("improving");
   });
@@ -171,10 +172,10 @@ describe("overrides (D2: a hand-entered value in place of the source reading)", 
 
   it("stands in for a signal that has no source reading at all", () => {
     const i = input();
-    i.readings.yield10 = null;
-    const o = active({ signals: { yield10: { value: 4.2, display: "4.2%", setAt: "2026-12-08", expiresAt: until } } });
-    expect(sig(buildBoard(i, history, config({ overrides: o })), "yield10")).toMatchObject({
-      score: 1, status: "bullish", value: 4.2, spark: null, asOf: "2026-12-08",
+    i.readings.realYield = null;
+    const o = active({ signals: { realYield: { value: 1.8, display: "1.8%", setAt: "2026-12-08", expiresAt: until } } });
+    expect(sig(buildBoard(i, history, config({ overrides: o })), "realYield")).toMatchObject({
+      score: 1, status: "bullish", value: 1.8, spark: null, asOf: "2026-12-08",
     });
   });
 
@@ -196,15 +197,15 @@ describe("overrides (D2: a hand-entered value in place of the source reading)", 
   });
 
   it("an expired override is ignored", () => {
-    const o = active({ signals: { yield10: { value: 4.2, display: "4.2%", setAt: "2026-12-01", expiresAt: "2026-12-08T19:00:00Z" } } });
+    const o = active({ signals: { realYield: { value: 1.8, display: "1.8%", setAt: "2026-12-01", expiresAt: "2026-12-08T19:00:00Z" } } });
     const b = buildBoard(input(), history, config({ overrides: o }));
-    expect(sig(b, "yield10").score).toBe(-1);
-    expect(sig(b, "yield10").override).toBeNull();
+    expect(sig(b, "realYield").score).toBe(-1);
+    expect(sig(b, "realYield").override).toBeNull();
   });
 
   it("rejects an override set after the board date (SF5)", () => {
-    const o = active({ signals: { yield10: { value: 4.2, display: "4.2%", setAt: "2026-12-09", expiresAt: until } } });
-    expect(() => buildBoard(input(), history, config({ overrides: o }))).toThrow(/yield10.*setAt/);
+    const o = active({ signals: { realYield: { value: 1.8, display: "1.8%", setAt: "2026-12-09", expiresAt: until } } });
+    expect(() => buildBoard(input(), history, config({ overrides: o }))).toThrow(/realYield.*setAt/);
   });
 
   it("a verdict override replaces only label and reason", () => {
@@ -212,29 +213,29 @@ describe("overrides (D2: a hand-entered value in place of the source reading)", 
     const b = buildBoard(input(), history, config({ overrides: o }));
     expect(b.verdict.label).toBe("Hold the line");
     expect(b.verdict.reason).toBe("Operator call.");
-    expect(b.verdict.counts).toEqual({ bullish: 2, improving: 3, pending: 2, bearish: 3, neutral: 0 });
+    expect(b.verdict.counts).toEqual({ bullish: 2, improving: 3, pending: 2, bearish: 2, neutral: 1 });
     expect(b.verdict.override).toEqual({ setAt: "2026-12-08", expiresAt: until });
-    expect(b.index).toBe(45);
+    expect(b.index).toBe(46);
   });
 });
 
 describe("scored input must match value (SF7)", () => {
   it("throws for a bands signal whose reading inputs disagree with value", () => {
     const i = input();
-    i.readings.yield10!.inputs = { value: 4.2 }; // value is 5.03
-    expect(() => buildBoard(i, history, config())).toThrow(/yield10.*4\.2.*5\.03/);
+    i.readings.realYield!.inputs = { value: 1.8 }; // value is 2.9
+    expect(() => buildBoard(i, history, config())).toThrow(/realYield.*1\.8.*2\.9/);
   });
   it("accepts matching inputs", () => {
     const i = input();
-    i.readings.yield10!.inputs = { value: 5.03 };
-    expect(sig(buildBoard(i, history, config()), "yield10").score).toBe(-1);
+    i.readings.realYield!.inputs = { value: 2.9 };
+    expect(sig(buildBoard(i, history, config()), "realYield").score).toBe(-1);
   });
   it("applies to overrides too", () => {
     const o = OverridesConfig.parse({
-      signals: { yield10: { value: 4.2, inputs: { value: 5 }, display: "x", setAt: "2026-12-08", expiresAt: "2026-12-15T19:00:00Z" } },
+      signals: { realYield: { value: 1.8, inputs: { value: 5 }, display: "x", setAt: "2026-12-08", expiresAt: "2026-12-15T19:00:00Z" } },
       verdict: null,
     });
-    expect(() => buildBoard(input(), history, config({ overrides: o }))).toThrow(/yield10/);
+    expect(() => buildBoard(input(), history, config({ overrides: o }))).toThrow(/realYield/);
   });
 });
 
@@ -318,14 +319,14 @@ describe("calendar expiry (CR3, SF3)", () => {
     expect(() => buildBoard(input(), history, { ...stale, mode: "fixture" })).not.toThrow();
   });
   it("live mode builds the Dec 8 board when the calendars are current", () => {
-    expect(buildBoard(input(), history, config({ mode: "live" })).index).toBe(45);
+    expect(buildBoard(input(), history, config({ mode: "live" })).index).toBe(46);
   });
 });
 
 describe("tuning moves the board without code changes", () => {
   it("a retuned verdict threshold changes the label", () => {
     const s = structuredClone(scoring);
-    s.verdict.thresholds.moderateMargin = 3; // 2 + 3 ≥ 3 + 3 is false
+    s.verdict.thresholds.moderateMargin = 4; // 2 + 3 ≥ 2 + 4 is false
     const b = buildBoard(input(), history, config({ scoring: s }));
     expect(b.verdict.label).toBe(scoring.verdict.labels.mixed);
   });
@@ -342,15 +343,15 @@ describe("a reading without a spark source", () => {
 describe("never-read signals (D1: left out of the index and the counts)", () => {
   it("a FRED signal with no reading and no override is left out, not scored as 0", () => {
     const i = input();
-    i.readings.yield10 = null;
+    i.readings.realYield = null;
     const b = buildBoard(i, history, config());
-    expect(sig(b, "yield10")).toMatchObject({
+    expect(sig(b, "realYield")).toMatchObject({
       value: null, spark: null, asOf: null, stale: true, score: null, status: "neutral", override: null,
       display: site.evidence.notReadYet, note: scoring.missing.note,
-      source: { kind: "fred", name: "FRED DGS10", url: "https://fred.stlouisfed.org/series/DGS10" },
+      source: { kind: "fred", name: "FRED DFII10", url: "https://fred.stlouisfed.org/series/DFII10" },
     });
-    expect(b.index).toBe(47); // (−1000 / 9000 + 2) / 4 → 47.2
-    expect(b.verdict.counts).toEqual({ bullish: 2, improving: 3, pending: 2, bearish: 2, neutral: 0 });
+    expect(b.index).toBe(50); // (0 / 8500 + 2) / 4 → 50 (realYield −1500 leaves)
+    expect(b.verdict.counts).toEqual({ bullish: 2, improving: 3, pending: 2, bearish: 1, neutral: 1 });
     expect(() => Latest.parse(b)).not.toThrow();
   });
 
@@ -374,8 +375,8 @@ describe("never-read signals (D1: left out of the index and the counts)", () => 
       score: null, status: "neutral", stale: true, asOf: null, value: null, spark: null, display: site.evidence.notReadYet,
       source: { kind: "human", name: "Read by a human", url: null, readAt: null, expiresAt: null },
     });
-    expect(b.index).toBe(40); // (−3500 / 8500 + 2) / 4 → 39.7
-    expect(b.verdict.counts).toEqual({ bullish: 1, improving: 3, pending: 2, bearish: 3, neutral: 0 });
+    expect(b.index).toBe(41); // (−3000 / 8500 + 2) / 4 → 41.2
+    expect(b.verdict.counts).toEqual({ bullish: 1, improving: 3, pending: 2, bearish: 2, neutral: 1 });
     expect(() => Latest.parse(b)).not.toThrow();
   });
 
@@ -404,5 +405,82 @@ describe("never-read signals (D1: left out of the index and the counts)", () => 
     for (const id of ["fomc", "yield10"]) {
       expect(() => buildBoard(input(), history, config({ signals: noUrl(id) })), id).toThrow(new RegExp(`${id}.*source\\.url`));
     }
+  });
+});
+
+describe("today's board under v2 (Dec 8–10 data)", () => {
+  it("fedPath 3.3 hikes, CPI 0, real yield 2.88, breakevens 2.13, Brent 101.36, SPY 0, AI −2, HY +1 → index 40", () => {
+    const i = input();
+    const r = i.readings;
+    r.fedPath!.value = 3.3;
+    r.cpi!.value = 3.7;
+    r.cpi!.inputs = { yoy: 3.7, yoyPrev: 3.8, yoyPrev2: 3.9 };
+    r.realYield!.value = 2.88;
+    r.breakeven10!.value = 2.13;
+    r.brent!.value = 101.36;
+    i.human.spy!.score = 0;
+    i.human.aiTrade!.score = -2;
+    i.human.hySpread!.score = 1;
+    const b = buildBoard(i, history, config());
+    const scores = Object.fromEntries(b.signals.map((s) => [s.id, s.score]));
+    expect(scores).toMatchObject({
+      fedPath: -1, cpi: 0, yield10: 0, realYield: -1, breakeven10: 1, brent: -1, spy: 0, aiTrade: -2, hySpread: 1,
+    });
+    // Σ score × bp = −1500 + 0 − 1500 + 1000 − 1000 + 0 − 2000 + 1000 = −4000 → −0.40 → (−0.40 + 2) / 4 = 40
+    expect(b.index).toBe(40);
+  });
+});
+
+describe("scoringSince: boards saved under older weights are not history (v2 cutover)", () => {
+  const SINCE = "2026-12-08T00:00:00Z";
+  const live = (h: typeof history, since = SINCE) =>
+    buildBoard(input(), h, config({ mode: "live", tuning: { ...engineTuning, scoringSince: since } }));
+  const entry = (asOf: string, index: number, brent: string) =>
+    History.parse([
+      {
+        asOf, index, zone: "tabs-open",
+        counts: { bullish: 0, improving: 0, pending: 0, bearish: 0, neutral: 0 },
+        signals: [{ id: "brent", score: 0, status: brent }],
+      },
+    ])[0];
+
+  it("live shape: brent neutral before the cutover, bearish today, gives no lastFlip, delta1d or trend20d", () => {
+    const i = input();
+    i.readings.brent!.value = 101.36;
+    const old = History.parse([entry("2026-12-07T15:00:00Z", 43, "neutral"), entry("2026-11-09T19:00:00Z", 39, "neutral")]);
+    const b = buildBoard(i, old, config({ mode: "live", tuning: { ...engineTuning, scoringSince: SINCE } }));
+    expect(sig(b, "brent").status).toBe("bearish");
+    expect(b.lastFlip).toBeNull();
+    expect(b.delta1d).toBeNull();
+    expect(b.trend20d).toBeNull(); // short history: verdict falls through to the non-confirmed rows
+    expect(b.verdict.label).not.toBe(scoring.verdict.labels.confirmed);
+  });
+
+  it("without the cutover the same history would show the fake flip and a delta", () => {
+    const i = input();
+    i.readings.brent!.value = 101.36;
+    const old = History.parse([entry("2026-12-07T15:00:00Z", 43, "neutral")]);
+    const b = buildBoard(i, old, config({ mode: "live", tuning: { ...engineTuning, scoringSince: "2026-01-01T00:00:00Z" } }));
+    expect(b.lastFlip?.signalId).toBe("brent");
+    expect(b.delta1d).not.toBeNull();
+  });
+
+  it("trend20d ignores pre-cutover entries and uses post-cutover ones", () => {
+    const h = History.parse([entry("2026-11-09T19:00:00Z", 39, "neutral")]);
+    expect(live(h).trend20d).toBeNull();
+    expect(live(h, "2026-11-01T00:00:00Z").trend20d).toBe(7);
+  });
+
+  it("a real scored flip after the cutover is still found", () => {
+    const i = input();
+    i.readings.brent!.value = 101.36;
+    const h = History.parse([entry("2026-12-07T15:00:00Z", 43, "neutral"), entry("2026-12-08T10:00:00Z", 44, "neutral")]);
+    const b = buildBoard(i, h, config({ mode: "live", tuning: { ...engineTuning, scoringSince: SINCE } }));
+    expect(b.lastFlip).toEqual({ signalId: "brent", from: "neutral", to: "bearish", at: "2026-12-08" });
+  });
+
+  it("fixture mode replays its own history untouched", () => {
+    const b = buildBoard(input(), history, config({ tuning: { ...engineTuning, scoringSince: "2030-01-01T00:00:00Z" } }));
+    expect(b.trend20d).toBe(7);
   });
 });

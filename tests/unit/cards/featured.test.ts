@@ -8,8 +8,13 @@ function clone(b: Latest): Latest {
 }
 
 describe("pickFeaturedSignal", () => {
-  it("returns the lastFlip signal (Dec 8: yield10)", () => {
-    expect(pickFeaturedSignal(dec8, configs)?.signal.id).toBe("yield10");
+  it("no scored flip in the fixture (v2: the 10-yr is context), so Dec 8 falls back to the largest |score|: cpi", () => {
+    expect(pickFeaturedSignal(dec8, configs)?.signal.id).toBe("cpi");
+  });
+  it("returns a scored lastFlip signal first", () => {
+    const b = clone(dec8);
+    b.lastFlip = { signalId: "brent", from: "improving", to: "bearish", at: "2026-12-08" };
+    expect(pickFeaturedSignal(b, configs)?.signal.id).toBe("brent");
   });
   it("falls back to the largest |score| when there is no flip", () => {
     const s = pickFeaturedSignal(noFlip, configs);

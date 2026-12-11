@@ -11,13 +11,13 @@ import { HumanReading, HumanReadings, Latest, SignalConfig, ZoneConfig } from "@
 
 const board = Latest.parse(fixture);
 
-describe("Dec 8 fixture (golden: 45, 47 Tabs Open, 2/3/2/3)", () => {
+describe("Dec 8 fixture (golden v2: 46, 47 Tabs Open; v1 = 45 in golden.test.ts)", () => {
   it("matches the PRD §7 contract", () => {
-    expect(board.index).toBe(45);
+    expect(board.index).toBe(46);
     expect(board.zone).toBe("tabs-open");
     expect(board.verdict.label).toBe("Leaning bull-moderate, not confirmed");
-    expect(board.verdict.counts).toEqual({ bullish: 2, improving: 3, pending: 2, bearish: 3, neutral: 0 });
-    expect(board.trend20d).toBe(6);
+    expect(board.verdict.counts).toEqual({ bullish: 2, improving: 3, pending: 2, bearish: 2, neutral: 1 });
+    expect(board.trend20d).toBe(7);
   });
 
   it("counts equal the statuses of scored and context signals; event tiles are never counted", () => {
@@ -27,13 +27,13 @@ describe("Dec 8 fixture (golden: 45, 47 Tabs Open, 2/3/2/3)", () => {
     expect(tally).toEqual(board.verdict.counts);
   });
 
-  it("weighted scores give raw −0.20 and index 45", () => {
+  it("weighted scores give raw −0.15 and index 46", () => {
     const sumBp = board.signals.reduce((sum, s) => {
       const cfg = signals.find((c) => c.id === s.id)!;
       return sum + (s.score ?? 0) * cfg.weightBp;
     }, 0);
-    expect(sumBp).toBe(-2000); // −0.20 in basis points
-    expect(Math.round(((sumBp / 10000 + 2) / 4) * 100)).toBe(45);
+    expect(sumBp).toBe(-1500); // −0.15 in basis points
+    expect(Math.round(((sumBp / 10000 + 2) / 4) * 100)).toBe(46);
   });
 
   it("zone matches the index", () => {

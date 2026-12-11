@@ -21,7 +21,7 @@ const AVATAR = {
 
 const LINK = "inline-flex min-h-11 items-center font-mono text-sm font-bold underline underline-offset-2";
 
-export function SignalCard({ card, copy }: { card: CardModel; copy: EvidenceCopy }) {
+export function SignalCard({ card, copy, onFlipChange }: { card: CardModel; copy: EvidenceCopy; onFlipChange?: (id: string, flipped: boolean) => void }) {
   const [flipped, setFlipped] = useState(false);
   const { signal: s, config: c, variant } = card;
   const flipLabel = fill(copy.flipLabel, { label: c.label });
@@ -174,7 +174,10 @@ export function SignalCard({ card, copy }: { card: CardModel; copy: EvidenceCopy
         aria-expanded={flipped}
         aria-controls={backId}
         aria-label={flipName}
-        onClick={() => setFlipped((f) => !f)}
+        onClick={() => {
+          setFlipped(!flipped);
+          onFlipChange?.(s.id, !flipped);
+        }}
         className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 self-stretch bg-ink px-3 font-display text-sm tracking-wide text-highlighter uppercase"
       >
         <span aria-hidden="true">{copy.flipGlyph}</span>
