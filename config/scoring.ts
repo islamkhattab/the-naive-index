@@ -68,8 +68,9 @@ export const engineTuning = {
   /** The events calendar must have been verified within this many days of the board date. */
   eventsVerifiedMaxAgeDays: 180,
   /**
-   * First instant scored under the current weights and bands (v2). Older history boards are ignored for
-   * lastFlip, delta1d and trend20d in live builds. The operator sets this to the v2 deploy time.
+   * First instant scored under the current weights and bands (v2): Monday 9:30 AM ET, the first trading open
+   * after v2 reaches main; until then lastFlip/delta1d/trend20d read as empty (no fake flips). Older history
+   * boards are ignored for them in live builds. The operator moves it if the merge date changes.
    */
-  scoringSince: "2026-12-11T00:00:00Z",
+  scoringSince: "2026-12-14T14:30:00Z",
 } as const;
