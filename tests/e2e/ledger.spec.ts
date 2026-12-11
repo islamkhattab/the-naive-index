@@ -35,6 +35,20 @@ async function cardOrder(page: Page, visibleOnly = false): Promise<string[]> {
   return page.locator(sel).evaluateAll((els) => els.map((e) => e.id.replace(/^card-/, "")));
 }
 
+/** Every visible heading in the grid has at least one visible card in its group. */
+async function expectNoEmptyHeading(page: Page) {
+  const ok = await page.locator("#evidence-groups").evaluate((grid) => {
+    const vis = (el: Element) => (el as HTMLElement).getClientRects().length > 0;
+    const kids = Array.from(grid.children);
+    return kids.every((k, i) => {
+      if (k.tagName !== "H3" || !vis(k)) return true;
+      for (let j = i + 1; j < kids.length && kids[j].tagName !== "H3"; j++) if (vis(kids[j])) return true;
+      return false;
+    });
+  });
+  expect(ok).toBe(true);
+}
+
 const noHorizontalScroll = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 
@@ -162,13 +176,29 @@ test.describe("US1 evidence order", () => {
 
   test("390px: a flipped card stays visible after switching to trend, collapsed (CR1)", async ({ page }, info) => {
     test.skip(!isMobile(info), "mobile only");
-    const flip = page.locator("#card-spy button[aria-expanded]");
+    const flip = page.locator("#card-cpi button[aria-expanded]");
     await flip.click();
     await expect(flip).toHaveAttribute("aria-expanded", "true");
     await page.getByTestId("order-trend").click();
     await expect(page.getByTestId("show-all")).toHaveAttribute("aria-expanded", "false");
-    await expect(page.locator("#card-spy")).toBeVisible();
+    await expect(page.locator("#card-cpi")).toBeVisible();
     await expect(flip).toHaveAttribute("aria-expanded", "true");
+    await expectNoEmptyHeading(page);
+  });
+
+  test("390px: yield10, flipped in weight mode and past position 4 in trend order, stays visible (CR1)", async ({ page }, info) => {
+    test.skip(!isMobile(info), "mobile only");
+    const flip = page.locator("#card-yield10 button[aria-expanded]");
+    await flip.click();
+    await page.getByTestId("order-trend").click();
+    expect((await cardOrder(page)).indexOf("yield10")).toBeGreaterThanOrEqual(site.evidence.mobileInitial);
+    await expect(page.locator("#card-yield10")).toBeVisible();
+    await expect(flip).toHaveAttribute("aria-expanded", "true");
+    await expectNoEmptyHeading(page);
+    // Unflipping hides it again (nothing else is flipped).
+    await flip.click();
+    await expect(page.locator("#card-yield10")).toBeHidden();
+    await expect(page.locator("#evidence-groups article:visible")).toHaveCount(site.evidence.mobileInitial);
   });
 
   test("the choice is not stored: reload returns to By weight (TA2)", async ({ page }) => {
