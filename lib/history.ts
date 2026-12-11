@@ -45,7 +45,7 @@ export function trend20d(
 }
 
 /**
- * The most recent status change of any scored or context signal, from saved boards plus today's.
+ * The most recent status change of any scored signal (human-read included; never a context or event row), from saved boards plus today's.
  * `at` is the New York date of the board where the new status first showed. Ties go to config order.
  */
 export function lastFlip(
@@ -57,7 +57,7 @@ export function lastFlip(
   let best: { position: number; flip: NonNullable<Latest["lastFlip"]> } | null = null;
 
   for (const signal of today) {
-    if (signal.kind === "event") continue;
+    if (signal.kind !== "scored") continue;
     // `position` is the real index in the full board list; today's board comes last.
     const series: Array<{ status: Status; at: string; position: number }> = [];
     boards.forEach((board, position) => {

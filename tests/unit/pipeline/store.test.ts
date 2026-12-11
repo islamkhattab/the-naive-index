@@ -40,7 +40,7 @@ describe("readDataDir", () => {
   it("reads and validates the files that exist", () => {
     const dir = tmp();
     writeFileSync(join(dir, "latest.json"), readFileSync("data/latest.json"));
-    expect(readDataDir(dir).latest?.index).toBe(45);
+    expect(readDataDir(dir).latest?.index).toBe(46);
   });
 
   it("throws on an invalid file instead of overwriting it", () => {

@@ -19,26 +19,27 @@ const text = (html: string) => html.replace(/<[^>]+>/g, "\u0001").replace(/\u000
 describe("HeroSection, US1", () => {
   const html = hero();
   it("renders the Dec 8 values", () => {
-    expect(html).toContain('aria-label="Patience-o-Meter: 45 of 100, 47 Tabs Open"');
-    expect(html).toContain(">45<");
+    expect(html).toContain('aria-label="Patience-o-Meter: 46 of 100, 47 Tabs Open"');
+    expect(html).toContain(">46<");
     expect(html).toContain(">47 Tabs Open<");
     expect(html).toContain("Small steady buys only. Fed decision Dec 9.");
     expect(html).toContain("Q1 2027 VERDICT · DEC 8");
     expect(html).toContain("Leaning bull-moderate, not confirmed");
     expect(html).toContain(esc(site.verdictReason.replace("; {flips}.", "")));
     for (const word of ["BULLISH", "IMPROVING", "PENDING", "BEARISH"]) expect(html).toContain(`>${word}<`);
-    expect(html).not.toContain("NEUTRAL");
+    expect(html).toContain(">NEUTRAL<"); // v2: the context-only 10-yr is the one neutral signal
     expect(html).toContain(site.mascotCaption);
     expect(html).toContain(site.meterName);
   });
-  it("shows the counts 2/3/2/3", () => {
+  it("shows the counts 2/3/2/2 and one neutral", () => {
     const counts = [...html.matchAll(/data-stamp="(\w+)"[^>]*>[^<]*<\/span><span[^>]*>(\d+)</g)].map((m) => `${m[1]}:${m[2]}`);
-    expect(counts).toEqual(["bullish:2", "improving:3", "pending:2", "bearish:3"]);
+    expect(counts).toEqual(["bullish:2", "improving:3", "pending:2", "bearish:2", "neutral:1"]);
   });
   it("shows the neutral count only when above zero", () => {
     const board = dec8();
-    const html2 = hero({ ...board, verdict: { ...board.verdict, counts: { ...board.verdict.counts, neutral: 1 } } });
-    expect(html2).toContain(">NEUTRAL<");
+    const none = hero({ ...board, verdict: { ...board.verdict, counts: { ...board.verdict.counts, neutral: 0 } } });
+    expect(none).not.toContain(">NEUTRAL<");
+    expect(hero(board)).toContain(">NEUTRAL<");
   });
   it.each([0, 19, 20, 39, 40, 59, 60, 79, 80, 100])("index %i selects its zone and pose", (i) => {
     const board = withIndex(dec8(), i);

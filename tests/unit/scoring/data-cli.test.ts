@@ -19,7 +19,7 @@ describe("runFixture", () => {
   it("writes a latest.json equal to data/latest.json", async () => {
     const outDir = tmp();
     const board = await runFixture({ fixtureDir: "data/fixtures/dec8", outDir });
-    expect(board.index).toBe(45);
+    expect(board.index).toBe(46);
     expect(readFileSync(join(outDir, "latest.json"), "utf8")).toBe(golden);
     expect(readdirSync(outDir)).toEqual(["latest.json"]);
   });

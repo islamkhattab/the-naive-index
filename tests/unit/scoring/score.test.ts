@@ -33,14 +33,14 @@ describe("scoreSignal: every band edge scores as the config states", () => {
 
   it("scores the Dec 8 values", () => {
     expect(scoreSignal(byId("fedPath"), { hikes: 1.5 })).toBe(0);
-    expect(scoreSignal(byId("yield10"), { value: 5.03 })).toBe(-1);
     expect(scoreSignal(byId("breakeven10"), { value: 2.05 })).toBe(1);
     expect(scoreSignal(byId("realYield"), { value: 2.9 })).toBe(-1);
     expect(scoreSignal(byId("brent"), { value: 91 })).toBe(0);
   });
 
   it("rejects a missing input", () => {
-    expect(() => scoreSignal(byId("yield10"), {})).toThrow(/value/);
+    expect(() => scoreSignal(byId("realYield"), {})).toThrow(/value/);
+    expect(() => scoreSignal(byId("yield10"), { value: 5.03 })).toThrow(/context/); // v2: the 10-yr is not scored
   });
 });
 
@@ -49,13 +49,12 @@ describe("scoreSignal: every band edge scores as the config states", () => {
 describe("scoreSignal: the literal edges of the spec table", () => {
   const table: Record<string, Array<[number, number]>> = {
     fedPath: [[-3, 2], [-2, 2], [-1.99, 1], [0.5, 1], [0.51, 0], [2.99, 0], [3, -1], [3.99, -1], [4, -2], [6, -2]],
-    yield10: [[3.99, 2], [4.0, 1], [4.49, 1], [4.5, 0], [5.0, 0], [5.01, -1], [5.5, -1], [5.51, -2]],
     breakeven10: [
-      [2.1, 2], [2.25, 2], [2.26, 1], [2.3, 1], [2.31, 0], [2.6, 0], [2.61, -1], [2.8, -1], [2.81, -2],
-      [2.0, 1], [2.09, 1], [1.99, -1], [1.75, -1], [1.74, -2],
+      [2.09, 1], [2.1, 1], [2.149, 1], [2.15, 2], [2.25, 2], [2.26, 1], [2.3, 1], [2.31, 0], [2.6, 0], [2.61, -1], [2.8, -1], [2.81, -2],
+      [2.0, 1], [1.99, -1], [1.75, -1], [1.74, -2],
     ],
     realYield: [[1.49, 2], [1.5, 1], [1.99, 1], [2.0, 0], [2.5, 0], [2.51, -1], [3.0, -1], [3.01, -2]],
-    brent: [[74.99, 2], [75, 1], [89.99, 1], [90, 0], [105, 0], [105.01, -1], [120, -1], [120.01, -2]],
+    brent: [[74.99, 2], [75, 1], [89.99, 1], [90, 0], [94.99, 0], [95, -1], [105.01, -1], [120, -1], [120.01, -2]],
   };
   const inputName = (id: string) => (id === "fedPath" ? "hikes" : "value");
   for (const [id, rows] of Object.entries(table)) {
@@ -169,12 +168,12 @@ describe("indexFromScores (integer basis points, half up)", () => {
     expect(() => indexFromScores([{ score: 2, weightBp: 0 }])).toThrow(/no scored signal/);
   });
 
-  it("computes the Dec 8 board as 45", () => {
-    const scores = { fedPath: 0, cpi: -1, yield10: -1, breakeven10: 1, realYield: -1, brent: 0, spy: 1, aiTrade: -1, hySpread: 0, jobs: 0 };
+  it("computes the Dec 8 board as 46 (v2 weights)", () => {
+    const scores = { fedPath: 0, cpi: -1, yield10: 0, breakeven10: 1, realYield: -1, brent: 0, spy: 1, aiTrade: -1, hySpread: 0, jobs: 0 };
     const items = signals
       .filter((s) => s.id in scores)
       .map((s) => ({ score: scores[s.id as keyof typeof scores], weightBp: s.weightBp }));
-    expect(indexFromScores(items)).toBe(45);
+    expect(indexFromScores(items)).toBe(46);
   });
 });
 
@@ -198,12 +197,12 @@ describe("zoneFor", () => {
 });
 
 describe("bullRegion and distanceToBull (research R1, R3)", () => {
-  it("yield10: below 4.5", () => {
+  it("yield10 (context): the target range 3.5 to 4.5", () => {
     const y = byId("yield10");
     expect(distanceToBull(y, 4.2)).toBe(0);
     expect(distanceToBull(y, 5.03)).toBeCloseTo(0.53, 9);
     expect(distanceToBull(y, 4.8)).toBeCloseTo(0.3, 9);
-    expect(bullRegion(y)).toEqual([{ max: 4.5, maxInclusive: false }]);
+    expect(bullRegion(y)).toEqual([{ min: 3.5, minInclusive: true, max: 4.5, maxInclusive: true }]);
   });
 
   it("breakeven10: two-sided [2.0, 2.3]", () => {
@@ -250,7 +249,7 @@ describe("bullRegion and distanceToBull (research R1, R3)", () => {
 
 describe("bullRegion merges bull bands with the right inclusive edges (CR7)", () => {
   const withBands = (bands: Band[]): SignalConfig =>
-    ({ ...byId("yield10"), scoring: { kind: "bands", input: "value", bands } }) as SignalConfig;
+    ({ ...byId("realYield"), scoring: { kind: "bands", input: "value", bands } }) as SignalConfig;
   const bull = (bands: Band[]) => bullRegion(withBands(bands));
 
   it("keeps an edge inclusive when either interval includes it", () => {

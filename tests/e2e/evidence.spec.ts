@@ -84,7 +84,7 @@ test.describe("US1 rumor next to receipt", () => {
   test("one card per signal, grouped in status order", async ({ page }) => {
     await page.getByTestId("order-trend").click(); // the default is "By weight" since spec 006
     const headings = await page.locator("#evidence-groups h3").allTextContents();
-    expect(headings).toEqual(["Bullish · 2", "Improving · 3", "Pending · 4", "Bearish · 3"]);
+    expect(headings).toEqual(["Bullish · 2", "Improving · 3", "Pending · 4", "Bearish · 2", "Neutral · 1"]);
     for (const s of fixture.signals) await expect(card(page, s.id)).toHaveCount(1);
   });
 
@@ -247,7 +247,7 @@ test.describe("US3 honest states", () => {
     await expect(legend).toContainText("BULLISH");
     await expect(legend).toContainText("= what it means for stocks");
     const text = (await legend.innerText()).replace(/\s+/g, " ");
-    expect(text).toMatch(/BULLISH 2 IMPROVING 3 PENDING 2 BEARISH 3/);
+    expect(text).toMatch(/BULLISH 2 IMPROVING 3 PENDING 2 BEARISH 2/);
     const before = await page.evaluate(() => {
       const l = document.querySelector("[data-testid=stamp-legend]")!;
       const g = document.getElementById("evidence-groups")!;
@@ -326,7 +326,7 @@ test.describe("US4 mobile evidence", () => {
     await expect(btn).toHaveText("Show all 12 cards ↓");
     expect((await btn.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     await page.getByTestId("order-trend").click(); // the default is "By weight" since spec 006
-    await expect(page.locator("#evidence-groups h3")).toHaveCount(4);
+    await expect(page.locator("#evidence-groups h3")).toHaveCount(5);
     // Collapsed, headings whose cards are all hidden are hidden too (s10); the first group stays.
     await expect(page.locator("#evidence-groups h3").first()).toBeVisible();
     await expect(page.locator("#evidence-groups article:visible")).toHaveCount(4);
@@ -380,7 +380,7 @@ test("never-read human signal renders 'Not read yet' as stale, with no link", as
   await expect(stamp).toHaveCSS("border-top-style", "dashed");
 });
 
-test("a board with an unread human signal: no NEUTRAL stamp, own trend group, legend unchanged", async ({ page }) => {
+test("a board with an unread human signal: its stamp is not NEUTRAL, own trend group, legend unchanged", async ({ page }) => {
   const spy = fixture.signals.find((s) => s.id === "spy")!;
   const signals = fixture.signals.map((s) =>
     s.id === "spy"
@@ -389,7 +389,10 @@ test("a board with an unread human signal: no NEUTRAL stamp, own trend group, le
   );
   const board = { ...fixture, signals };
   await renderVariant(page, createElement(Evidence, { board }), 390);
-  await expect(page.locator("#evidence [data-stamp=neutral]")).toHaveCount(0);
+  // v2: the context-only 10-yr is the one genuine Neutral card; the unread spy is not
+  await expect(page.locator("#evidence [data-stamp=neutral]")).toHaveCount(1);
+  await expect(page.locator("#card-yield10 [data-stamp=neutral]")).toHaveCount(1);
+  await expect(page.locator("#card-spy [data-stamp=neutral]")).toHaveCount(0);
   await expect(page.locator("#card-spy [data-stamp=unread]")).toHaveText(site.evidence.unreadStamp);
   await expect(page.getByTestId("stamp-legend").locator("[data-stamp=unread], [data-stamp=neutral]")).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);

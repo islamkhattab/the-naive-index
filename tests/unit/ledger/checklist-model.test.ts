@@ -8,7 +8,7 @@ import { checklistModel } from "@/components/checklist-model";
 
 const board = Latest.parse(raw);
 const ctx = { copy: site.ledger, evidenceCopy: site.evidence, staleTradingDays: scoring.staleTradingDays };
-const IDS = ["fedPath", "cpi", "spy", "yield10", "breakeven10", "realYield", "brent", "aiTrade", "hySpread", "jobs"];
+const IDS = ["fedPath", "cpi", "realYield", "spy", "breakeven10", "brent", "aiTrade", "hySpread", "yield10", "jobs"];
 
 function withSignal(id: string, patch: Partial<BoardSignal>): typeof board {
   return { ...board, signals: board.signals.map((s) => (s.id === id ? ({ ...s, ...patch } as BoardSignal) : s)) };
@@ -26,18 +26,19 @@ describe("checklistModel rows (US2-1)", () => {
     const r = m.rows.find((x) => x.id === "yield10")!;
     expect(r.label).toBe("10Y yield");
     expect(r.summary).toBe(configs.find((c) => c.id === "yield10")!.summary);
-    expect(r.weightLabel).toBe("10%");
+    expect(r.weightLabel).toBe(site.ledger.contextOnly);
+    expect(r.scoreLabel).toBe(site.ledger.scoreNone);
     expect(r.valueLabel).toBe("5.03%");
     expect(r.asOfLabel).toBe("as of Dec 7");
     expect(r.sourceUrl).toBe("https://fred.stlouisfed.org/series/DGS10");
     expect(r.sourceName).toBe(board.signals.find((s) => s.id === "yield10")!.source.name);
-    expect(r.status).toBe("bearish");
+    expect(r.status).toBe("neutral");
     expect(r.unread).toBe(false);
     expect(r.stale).toBe(false);
   });
-  it("shows weights 15% to 5% and context only for jobs", () => {
+  it("shows weights 15% to 10% and context only for the 10-yr and jobs", () => {
     expect(m.rows.map((r) => r.weightLabel)).toEqual([
-      "15%", "15%", "15%", "10%", "10%", "10%", "10%", "10%", "5%", site.ledger.contextOnly,
+      "15%", "15%", "15%", "15%", "10%", "10%", "10%", "10%", site.ledger.contextOnly, site.ledger.contextOnly,
     ]);
   });
 });
@@ -88,6 +89,14 @@ describe("checklistModel math lines (US3-1)", () => {
     expect(m.mathLines.slice(0, 3)).toEqual(site.ledger.mathLines.slice(0, 3));
     expect(m.mathLines[3]).toContain(String(scoring.staleTradingDays));
     expect(m.mathLines[3]).not.toContain("{days}");
+  });
+  it("the staleness line covers overdue monthly releases too (2026-12-11)", () => {
+    expect(site.ledger.mathLines[3]).toBe(
+      "Daily data older than {days} US trading days, or a monthly release that's overdue, goes grey and is marked stale.",
+    );
+    expect(checklistModel(board, configs, ctx).mathLines[3]).toBe(
+      "Daily data older than 2 US trading days, or a monthly release that's overdue, goes grey and is marked stale.",
+    );
   });
   it("follows a changed window", () => {
     expect(checklistModel(board, configs, { ...ctx, staleTradingDays: 7 }).mathLines[3]).toContain("7");
@@ -149,7 +158,7 @@ describe("checklistModel score column and sum line (s8)", () => {
     }
     return b;
   };
-  it("shows each score signed with a real minus, and a dash for context", () => {
+  it("shows each score signed with a real minus, and a dash for context (jobs and the 10-yr)", () => {
     const m = checklistModel(board, configs, ctx);
     const by = Object.fromEntries(m.rows.map((r) => [r.id, r]));
     expect(by.spy.scoreLabel).toBe("+1");
@@ -157,29 +166,31 @@ describe("checklistModel score column and sum line (s8)", () => {
     expect(by.brent.scoreLabel).toBe("0");
     expect(by.jobs.scoreLabel).toBe(site.ledger.scoreNone);
     expect(by.jobs.scoreSrLabel).toBe(site.ledger.scoreContextLabel);
+    expect(by.yield10.scoreLabel).toBe(site.ledger.scoreNone);
+    expect(by.yield10.scoreSrLabel).toBe(site.ledger.scoreContextLabel);
   });
   it("shows a dash and an accessible label for a never-read row", () => {
     const r = checklistModel(unreadVariant(), configs, ctx).rows.find((x) => x.id === "spy")!;
     expect(r.scoreLabel).toBe(site.ledger.scoreNone);
     expect(r.scoreSrLabel).toBe(site.ledger.scoreUnreadLabel);
   });
-  it("the Dec 8 sum line ends at board.index (45)", () => {
+  it("the Dec 8 sum line ends at board.index (46)", () => {
     const m = checklistModel(board, configs, ctx);
-    expect(board.index).toBe(45);
-    expect(m.sumLine).toBe("\u03a3 score \u00d7 weight \u00f7 \u03a3 weight = \u22120.20 \u2192 (\u22120.20 + 2) \u00f7 4 \u00d7 100 = 45");
+    expect(board.index).toBe(46);
+    expect(m.sumLine).toBe("\u03a3 score \u00d7 weight \u00f7 \u03a3 weight = \u22120.15 \u2192 (\u22120.15 + 2) \u00f7 4 \u00d7 100 = 46");
     expect(m.sumLine.endsWith(` = ${board.index}`)).toBe(true);
   });
   it("with unread signals the denominator is the scored weights and the line still lands on the index", () => {
     const b = unreadVariant();
     const m = checklistModel(b, configs, ctx);
-    // hand check: sum score*w = -25, scored weights = 75 -> -0.33 -> (1.6667/4)*100 = 41.67 -> 42
-    expect(m.sumLine).toContain("\u22120.33");
-    expect(m.sumLine.endsWith(" = 42")).toBe(true);
+    // hand check: sum score*w = -2000 bp, scored weights = 7500 bp -> -0.27 -> (1.7333/4)*100 = 43.33 -> 43
+    expect(m.sumLine).toContain("\u22120.27");
+    expect(m.sumLine.endsWith(" = 43")).toBe(true);
   });
   it("a positive average has no sign and a zero average never reads minus zero", () => {
     const up = checklistModel(withSignal("cpi", { score: 2 } as Partial<BoardSignal>), configs, ctx);
-    expect(up.sumLine).toContain("= 0.25 \u2192 (0.25 + 2)");
-    const flat = checklistModel(withSignal("brent", { score: 2 } as Partial<BoardSignal>), configs, ctx);
+    expect(up.sumLine).toContain("= 0.30 \u2192 (0.30 + 2)");
+    const flat = checklistModel(withSignal("fedPath", { score: 1 } as Partial<BoardSignal>), configs, ctx);
     expect(flat.sumLine).toContain("= 0.00 \u2192 (0.00 + 2)");
   });
 });

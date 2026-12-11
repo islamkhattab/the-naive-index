@@ -53,10 +53,12 @@ changing code is not.
   - no I/O, network or filesystem access;
   - no `Date.now()` or `new Date()` without arguments; the clock is passed in as a parameter.
 - Tests for `lib/` MUST be written before the implementation and seen to fail first.
-- The Dec 8 fixture is a permanent golden test and MUST always pass:
-  - index 45;
-  - verdict "Leaning bull-moderate, not confirmed";
-  - counts 2 bullish / 3 improving / 2 pending / 3 bearish.
+- The Dec 8 fixture is a permanent golden test and MUST always pass, under two weight sets:
+  - v1 weights (frozen test-only snapshot, `config/scoring.v1.ts`): index 45, counts 2 bullish /
+    3 improving / 2 pending / 3 bearish;
+  - current weights (v2, 2026-12-11): index 46, counts 2 bullish / 3 improving / 2 pending /
+    2 bearish plus 1 neutral (the 10-yr is context only, so it is neutral instead of bearish);
+  - both give the verdict "Leaning bull-moderate, not confirmed".
 - The status and verdict rules MUST follow PRD §6 exactly, including its order: the first match
   wins.
 - The index formula MUST stay `round((Σ score_i × weight_i + 2) / 4 × 100)`.
@@ -223,6 +225,8 @@ Adding any of the following is a constitution amendment:
 - Reviews MUST check compliance on every PR.
 - Runtime agent guidance lives in `CLAUDE.md`. It MUST NOT contradict this file.
 
-**Version**: 1.2.0 | **Ratified**: 2026-12-09 | **Last Amended**: 2026-12-09 (1.2.0: principle 2
+**Version**: 1.3.0 | **Ratified**: 2026-12-09 | **Last Amended**: 2026-12-11 (1.3.0: principle 4
+golden rule versioned for the v2 scoring weights: v1 weights = 45, current weights = 46, both "Leaning
+bull-moderate, not confirmed". Operator-approved 2026-12-11. 1.2.0: principle 2
 expanded with human-read signals and the licensed-data ban; market feed removed. 1.1.0: principle
 10 expanded for the software factory; I0 exemption; share cards moved into the MVP via PRD §10)

@@ -19,7 +19,7 @@ Everyone online has a "the market will rip when…" theory. This is a one-page c
 3. **Stamp:** Bullish, Improving, Pending, Bearish or Neutral for stocks over the next quarter.
 4. **Needle:** each signal scores −2…+2 from a band table. The weighted average maps to 0–100 and lands in one of five zones. A signal that has never been read is left out, and the rest are rescaled.
 
-All thresholds, weights, copy and posts live in [`config/`](config/). The math in [`lib/`](lib/) is pure and tested, including a permanent Dec 8 golden fixture: index 45, "Leaning bull-moderate, not confirmed".
+All thresholds, weights, copy and posts live in [`config/`](config/). The math in [`lib/`](lib/) is pure and tested, including a permanent Dec 8 golden fixture: index 45 under the frozen v1 weights and 46 under the current ones, both "Leaning bull-moderate, not confirmed".
 
 ## Architecture
 
@@ -85,6 +85,7 @@ flowchart TD
 ```mermaid
 flowchart LR
   V["Each signal's value<br/>(+ as-of date)"] --> BAND["Band table<br/>score −2 … +2"]
+  V --> CTX["Context only: 10-yr yield and jobs<br/>shown with receipts, not scored,<br/>weight 0"] --> ST
   BAND --> ST["Stamp, first match wins:<br/>Pending → Bullish → Bearish<br/>→ Improving → Neutral"]
   BAND --> AVG["Weighted average<br/>never-read signals left out,<br/>other weights rescaled"]
   AVG --> IDX["Index 0–100"] --> ZONE["Zone<br/>Phone Face-Down … Posting Rockets"]
