@@ -15,7 +15,7 @@ import { site } from "@/config/site";
 const fixture = Latest.parse(raw);
 const ledger = site.ledger;
 const WEIGHT_ORDER = [
-  "fedPath", "cpi", "spy", "yield10", "breakeven10", "realYield", "brent", "aiTrade", "hySpread", "jobs", "fomc", "cpiDate",
+  "fedPath", "cpi", "realYield", "spy", "breakeven10", "brent", "aiTrade", "hySpread", "yield10", "jobs", "fomc", "cpiDate",
 ];
 const CHECKLIST_ORDER = WEIGHT_ORDER.filter((id) => id !== "fomc" && id !== "cpiDate");
 
@@ -75,7 +75,7 @@ test.describe("US1 evidence order", () => {
     await expect(page.locator("#evidence-groups h3")).toHaveCount(0);
     expect(await cardOrder(page)).toEqual(WEIGHT_ORDER);
     const firstThree = isMobile(info) ? (await cardOrder(page, true)).slice(0, 3) : WEIGHT_ORDER.slice(0, 3);
-    expect(firstThree).toEqual(["fedPath", "cpi", "spy"]);
+    expect(firstThree).toEqual(["fedPath", "cpi", "realYield"]);
   });
 
   test("By trend by click, Enter and Space restores the spec 003 grouping (US1-2)", async ({ page }) => {
@@ -85,10 +85,10 @@ test.describe("US1 evidence order", () => {
     await expect(trend).toHaveAttribute("aria-pressed", "true");
     await expect(weight).toHaveAttribute("aria-pressed", "false");
     expect(await page.locator("#evidence-groups h3").allTextContents()).toEqual([
-      "Bullish · 2", "Improving · 3", "Pending · 4", "Bearish · 3",
+      "Bullish · 2", "Improving · 3", "Pending · 4", "Bearish · 2", "Neutral · 1",
     ]);
     expect(await cardOrder(page)).toEqual([
-      "breakeven10", "spy", "brent", "hySpread", "jobs", "fedPath", "cpi", "fomc", "cpiDate", "yield10", "realYield", "aiTrade",
+      "breakeven10", "spy", "brent", "hySpread", "jobs", "fedPath", "cpi", "fomc", "cpiDate", "realYield", "aiTrade", "yield10",
     ]);
     await weight.focus();
     await page.keyboard.press("Enter");
@@ -119,20 +119,20 @@ test.describe("US1 evidence order", () => {
 
   test("390px: four heaviest first, Show all, trend keeps the expanded state (US1-4)", async ({ page }, info) => {
     test.skip(!isMobile(info), "mobile only");
-    expect(await cardOrder(page, true)).toEqual(["fedPath", "cpi", "spy", "yield10"]);
+    expect(await cardOrder(page, true)).toEqual(["fedPath", "cpi", "realYield", "spy"]);
     await page.getByTestId("show-all").click();
     await expect(page.locator("#evidence-groups article:visible")).toHaveCount(12);
     await expect(page.locator("#card-breakeven10")).toBeFocused();
     await page.getByTestId("order-trend").click();
     await expect(page.locator("#evidence-groups article:visible")).toHaveCount(12);
-    await expect(page.locator("#evidence-groups h3")).toHaveCount(4);
+    await expect(page.locator("#evidence-groups h3")).toHaveCount(5);
     await page.getByTestId("order-weight").click();
     await page.getByTestId("show-all").click();
-    expect(await cardOrder(page, true)).toEqual(["fedPath", "cpi", "spy", "yield10"]);
+    expect(await cardOrder(page, true)).toEqual(["fedPath", "cpi", "realYield", "spy"]);
     await page.getByTestId("order-trend").click();
     // Collapsed hides by weight rank in both modes (CR1): the same four heaviest, in trend DOM order.
-    expect(await cardOrder(page, true)).toEqual(["spy", "fedPath", "cpi", "yield10"]);
-    await expect(page.locator("#evidence-groups h3:visible")).toHaveCount(4);
+    expect(await cardOrder(page, true)).toEqual(["spy", "fedPath", "cpi", "realYield"]);
+    await expect(page.locator("#evidence-groups h3:visible")).toHaveCount(5);
   });
 
   test("390px: a flipped card stays visible after switching to trend, collapsed (CR1)", async ({ page }, info) => {
@@ -228,6 +228,9 @@ test.describe("US2 checklist", () => {
       expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     }
     await expect(page.locator("[data-testid=checklist-row][data-id=jobs] [data-cell=weight]")).toHaveText(`${ledger.columns.weight}: ${ledger.contextOnly}`);
+    // v2: the 10-yr is context only, like jobs
+    await expect(page.locator("[data-testid=checklist-row][data-id=yield10] [data-cell=weight]")).toHaveText(`${ledger.columns.weight}: ${ledger.contextOnly}`);
+    await expect(page.locator("[data-testid=checklist-row][data-id=yield10] [data-cell=score] [aria-hidden=true]")).toHaveText(ledger.scoreNone);
     await expect(page.locator("[data-testid=checklist-row][data-id=cpi] [data-cell=value]")).toContainText("as of Oct 1");
   });
 
@@ -246,7 +249,7 @@ test.describe("US2 checklist", () => {
     await expect(jobs.locator("[aria-hidden=true]")).toHaveText(ledger.scoreNone);
     await expect(jobs).toHaveText(`${ledger.columns.score}: ${ledger.scoreNone}${ledger.scoreContextLabel}`);
     const sum = page.getByTestId("checklist-sum");
-    await expect(sum).toHaveText(`\u03a3 score \u00d7 weight \u00f7 \u03a3 weight = ${MINUS}0.20 \u2192 (${MINUS}0.20 + 2) \u00f7 4 \u00d7 100 = ${fixture.index}`);
+    await expect(sum).toHaveText(`\u03a3 score \u00d7 weight \u00f7 \u03a3 weight = ${MINUS}0.15 \u2192 (${MINUS}0.15 + 2) \u00f7 4 \u00d7 100 = ${fixture.index}`);
   });
 
   test("total reads 100% and there is no never-read note (US2-2)", async ({ page }) => {
