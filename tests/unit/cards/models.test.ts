@@ -21,9 +21,9 @@ describe("ogModel", () => {
     expect(m.zoneName).toBe("47 Tabs Open");
     expect(m.markerPct).toBe(46);
     expect(m.meterTitle).toBe("PATIENCE-O-METER™ · DEC 8, 2026");
-    expect(m.post.name).toBe("Bond Guy");
-    expect(m.post.parodyLabel).toBe("Overheard on X · parody");
-    expect(m.stamp).toBe("neutral");
+    expect(m.post.name).toBe("Gas Station Economist");
+    expect(m.post.parodyLabel).toBe("Overheard on Facebook · parody");
+    expect(m.stamp).toBe("pending");
     expect(m.pose).toBe("tabs-open");
     expect(m.domain).toBe("the-naive-index.pages.dev");
     expect(m.disclaimer).toContain("Not financial advice");
@@ -37,17 +37,17 @@ describe("ogModel", () => {
 });
 
 describe("ageWellModel", () => {
-  it("Dec 8: the 10Y yield receipt", () => {
+  it("Dec 8: the CPI receipt (no scored flip, largest |score|)", () => {
     const m = ageWellModel(dec8, configs);
     expect(m.title).toBe("Did this post age well?");
-    expect(m.post.name).toBe("Bond Guy");
-    expect(m.post.parodyLabel).toBe("Overheard on X · parody");
-    expect(m.label).toBe("10Y yield");
-    expect(m.reading).toEqual({ kind: "value", display: "5.03%", spark: [4.8, 4.86, 4.91, 4.97, 5.03], asOf: "2026-12-07", stale: false });
-    expect(m.needed).toBe("UNDER 4.5%");
-    expect(m.readsAs).toBe("NEUTRAL");
-    expect(m.source).toBe("SRC: FRED DGS10");
-    expect(m.stamp).toBe("neutral");
+    expect(m.post.name).toBe("Gas Station Economist");
+    expect(m.post.parodyLabel).toBe("Overheard on Facebook · parody");
+    expect(m.label).toBe("CPI");
+    expect(m.reading).toEqual({ kind: "value", display: "4.1%", spark: [3.7, 3.8, 3.9, 4, 4.1], asOf: "2026-10-01", stale: false });
+    expect(m.needed).toBe("UNDER 3% AND FALLING");
+    expect(m.readsAs).toBe("PENDING");
+    expect(m.source).toBe("SRC: FRED CPIAUCSL");
+    expect(m.stamp).toBe("pending");
     expect(m.timestamp).toBe("DEC 8 2026 · 2:00 PM ET");
   });
   it("no flip: the largest |score| signal", () => {
@@ -65,7 +65,7 @@ describe("ageWellModel", () => {
   it("stale value is flagged with the date", () => {
     const m = ageWellModel(staleBoard, configs);
     expect(m.reading.kind === "value" && m.reading.stale).toBe(true);
-    expect(allStrings(m).some((s) => s === "STALE · Dec 7")).toBe(true);
+    expect(allStrings(m).some((s) => s === "STALE · Oct 1")).toBe(true);
   });
   it("clips long labels", () => {
     const m = ageWellModel(longLabels, longConfigs(max));
@@ -110,7 +110,7 @@ describe("receiptModel", () => {
     expect(hy.word).toBe(site.evidence.unreadStamp);
     expect(hy.word).not.toBe("NEUTRAL");
     const s = receiptModel(staleBoard, configs);
-    expect(s.lines.find((l) => l.label === "10Y yield")!.suffix).toBe("(stale)");
+    expect(s.lines.find((l) => l.label === "CPI")!.suffix).toBe("(stale)");
   });
   it("clips labels and folds overflow into +N more", () => {
     const long = receiptModel(dec8, longConfigs(max));

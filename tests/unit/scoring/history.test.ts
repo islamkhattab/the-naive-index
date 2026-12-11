@@ -72,14 +72,28 @@ describe("lastFlip", () => {
     expect(lastFlip([], today("bearish"), NOW)).toBeNull();
   });
 
-  it("finds yield10 bearish to neutral at 2026-12-08 in the fixture (v2: the 10-yr is context only)", () => {
+  it("the fixture has no flip: yield10 went bearish to neutral only because it became context (v2)", () => {
     const todays = board.signals.map((s) => ({ id: s.id, kind: s.kind, status: s.status }));
-    expect(lastFlip(history, todays, NOW)).toEqual({
-      signalId: "yield10",
-      from: "bearish",
-      to: "neutral",
-      at: "2026-12-08",
-    });
+    expect(lastFlip(history, todays, NOW)).toBeNull();
+  });
+
+  it("ignores a context row's flip, whatever happened before it was context", () => {
+    const h = [entry("2026-12-04T15:00:00Z", 45, { yield10: "bearish", jobs: "neutral" })];
+    const todays = [
+      { id: "yield10" as const, kind: "context", status: "neutral" as Status },
+      { id: "jobs" as const, kind: "context", status: "improving" as Status },
+    ];
+    expect(lastFlip(h, todays, NOW)).toBeNull();
+  });
+
+  it("still finds a real scored flip next to context flips", () => {
+    const h = [entry("2026-12-04T15:00:00Z", 45, { yield10: "bearish", jobs: "neutral", brent: "neutral" })];
+    const todays = [
+      { id: "yield10" as const, kind: "context", status: "neutral" as Status },
+      { id: "jobs" as const, kind: "context", status: "improving" as Status },
+      { id: "brent" as const, kind: "scored", status: "bearish" as Status },
+    ];
+    expect(lastFlip(h, todays, NOW)).toEqual({ signalId: "brent", from: "neutral", to: "bearish", at: "2026-12-08" });
   });
 
   it("dates a flip that happens today with today's date", () => {

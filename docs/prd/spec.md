@@ -230,7 +230,7 @@ index = round((raw + 2) / 4 × 100)     // 0 … 100
   "signals": [{ "id": "yield10", "value": 5.03, "display": "5.03%", "note": "Target: below 4.75%",
                 "score": -1, "status": "bearish", "stale": false, "asOf": "2026-12-07",
                 "spark": [4.8, 4.86, 4.91, 4.97, 5.03] }],
-  "lastFlip": { "signalId": "yield10", "from": "improving", "to": "bearish", "at": "2026-12-05" }
+  "lastFlip": { "signalId": "brent", "from": "neutral", "to": "bearish", "at": "2026-12-05" }  // scored signals only; context and event rows never flip
 }
 ```
 
@@ -243,7 +243,7 @@ All three are rendered at build time with Satori/`@vercel/og` from `latest.json`
 | Card | Size | Content | Used for |
 |---|---|---|---|
 | **OG link preview** | 1200×630 | Corkboard, Patience-o-Meter sheet (number, zone, strip with marker), one pinned post + stamp, mascot polaroid, tagline sticky, caution-tape domain | `og:image` / `twitter:image` |
-| **"Did this post age well?"** | 1200×675 | Black background, the parody post next to its receipt (value, needed, reads-as, sparkline), big stamp. The signal is `lastFlip` | X / LinkedIn share |
+| **"Did this post age well?"** | 1200×675 | Black background, the parody post next to its receipt (value, needed, reads-as, sparkline), big stamp. The signal is `lastFlip` (scored signals only, never context or event rows; with no flip, the largest \|score\|) | X / LinkedIn share |
 | **Daily receipt** | 1080×1080 | Yellow background, "Today's market, itemized": every signal as a line item (▲ BULL / ↗ IMPROVING / … PENDING / ▼ BEAR), counts, **TOTAL VIBE = index**, zone, "No refunds. Not financial advice." Cashier: "Some Guy on X" | Instagram / LinkedIn square |
 
 - The **Share today's vibe** button opens a sheet with all three cards: download, copy link, post to X (with prefilled text), and post to LinkedIn.

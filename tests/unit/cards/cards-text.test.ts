@@ -15,14 +15,14 @@ const age = collectText(AgeWellCard({ m: ageWellModel(dec8, configs) }));
 const receipt = collectText(ReceiptCard({ m: receiptModel(dec8, configs) }));
 
 describe("OG card text (AS-1.1)", () => {
-  it.each(["47 Tabs Open", "Overheard on X · parody", "me, today", site.tagline, site.disclaimer, site.fredNoticeShort, "Bond Guy"])(
+  it.each(["47 Tabs Open", "Overheard on Facebook · parody", "me, today", site.tagline, site.disclaimer, site.fredNoticeShort, "Gas Station Economist"])(
     "contains %s",
     (t) => expect(og).toContain(t),
   );
   it("carries the domain", () => expect(og.join(" ").toLowerCase()).toContain(site.domainLabel));
   it("shows the index as its own element and the stamp once", () => {
     expect(og.filter((t) => t === "46")).toHaveLength(1);
-    expect(og.filter((t) => t === "NEUTRAL")).toHaveLength(1);
+    expect(og.filter((t) => t === "PENDING")).toHaveLength(1);
   });
   it("puts the brand and domain on the caution tape from config", () => {
     expect(og).toContain(fill(cards.copy.domainStrip, { domain: site.domainLabel.toUpperCase() }));
@@ -31,13 +31,13 @@ describe("OG card text (AS-1.1)", () => {
 });
 
 describe("age-well card text (AS-3.1)", () => {
-  it.each(["Did this post age well?".toUpperCase(), "Overheard on X · parody", "5.03%", "NEEDED", "UNDER 4.5%", "READS AS", "SRC: FRED DGS10", site.disclaimer, site.fredNoticeShort])(
+  it.each(["Did this post age well?".toUpperCase(), "Overheard on Facebook · parody", "4.1%", "NEEDED", "READS AS", "SRC: FRED CPIAUCSL", site.disclaimer, site.fredNoticeShort])(
     "contains %s",
     (t) => expect(age).toContain(t),
   );
   it("carries the domain", () => expect(age.join(" ").toLowerCase()).toContain(site.domainLabel));
-  it("says NEUTRAL twice (v2: the 10-yr is context only): the reading and the stamp", () => {
-    expect(age.filter((t) => t === "NEUTRAL")).toHaveLength(2);
+  it("says PENDING twice (v2: no scored flip, so the featured card is cpi): the reading and the stamp", () => {
+    expect(age.filter((t) => t === "PENDING")).toHaveLength(2);
   });
 });
 

@@ -22,7 +22,7 @@ export const humanFeatured: Latest = {
   ...copy(dec8),
   lastFlip: { signalId: "spy", from: "improving", to: "bullish", at: "2026-12-04" },
 };
-export const staleBoard: Latest = patch(dec8, "yield10", (s) => {
+export const staleBoard: Latest = patch(dec8, "cpi", (s) => {
   s.stale = true;
 });
 export const allUnread: Latest = (() => {

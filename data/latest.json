@@ -310,10 +310,5 @@
       "nextEventAt": "2026-12-10T13:30:00Z"
     }
   ],
-  "lastFlip": {
-    "signalId": "yield10",
-    "from": "bearish",
-    "to": "neutral",
-    "at": "2026-12-08"
-  }
+  "lastFlip": null
 }

@@ -65,7 +65,7 @@ describe("share helpers (Dec 8)", () => {
     expect(specs[0].href).toBe("/cards/og.png?v=2026-12-08");
     expect(specs[0].downloadName).toBe("naive-index-og-2026-12-08.png");
     expect(specs[0].alt).toBe("Patience-o-Meter 46, 47 Tabs Open, 2 bullish, 2 bearish");
-    expect(specs[1].alt).toContain("Bond Guy");
+    expect(specs[1].alt).toContain("Gas Station Economist");
   });
 });
 
