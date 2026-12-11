@@ -48,7 +48,7 @@ A one-page meme dashboard. Parody "the market will rip when…" posts are pinned
 4. **Tuning lives in `config/`.** Thresholds, band tables, weights, copy, parody posts, zones, events and links never go in components or `lib/`.
 5. **The math is pure and tested.**
    - `lib/` has no I/O and never calls `Date.now()`. Pass the clock in.
-   - The Dec 8 fixture must always pass: index 45, "Leaning bull-moderate, not confirmed", counts 2/3/2/3.
+   - The Dec 8 fixture must always pass under both weight sets: v1 weights (frozen in `config/scoring.v1.ts`) give index 45 and counts 2/3/2/3; the current weights give index 46 and counts 2/3/2/2 plus 1 neutral. Both give "Leaning bull-moderate, not confirmed".
 6. **Receipts.**
    - Every value shows a source link and an `asOf`.
    - Data older than 2 US trading days is marked stale.

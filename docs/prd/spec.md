@@ -2,6 +2,7 @@
 
 > A one-page meme dashboard. Every "the market will rip when…" take from X and Facebook gets pinned to a corkboard, checked against real data every 2 hours, and summed into one 0–100 needle.
 > Status: v1.1 spec, Dec 9, 2026 (human-read signals, §5 and §7).
+> Changelog: v2 scoring (2026-12-11): de-duplicated rates (10-yr → context), real yield 15%, HY spread 10%, Brent −1 from $95, breakevens +2 from 2.15%. Operator-approved after BA review.
 > Previously v1.0, Dec 8, 2026. Personal side project. Not financial advice.
 > Design reference (Claude Design canvas): https://claude.ai/artifact/6jTedspBnjFeNzocUx5Syv
 
@@ -119,15 +120,15 @@ Each signal scores **−2 … +2**. All thresholds, weights, copy and parody pos
 
 | id | Tile | Source (auto) | Bullish if | Bearish if | Weight |
 |---|---|---|---|---|---|
-| `fedPath` | Fed path (hikes priced, 12 mo) | FRED `DGS2` − `DFEDTARU` proxy; manual override allowed | Pause or cuts priced | ≥3 hikes priced | 15% |
+| `fedPath` | Fed path (hikes priced, ~2 yrs) | FRED `DGS2` − `DFEDTARU` proxy; manual override allowed | Pause or cuts priced | ≥3 hikes priced | 15% |
 | `cpi` | CPI YoY + 3-mo trend | FRED `CPIAUCSL` | <3% and falling 2 prints | >4% and rising | 15% |
-| `yield10` | 10Y Treasury | FRED `DGS10` | <4.5% | >5.0% | 10% |
-| `breakeven10` | 10Y inflation expectations | FRED `T10YIE` | 2.0–2.3% | >2.6%, or <2.0% (recession scare) | 10% |
-| `realYield` | Real yield (10Y TIPS) | FRED `DFII10` | <2.0% | >2.5% | 10% |
-| `brent` | Brent oil | FRED `DCOILBRENTEU` | <$90 | >$105 | 10% |
+| `yield10` | 10Y Treasury | FRED `DGS10` | Context only (shown, not scored; it moves with the real yield) | — | 0% |
+| `breakeven10` | 10Y inflation expectations | FRED `T10YIE` | 2.0–2.3% (+2 from 2.15%) | >2.6%, or <2.0% (recession scare) | 10% |
+| `realYield` | Real yield (10Y TIPS) | FRED `DFII10` | <2.0% | >2.5% | 15% |
+| `brent` | Brent oil | FRED `DCOILBRENTEU` | <$90 | >$95 (−1 from $95, −2 above $120) | 10% |
 | `spy` | SPY higher lows | **Human-read** (see below) | Higher lows, above 50-wk MA | Lower low (below the last swing low) | 15% |
 | `aiTrade` | AI trade (NVDA, MSFT, AVGO, SMH) | **Human-read** | Basket beats SPY over 20d, near highs | Basket lags SPY, >15% off highs | 10% |
-| `hySpread` | HY credit spreads | **Human-read** (ICE BofA HY OAS, read on a public chart) | <4% | >5% | 5% |
+| `hySpread` | HY credit spreads | **Human-read** (ICE BofA HY OAS, read on a public chart) | <4% | >5% | 10% |
 | `jobs` | Jobs (payrolls, 3-mo avg) | FRED `PAYEMS` | Context only (two-sided) | — | 0% |
 | `fomc` / `cpiDate` | Event tiles | Fed calendar (static yearly list), FRED release dates | Always shown as Pending inside the 48h window | — | 0% |
 
@@ -283,7 +284,7 @@ Repo layout:
 - Gauge + zone + mascot (5 static SVG poses).
 - Verdict sticky note.
 - Caution tape.
-- 9 scored tiles + jobs + event tiles, with the flip.
+- 8 scored tiles + the 10-yr and jobs as context + event tiles, with the flip.
 - Stamp legend.
 - Evidence order toggle (by weight, by trend) and "The whole checklist" receipt with the math at a glance (added 2026-12-09, spec 006).
 - Outro with author note and LinkedIn / X / GitHub links.
@@ -320,7 +321,7 @@ Repo layout:
 
 ## 12. Acceptance checks
 
-- [ ] `score.ts`, `status.ts` and `verdict.ts` are covered by unit tests, including the Dec 8 fixture. Expected result: index 45, "Leaning bull-moderate, not confirmed", counts 2/3/2/3.
+- [ ] `score.ts`, `status.ts` and `verdict.ts` are covered by unit tests, including the Dec 8 fixture. Expected result: index 45 under the frozen v1 weights and 46 under the current weights, both "Leaning bull-moderate, not confirmed", with counts 2/3/2/3 (v1) and 2/3/2/2 plus 1 neutral (current: the context-only 10-yr is neutral, not bearish).
 - [ ] Flipping a card changes only that card. It works by keyboard and is announced to screen readers (`aria-expanded`).
 - [ ] At 390px: no horizontal scroll, every touch target ≥ 44px.
 - [ ] The cron run finishes in under 2 min and survives one source failing (that tile goes stale, the rest update).
