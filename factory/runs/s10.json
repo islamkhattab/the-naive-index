@@ -1,0 +1,20 @@
+{
+  "stream": "s10",
+  "events": [
+    {
+      "round": "2",
+      "sha": "a55c3fe",
+      "verdict": "PASS",
+      "criteria": "5/5",
+      "at": "2026-12-11T13:57:22.483Z",
+      "station": "evaluator"
+    },
+    {
+      "branch": "s10-evidence-fixes",
+      "sha": "a55c3fe5caff812d3800141f92f662bfef0953cf",
+      "result": "merged",
+      "at": "2026-12-11T13:57:22.527Z",
+      "station": "merge-queue"
+    }
+  ]
+}

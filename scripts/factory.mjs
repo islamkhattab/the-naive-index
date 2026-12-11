@@ -62,7 +62,7 @@ function board(stream, status, note = "") {
 }
 
 function record(stream, station, json, ...kv) {
-  if (!/^(I0|s[1-9])$/.test(stream ?? "") || !station) throw new Error("usage: record <s1..s9|I0> <station> ['<json>'] [key=value ...]");
+  if (!/^(I0|s[1-9][0-9]*)$/.test(stream ?? "") || !station) throw new Error("usage: record <s1..sN|I0> <station> ['<json>'] [key=value ...]");
   const path = `${root}/factory/runs/${stream}.json`;
   const run = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : { stream, events: [] };
   const extra = Object.fromEntries(kv.map((p) => [p.slice(0, p.indexOf("=")), p.slice(p.indexOf("=") + 1)]));
