@@ -430,3 +430,57 @@ describe("today's board under v2 (Dec 8–10 data)", () => {
     expect(b.index).toBe(40);
   });
 });
+
+describe("scoringSince: boards saved under older weights are not history (v2 cutover)", () => {
+  const SINCE = "2026-12-08T00:00:00Z";
+  const live = (h: typeof history, since = SINCE) =>
+    buildBoard(input(), h, config({ mode: "live", tuning: { ...engineTuning, scoringSince: since } }));
+  const entry = (asOf: string, index: number, brent: string) =>
+    History.parse([
+      {
+        asOf, index, zone: "tabs-open",
+        counts: { bullish: 0, improving: 0, pending: 0, bearish: 0, neutral: 0 },
+        signals: [{ id: "brent", score: 0, status: brent }],
+      },
+    ])[0];
+
+  it("live shape: brent neutral before the cutover, bearish today, gives no lastFlip, delta1d or trend20d", () => {
+    const i = input();
+    i.readings.brent!.value = 101.36;
+    const old = History.parse([entry("2026-12-07T15:00:00Z", 43, "neutral"), entry("2026-11-09T19:00:00Z", 39, "neutral")]);
+    const b = buildBoard(i, old, config({ mode: "live", tuning: { ...engineTuning, scoringSince: SINCE } }));
+    expect(sig(b, "brent").status).toBe("bearish");
+    expect(b.lastFlip).toBeNull();
+    expect(b.delta1d).toBeNull();
+    expect(b.trend20d).toBeNull(); // short history: verdict falls through to the non-confirmed rows
+    expect(b.verdict.label).not.toBe(scoring.verdict.labels.confirmed);
+  });
+
+  it("without the cutover the same history would show the fake flip and a delta", () => {
+    const i = input();
+    i.readings.brent!.value = 101.36;
+    const old = History.parse([entry("2026-12-07T15:00:00Z", 43, "neutral")]);
+    const b = buildBoard(i, old, config({ mode: "live", tuning: { ...engineTuning, scoringSince: "2026-01-01T00:00:00Z" } }));
+    expect(b.lastFlip?.signalId).toBe("brent");
+    expect(b.delta1d).not.toBeNull();
+  });
+
+  it("trend20d ignores pre-cutover entries and uses post-cutover ones", () => {
+    const h = History.parse([entry("2026-11-09T19:00:00Z", 39, "neutral")]);
+    expect(live(h).trend20d).toBeNull();
+    expect(live(h, "2026-11-01T00:00:00Z").trend20d).toBe(7);
+  });
+
+  it("a real scored flip after the cutover is still found", () => {
+    const i = input();
+    i.readings.brent!.value = 101.36;
+    const h = History.parse([entry("2026-12-07T15:00:00Z", 43, "neutral"), entry("2026-12-08T10:00:00Z", 44, "neutral")]);
+    const b = buildBoard(i, h, config({ mode: "live", tuning: { ...engineTuning, scoringSince: SINCE } }));
+    expect(b.lastFlip).toEqual({ signalId: "brent", from: "neutral", to: "bearish", at: "2026-12-08" });
+  });
+
+  it("fixture mode replays its own history untouched", () => {
+    const b = buildBoard(input(), history, config({ tuning: { ...engineTuning, scoringSince: "2030-01-01T00:00:00Z" } }));
+    expect(b.trend20d).toBe(7);
+  });
+});

@@ -67,4 +67,9 @@ export const engineTuning = {
   trendToleranceTradingDays: 2,
   /** The events calendar must have been verified within this many days of the board date. */
   eventsVerifiedMaxAgeDays: 180,
+  /**
+   * First instant scored under the current weights and bands (v2). Older history boards are ignored for
+   * lastFlip, delta1d and trend20d in live builds. The operator sets this to the v2 deploy time.
+   */
+  scoringSince: "2026-12-11T00:00:00Z",
 } as const;

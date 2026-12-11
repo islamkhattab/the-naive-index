@@ -220,15 +220,15 @@ index = round((raw + 2) / 4 × 100)     // 0 … 100
 {
   "asOf": "2026-12-08T19:00:00Z",
   "nextRefresh": "2026-12-08T21:00:00Z",
-  "index": 45, "delta1d": null, "trend20d": 6,
+  "index": 46, "delta1d": null, "trend20d": 7,
   "zone": "tabs-open",
   "verdict": { "quarter": "2027Q1", "label": "Leaning bull-moderate, not confirmed",
-               "counts": { "bullish": 2, "improving": 3, "pending": 2, "bearish": 3 },
+               "counts": { "bullish": 2, "improving": 3, "pending": 2, "bearish": 2, "neutral": 1 },
                "reason": "Confirms at 3–4 bullish; Dec 9 and 10 can flip two.", "override": null },
   "events": [{ "id": "fomc", "name": "Fed decision", "at": "2026-12-09T19:00:00Z", "tier": 1 },
              { "id": "cpi", "name": "CPI", "at": "2026-12-10T13:30:00Z", "tier": 1 }],
   "signals": [{ "id": "yield10", "value": 5.03, "display": "5.03%", "note": "Target: below 4.75%",
-                "score": -1, "status": "bearish", "stale": false, "asOf": "2026-12-07",
+                "kind": "context", "score": 0, "status": "neutral", "stale": false, "asOf": "2026-12-07",
                 "spark": [4.8, 4.86, 4.91, 4.97, 5.03] }],
   "lastFlip": { "signalId": "brent", "from": "neutral", "to": "bearish", "at": "2026-12-05" }  // scored signals only; context and event rows never flip
 }

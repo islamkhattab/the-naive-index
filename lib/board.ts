@@ -50,6 +50,12 @@ export type EngineTuning = {
   trendToleranceTradingDays: number;
   /** Events calendar is expired when `verifiedAt` is more than this many days before the board date. */
   eventsVerifiedMaxAgeDays: number;
+  /**
+   * Boards saved before this instant were scored under older weights and bands. Live builds leave them out of
+   * lastFlip, delta1d and trend20d, so a scoring change never shows up as market movement. Fixture builds replay
+   * their own frozen history and ignore it.
+   */
+  scoringSince: string;
 };
 
 export type EngineConfig = {
@@ -132,7 +138,8 @@ function urlOf(config: SignalConfig): string {
   return config.source.url;
 }
 
-export function buildBoard(input: BoardInput, history: History, cfg: EngineConfig): Latest {
+export function buildBoard(input: BoardInput, fullHistory: History, cfg: EngineConfig): Latest {
+  const history = cfg.mode === "live" ? fullHistory.filter((e) => e.asOf >= cfg.tuning.scoringSince) : fullHistory;
   const { now } = input;
   const sc = cfg.scoring;
   const closed = cfg.holidays.closed;
