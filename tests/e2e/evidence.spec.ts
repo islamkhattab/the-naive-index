@@ -327,7 +327,9 @@ test.describe("US4 mobile evidence", () => {
     expect((await btn.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     await page.getByTestId("order-trend").click(); // the default is "By weight" since spec 006
     await expect(page.locator("#evidence-groups h3")).toHaveCount(4);
-    for (const h of await page.locator("#evidence-groups h3").all()) await expect(h).toBeVisible();
+    // Collapsed, headings whose cards are all hidden are hidden too (s10); the first group stays.
+    await expect(page.locator("#evidence-groups h3").first()).toBeVisible();
+    await expect(page.locator("#evidence-groups article:visible")).toHaveCount(4);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   });
 

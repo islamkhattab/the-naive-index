@@ -130,19 +130,44 @@ test.describe("US1 evidence order", () => {
     await page.getByTestId("show-all").click();
     expect(await cardOrder(page, true)).toEqual(["fedPath", "cpi", "spy", "yield10"]);
     await page.getByTestId("order-trend").click();
-    // Collapsed hides by weight rank in both modes (CR1): the same four heaviest, in trend DOM order.
-    expect(await cardOrder(page, true)).toEqual(["spy", "fedPath", "cpi", "yield10"]);
+    // Collapsed in trend mode shows the first four cards in display order (s10), not the four heaviest.
+    expect(await cardOrder(page, true)).toEqual((await cardOrder(page)).slice(0, 4));
+  });
+
+  test("390px trend, collapsed: no empty group, four cards, Show all focuses the 5th (s10)", async ({ page }, info) => {
+    test.skip(!isMobile(info), "mobile only");
+    await page.getByTestId("order-trend").click();
+    await expect(page.getByTestId("show-all")).toHaveAttribute("aria-expanded", "false");
+    const mobileInitial = site.evidence.mobileInitial;
+    await expect(page.locator("#evidence-groups article:visible")).toHaveCount(mobileInitial);
+    // Every visible heading has a visible card after it, before the next heading.
+    const ok = await page.locator("#evidence-groups").evaluate((grid) => {
+      const vis = (el: Element) => (el as HTMLElement).getClientRects().length > 0;
+      const kids = Array.from(grid.children);
+      return kids.every((k, i) => {
+        if (k.tagName !== "H3" || !vis(k)) return true;
+        const next = kids[i + 1];
+        return !!next && next.tagName !== "H3" && vis(next);
+      });
+    });
+    expect(ok).toBe(true);
+    expect(await page.locator("#evidence-groups h3:visible").count()).toBeGreaterThan(0);
+    const order = await cardOrder(page);
+    await page.getByTestId("show-all").click();
+    await expect(page.locator("#evidence-groups article:visible")).toHaveCount(12);
     await expect(page.locator("#evidence-groups h3:visible")).toHaveCount(4);
+    await expect(page.locator(`#card-${order[mobileInitial]}`)).toBeFocused();
+    expect(await noHorizontalScroll(page)).toBe(true);
   });
 
   test("390px: a flipped card stays visible after switching to trend, collapsed (CR1)", async ({ page }, info) => {
     test.skip(!isMobile(info), "mobile only");
-    const flip = page.locator("#card-cpi button[aria-expanded]");
+    const flip = page.locator("#card-spy button[aria-expanded]");
     await flip.click();
     await expect(flip).toHaveAttribute("aria-expanded", "true");
     await page.getByTestId("order-trend").click();
     await expect(page.getByTestId("show-all")).toHaveAttribute("aria-expanded", "false");
-    await expect(page.locator("#card-cpi")).toBeVisible();
+    await expect(page.locator("#card-spy")).toBeVisible();
     await expect(flip).toHaveAttribute("aria-expanded", "true");
   });
 

@@ -32,16 +32,18 @@ export function Evidence({ board }: { board: Latest }) {
   const groups = mode === "trend" ? groupSignals(board.signals, configs, ctx) : [];
   const flat: CardModel[] = mode === "trend" ? groups.flatMap((g) => g.cards) : orderByWeight(board.signals, configs, ctx);
   const total = board.signals.length;
+  /** Collapsed on phones: weight mode keeps the heaviest cards, trend mode the first ones in display order (s10). */
+  const hiddenWhenCollapsed = (card: CardModel): boolean => collapsedHidden(card, flat, mode);
 
   useEffect(() => {
     if (expanded && focusPending.current) {
       focusPending.current = false;
-      document.getElementById(`card-${firstHiddenId(flat)}`)?.focus();
+      document.getElementById(`card-${firstHiddenId(flat, mode)}`)?.focus();
     }
   });
 
   const cardEl = (card: CardModel): ReactNode => (
-    <div key={card.signal.id} className={!expanded && card.weightRank >= copy.mobileInitial ? "max-sm:hidden" : undefined}>
+    <div key={card.signal.id} className={!expanded && hiddenWhenCollapsed(card) ? "max-sm:hidden" : undefined}>
       <SignalCard card={card} copy={copy} />
     </div>
   );
@@ -50,7 +52,9 @@ export function Evidence({ board }: { board: Latest }) {
       ? groups.flatMap((g) => [
           <h3
             key={`h-${g.status}${g.unread ? "-unread" : ""}`}
-            className="col-span-full self-start justify-self-start border-2 border-ink bg-paper px-3 py-1 font-display text-xl tracking-wide uppercase"
+            className={`col-span-full self-start justify-self-start border-2 border-ink bg-paper px-3 py-1 font-display text-xl tracking-wide uppercase${
+              !expanded && g.cards.every(hiddenWhenCollapsed) ? " max-sm:hidden" : ""
+            }`}
           >
             {g.heading}
           </h3>,
@@ -128,6 +132,10 @@ export function Evidence({ board }: { board: Latest }) {
   );
 }
 
-function firstHiddenId(all: readonly CardModel[]): string | undefined {
-  return (all.find((c) => c.weightRank >= copy.mobileInitial) ?? all[0])?.signal.id;
+function collapsedHidden(card: CardModel, flat: readonly CardModel[], mode: OrderMode): boolean {
+  return mode === "trend" ? flat.indexOf(card) >= copy.mobileInitial : card.weightRank >= copy.mobileInitial;
+}
+
+function firstHiddenId(all: readonly CardModel[], mode: OrderMode): string | undefined {
+  return (all.find((c) => collapsedHidden(c, all, mode)) ?? all[0])?.signal.id;
 }
