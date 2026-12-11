@@ -186,18 +186,18 @@ test.describe("US1 evidence order", () => {
     await expectNoEmptyHeading(page);
   });
 
-  test("390px: yield10, flipped in weight mode and past position 4 in trend order, stays visible (CR1)", async ({ page }, info) => {
+  test("390px: realYield, flipped in weight mode and past position 4 in trend order, stays visible (CR1)", async ({ page }, info) => {
     test.skip(!isMobile(info), "mobile only");
-    const flip = page.locator("#card-yield10 button[aria-expanded]");
+    const flip = page.locator("#card-realYield button[aria-expanded]");
     await flip.click();
     await page.getByTestId("order-trend").click();
-    expect((await cardOrder(page)).indexOf("yield10")).toBeGreaterThanOrEqual(site.evidence.mobileInitial);
-    await expect(page.locator("#card-yield10")).toBeVisible();
+    expect((await cardOrder(page)).indexOf("realYield")).toBeGreaterThanOrEqual(site.evidence.mobileInitial);
+    await expect(page.locator("#card-realYield")).toBeVisible();
     await expect(flip).toHaveAttribute("aria-expanded", "true");
     await expectNoEmptyHeading(page);
     // Unflipping hides it again (nothing else is flipped).
     await flip.click();
-    await expect(page.locator("#card-yield10")).toBeHidden();
+    await expect(page.locator("#card-realYield")).toBeHidden();
     await expect(page.locator("#evidence-groups article:visible")).toHaveCount(site.evidence.mobileInitial);
   });
 
