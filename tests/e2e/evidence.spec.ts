@@ -323,7 +323,7 @@ test.describe("US4 mobile evidence", () => {
     const lefts = await visible.evaluateAll((els) => els.map((e) => Math.round(e.parentElement!.getBoundingClientRect().left)));
     expect(new Set(lefts).size).toBe(1);
     const btn = page.getByTestId("show-all");
-    await expect(btn).toHaveText("Show all 12 signals ↓");
+    await expect(btn).toHaveText("Show all 12 cards ↓");
     expect((await btn.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     await page.getByTestId("order-trend").click(); // the default is "By weight" since spec 006
     await expect(page.locator("#evidence-groups h3")).toHaveCount(4);
@@ -338,7 +338,7 @@ test.describe("US4 mobile evidence", () => {
     await expect(page.locator("#evidence article:visible")).toHaveCount(12);
     const fifth = page.locator("#evidence article").nth(4);
     await expect(fifth).toBeFocused();
-    await expect(page.getByTestId("show-all-status")).toHaveText("Showing all 12 signals");
+    await expect(page.getByTestId("show-all-status")).toHaveText("Showing all 12 cards");
     await expect(btn).toHaveText("Show fewer");
     await expect(btn).toHaveAttribute("aria-expanded", "true");
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
