@@ -28,14 +28,14 @@ export const staleBoard: Latest = patch(dec8, "yield10", (s) => {
 export const allUnread: Latest = (() => {
   const b = copy(dec8);
   for (const s of b.signals) {
-    if (s.kind === "scored") {
+    if (s.kind !== "event") {
       s.score = null;
       s.asOf = null;
     }
   }
   return b;
 })();
-/** No flip; yield10 (weight 1000) and cpi (weight 1500) tie at |score| 2. */
+/** No flip; yield10 (context, weight 0) and cpi (weight 1500) tie at |score| 2. */
 export const tieBoard: Latest = (() => {
   const b = copy(noFlip);
   for (const s of b.signals) if (s.kind === "scored") s.score = 0;

@@ -37,12 +37,13 @@ describe("groupSignals", () => {
   const groups = groupSignals(board.signals, configs, { copy, boardAsOf: board.asOf });
   it("orders groups by STATUS_ORDER and drops empty ones", () => {
     expect(STATUS_ORDER).toEqual(["bullish", "improving", "pending", "bearish", "neutral"]);
-    expect(groups.map((g) => g.status)).toEqual(["bullish", "improving", "pending", "bearish"]);
+    expect(groups.map((g) => g.status)).toEqual(["bullish", "improving", "pending", "bearish", "neutral"]);
   });
   it("counts cards per group and fills the heading", () => {
-    expect(groups.map((g) => g.cards.length)).toEqual([2, 3, 4, 3]);
+    expect(groups.map((g) => g.cards.length)).toEqual([2, 3, 4, 2, 1]); // v2: the context-only 10-yr is the one Neutral card
     expect(groups[0].heading).toBe("Bullish · 2");
-    expect(groups[3].heading).toBe("Bearish · 3");
+    expect(groups[3].heading).toBe("Bearish · 2");
+    expect(groups[4].heading).toBe("Neutral · 1");
   });
   it("keeps config order inside a group", () => {
     const ids = groups[2].cards.map((c) => c.signal.id);
@@ -56,7 +57,7 @@ describe("groupSignals", () => {
     const all = groups.flatMap((g) => g.cards);
     const y = all.find((c) => c.signal.id === "yield10")!;
     expect(y.variant).toBe("data");
-    expect(y.weightLabel).toBe("WEIGHT 10%");
+    expect(y.weightLabel).toBe("CONTEXT ONLY");
     expect(y.asOfLabel).toBe("Dec 7");
     expect(y.threshold).toBe(4.5);
     expect(y.countdown).toBeNull();
@@ -205,7 +206,8 @@ describe("unread tiles are not Neutral (UAT 2026-12-10)", () => {
     expect(unread).toHaveLength(1);
     expect(unread[0].heading).toBe("Not read yet · 1");
     expect(unread[0].cards.map((c) => c.signal.id)).toEqual(["spy"]);
-    expect(groups.find((g) => g.status === "neutral" && !g.unread)).toBeUndefined();
+    // the Neutral group holds only the read 10-yr context card, never the unread tile
+    expect(groups.find((g) => g.status === "neutral" && !g.unread)?.cards.map((c) => c.signal.id)).toEqual(["yield10"]);
     expect(groups[groups.length - 1].unread).toBe(true);
   });
   it("the stamp word for an unread tile comes from config and is not NEUTRAL", () => {

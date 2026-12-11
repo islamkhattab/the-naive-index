@@ -44,7 +44,7 @@ describe("share helpers (Dec 8)", () => {
     expect(etDate("2026-07-08T16:00:00-04:00")).toBe("2026-07-08");
   });
   it("shareText is the PRD text with no @", () => {
-    expect(shareText(dec8)).toBe("Today's market vibe: 45 — 47 Tabs Open. 2 bullish, 3 bearish. the-naive-index.pages.dev");
+    expect(shareText(dec8)).toBe("Today's market vibe: 46 — 47 Tabs Open. 2 bullish, 2 bearish. the-naive-index.pages.dev");
     expect(shareText(longLabels)).not.toContain("@");
   });
   it("xIntentUrl carries only text", () => {
@@ -64,7 +64,7 @@ describe("share helpers (Dec 8)", () => {
     expect(specs.map((s) => s.id)).toEqual(["og", "age-well", "receipt"]);
     expect(specs[0].href).toBe("/cards/og.png?v=2026-12-08");
     expect(specs[0].downloadName).toBe("naive-index-og-2026-12-08.png");
-    expect(specs[0].alt).toBe("Patience-o-Meter 45, 47 Tabs Open, 2 bullish, 3 bearish");
+    expect(specs[0].alt).toBe("Patience-o-Meter 46, 47 Tabs Open, 2 bullish, 2 bearish");
     expect(specs[1].alt).toContain("Bond Guy");
   });
 });

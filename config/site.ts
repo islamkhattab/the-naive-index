@@ -104,7 +104,7 @@ export const site = {
       "Each signal scores −2 to +2 from its own rules.",
       "The index is the weighted average mapped to 0–100. Never-read signals are left out and the rest are rescaled.",
       "The verdict is the first matching row of the rule table.",
-      "Data older than {days} US trading days goes grey and is marked stale.",
+      "Daily data older than {days} US trading days, or a monthly release that's overdue, goes grey and is marked stale.",
     ],
     readFullMath: "Read the full math ↓",
   },

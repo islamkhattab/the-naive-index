@@ -17,13 +17,13 @@ function allStrings(v: unknown): string[] {
 describe("ogModel", () => {
   const m = ogModel(dec8, configs);
   it("carries the Dec 8 board", () => {
-    expect(m.index).toBe(45);
+    expect(m.index).toBe(46);
     expect(m.zoneName).toBe("47 Tabs Open");
-    expect(m.markerPct).toBe(45);
+    expect(m.markerPct).toBe(46);
     expect(m.meterTitle).toBe("PATIENCE-O-METER™ · DEC 8, 2026");
     expect(m.post.name).toBe("Bond Guy");
     expect(m.post.parodyLabel).toBe("Overheard on X · parody");
-    expect(m.stamp).toBe("bearish");
+    expect(m.stamp).toBe("neutral");
     expect(m.pose).toBe("tabs-open");
     expect(m.domain).toBe("the-naive-index.pages.dev");
     expect(m.disclaimer).toContain("Not financial advice");
@@ -45,9 +45,9 @@ describe("ageWellModel", () => {
     expect(m.label).toBe("10Y yield");
     expect(m.reading).toEqual({ kind: "value", display: "5.03%", spark: [4.8, 4.86, 4.91, 4.97, 5.03], asOf: "2026-12-07", stale: false });
     expect(m.needed).toBe("UNDER 4.5%");
-    expect(m.readsAs).toBe("BEARISH");
+    expect(m.readsAs).toBe("NEUTRAL");
     expect(m.source).toBe("SRC: FRED DGS10");
-    expect(m.stamp).toBe("bearish");
+    expect(m.stamp).toBe("neutral");
     expect(m.timestamp).toBe("DEC 8 2026 · 2:00 PM ET");
   });
   it("no flip: the largest |score| signal", () => {
@@ -84,7 +84,7 @@ describe("receiptModel", () => {
   it("lists 12 lines in board order with marks", () => {
     expect(m.lines).toHaveLength(12);
     const by = (label: string) => m.lines.find((l) => l.label === label)!;
-    expect(by("10Y yield").word).toBe("BEAR");
+    expect(by("10Y yield").word).toBe("NEUTRAL"); // context only under v2
     expect(by("10Y inflation expectations").word).toBe("BULL");
     expect(by("Brent oil").word).toBe("IMPROVING");
     expect(by("CPI").word).toBe("PENDING");
@@ -92,8 +92,8 @@ describe("receiptModel", () => {
     expect(m.lines[0].label).toBe("Fed path");
   });
   it("totals", () => {
-    expect(m.counts).toEqual({ bullish: 2, improving: 3, pending: 2, bearish: 3, neutral: 0 });
-    expect(m.total).toBe(45);
+    expect(m.counts).toEqual({ bullish: 2, improving: 3, pending: 2, bearish: 2, neutral: 1 });
+    expect(m.total).toBe(46);
     expect(m.zoneName).toBe("47 Tabs Open");
     expect(m.cashier).toBe("CASHIER: SOME GUY ON X");
     expect(m.timestamp).toBe("DEC 8 2026 · 2:00 PM ET");
@@ -127,7 +127,7 @@ describe("receiptModel", () => {
       [
         "Fed path PENDING",
         "CPI PENDING",
-        "10Y yield BEAR",
+        "10Y yield NEUTRAL",
         "10Y inflation expectations BULL",
         "Real yield BEAR",
         "Brent oil IMPROVING",
