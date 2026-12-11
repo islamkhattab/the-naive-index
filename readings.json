@@ -1,16 +1,16 @@
 {
   "fedPath": {
-    "value": 3.3,
-    "value20d": 2.2,
-    "display": "3.3 hikes: Fed seen far behind",
-    "note": "20 days ago: 2.2 hikes priced",
-    "asOf": "2026-12-08",
+    "value": 3.1,
+    "value20d": 2.9,
+    "display": "3.1 hikes: Fed seen far behind",
+    "note": "20 days ago: 2.9 hikes priced",
+    "asOf": "2026-12-09",
     "spark": [
-      2.2,
-      3.3,
+      2.9,
+      3.2,
       2.5,
       3.4,
-      3.3
+      3.1
     ]
   },
   "cpi": {
@@ -38,45 +38,45 @@
     ]
   },
   "yield10": {
-    "value": 5.01,
-    "value20d": 4.88,
-    "display": "5.01%",
-    "note": "20 days ago: 4.88%",
-    "asOf": "2026-12-08",
+    "value": 4.92,
+    "value20d": 4.98,
+    "display": "4.92%",
+    "note": "20 days ago: 4.98%",
+    "asOf": "2026-12-09",
     "spark": [
-      4.88,
-      5.12,
-      4.92,
-      5.06,
-      5.01
+      4.98,
+      5.1,
+      4.91,
+      5.07,
+      4.92
     ]
   },
   "breakeven10": {
-    "value": 2.11,
+    "value": 2.13,
     "value20d": 2.2,
-    "display": "2.11%",
+    "display": "2.13%",
     "note": "20 days ago: 2.20%",
-    "asOf": "2026-12-09",
+    "asOf": "2026-12-10",
     "spark": [
       2.2,
-      2.21,
+      2.19,
       2.12,
-      2.16,
-      2.11
+      2.13,
+      2.13
     ]
   },
   "realYield": {
-    "value": 2.88,
-    "value20d": 2.66,
-    "display": "2.88%",
-    "note": "20 days ago: 2.66%",
-    "asOf": "2026-12-08",
+    "value": 2.81,
+    "value20d": 2.78,
+    "display": "2.81%",
+    "note": "20 days ago: 2.78%",
+    "asOf": "2026-12-09",
     "spark": [
-      2.66,
-      2.92,
+      2.78,
+      2.89,
       2.79,
-      2.88,
-      2.88
+      2.91,
+      2.81
     ]
   },
   "brent": {
