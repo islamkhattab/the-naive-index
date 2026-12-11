@@ -140,9 +140,9 @@ export const site = {
     notReadYet: "Not read yet",
     stale: "STALE · last updated {date}",
     allStale: "Data delayed: showing the last known receipts",
-    showAll: "Show all {n} signals ↓",
+    showAll: "Show all {n} cards ↓",
     showFewer: "Show fewer",
-    showingAll: "Showing all {n} signals",
+    showingAll: "Showing all {n} cards",
     countdown: { days: "in {d} {dayWord}, {h} h", hours: "in {h} h", minutes: "in {m} min", now: "now", past: "already happened", day: "day", dayPlural: "days" },
     /** Cards shown on phones before "Show all" (PRD §3 mobile). */
     mobileInitial: 4,
