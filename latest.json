@@ -1,18 +1,18 @@
 {
-  "asOf": "2026-12-15T20:06:00Z",
-  "nextRefresh": "2026-12-15T20:30:00Z",
-  "index": 44,
-  "delta1d": 0,
+  "asOf": "2026-12-16T15:13:00Z",
+  "nextRefresh": "2026-12-16T16:30:00Z",
+  "index": 40,
+  "delta1d": -4,
   "trend20d": null,
   "zone": "tabs-open",
   "verdict": {
     "quarter": "2027Q1",
-    "label": "Leaning bull-moderate, not confirmed",
+    "label": "Mixed: hold, small buys",
     "counts": {
       "bullish": 2,
-      "improving": 3,
+      "improving": 2,
       "pending": 0,
-      "bearish": 3,
+      "bearish": 4,
       "neutral": 2
     },
     "reason": "Confirms at 3–4 bullish; no big event in the next 48h.",
@@ -36,19 +36,19 @@
     {
       "id": "fedPath",
       "kind": "scored",
-      "value": 2,
-      "display": "2.0 hikes priced",
-      "note": "20 days ago: 3.4 hikes: Fed seen far behind",
+      "value": 1.9,
+      "display": "1.9 hikes priced",
+      "note": "20 days ago: 3.5 hikes: Fed seen far behind",
       "score": 0,
       "status": "improving",
       "stale": false,
-      "asOf": "2026-12-11",
+      "asOf": "2026-12-14",
       "spark": [
-        3.4,
+        3.5,
+        2.5,
         3,
-        2.8,
         3.2,
-        2
+        1.9
       ],
       "source": {
         "kind": "fred",
@@ -86,19 +86,19 @@
     {
       "id": "yield10",
       "kind": "context",
-      "value": 4.88,
-      "display": "4.88%",
-      "note": "20 days ago: 5.10%",
+      "value": 4.86,
+      "display": "4.86%",
+      "note": "20 days ago: 5.15%",
       "score": 0,
       "status": "improving",
       "stale": false,
-      "asOf": "2026-12-11",
+      "asOf": "2026-12-14",
       "spark": [
-        5.1,
-        5.04,
-        4.94,
+        5.15,
+        4.92,
+        4.93,
         5.01,
-        4.88
+        4.86
       ],
       "source": {
         "kind": "fred",
@@ -111,19 +111,19 @@
     {
       "id": "breakeven10",
       "kind": "scored",
-      "value": 2.08,
-      "display": "2.08%",
-      "note": "20 days ago: 2.24%",
+      "value": 2.07,
+      "display": "2.07%",
+      "note": "20 days ago: 2.20%",
       "score": 1,
       "status": "bullish",
       "stale": false,
-      "asOf": "2026-12-14",
+      "asOf": "2026-12-15",
       "spark": [
-        2.24,
-        2.15,
-        2.15,
-        2.12,
-        2.08
+        2.2,
+        2.13,
+        2.18,
+        2.13,
+        2.07
       ],
       "source": {
         "kind": "fred",
@@ -136,19 +136,19 @@
     {
       "id": "realYield",
       "kind": "scored",
-      "value": 2.79,
-      "display": "2.79%",
-      "note": "20 days ago: 2.86%",
+      "value": 2.78,
+      "display": "2.78%",
+      "note": "20 days ago: 2.91%",
       "score": -1,
       "status": "bearish",
       "stale": false,
-      "asOf": "2026-12-11",
+      "asOf": "2026-12-14",
       "spark": [
-        2.86,
-        2.88,
-        2.79,
-        2.9,
-        2.79
+        2.91,
+        2.77,
+        2.78,
+        2.89,
+        2.78
       ],
       "source": {
         "kind": "fred",
@@ -187,19 +187,19 @@
       "id": "spy",
       "kind": "scored",
       "value": null,
-      "display": "Higher lows 687 -> 695 -> 715 since Nov 20, but price is sitting on the 50-wk avg (~726), not clearly above.",
-      "note": "Trend: toward bullish",
-      "score": 0,
-      "status": "improving",
+      "display": "Lower low: closed 688.57 on Dec 15, under the Nov 25 low of 695.45; well below the 50-wk avg (~726).",
+      "note": "Trend: away from bullish",
+      "score": -1,
+      "status": "bearish",
       "stale": false,
-      "asOf": "2026-12-10",
+      "asOf": "2026-12-16",
       "spark": null,
       "source": {
         "kind": "human",
         "name": "Read by a human",
-        "url": "https://finance.yahoo.com/quote/SPY/chart/",
-        "readAt": "2026-12-10T16:29:00Z",
-        "expiresAt": "2026-12-17T16:29:00Z"
+        "url": "https://robinhood.com/us/en/stocks/SPY/",
+        "readAt": "2026-12-16T15:13:00Z",
+        "expiresAt": "2026-12-23T15:13:00Z"
       },
       "override": null,
       "nextEventAt": null
@@ -280,7 +280,7 @@
       "score": null,
       "status": "neutral",
       "stale": false,
-      "asOf": "2026-12-15",
+      "asOf": "2026-12-16",
       "spark": null,
       "source": {
         "kind": "calendar",
@@ -299,7 +299,7 @@
       "score": null,
       "status": "neutral",
       "stale": false,
-      "asOf": "2026-12-15",
+      "asOf": "2026-12-16",
       "spark": null,
       "source": {
         "kind": "calendar",
@@ -310,5 +310,10 @@
       "nextEventAt": "2027-01-13T13:30:00Z"
     }
   ],
-  "lastFlip": null
+  "lastFlip": {
+    "signalId": "spy",
+    "from": "improving",
+    "to": "bearish",
+    "at": "2026-12-16"
+  }
 }
