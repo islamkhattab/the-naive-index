@@ -1,19 +1,19 @@
 {
-  "asOf": "2026-12-16T15:15:00Z",
+  "asOf": "2026-12-16T15:16:00Z",
   "nextRefresh": "2026-12-16T16:30:00Z",
-  "index": 43,
-  "delta1d": -1,
+  "index": 40,
+  "delta1d": -4,
   "trend20d": null,
   "zone": "tabs-open",
   "verdict": {
     "quarter": "2027Q1",
     "label": "Mixed: hold, small buys",
     "counts": {
-      "bullish": 2,
+      "bullish": 1,
       "improving": 2,
       "pending": 0,
       "bearish": 4,
-      "neutral": 2
+      "neutral": 3
     },
     "reason": "Confirms at 3–4 bullish; no big event in the next 48h.",
     "override": null
@@ -229,19 +229,19 @@
       "id": "hySpread",
       "kind": "scored",
       "value": null,
-      "display": "Still tight and calm, but edged slightly wider over the past week; no sign of a blowout.",
+      "display": "Still inside the calm zone, but widening steadily for weeks and stepping up as regional banks slide.",
       "note": "Trend: away from bullish",
-      "score": 1,
-      "status": "bullish",
+      "score": 0,
+      "status": "neutral",
       "stale": false,
-      "asOf": "2026-12-10",
+      "asOf": "2026-12-16",
       "spark": null,
       "source": {
         "kind": "human",
         "name": "Read by a human",
-        "url": "https://fred.stlouisfed.org/series/BAMLH0A0HYM2",
-        "readAt": "2026-12-10T16:34:00Z",
-        "expiresAt": "2026-12-17T16:34:00Z"
+        "url": "https://fred.stlouisfed.org/graph/?g=GIBt",
+        "readAt": "2026-12-16T15:16:00Z",
+        "expiresAt": "2026-12-23T15:16:00Z"
       },
       "override": null,
       "nextEventAt": null
@@ -311,9 +311,9 @@
     }
   ],
   "lastFlip": {
-    "signalId": "spy",
-    "from": "improving",
-    "to": "bearish",
+    "signalId": "hySpread",
+    "from": "bullish",
+    "to": "neutral",
     "at": "2026-12-16"
   }
 }

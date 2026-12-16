@@ -17,10 +17,10 @@
   },
   "hySpread": {
     "signal": "hySpread",
-    "score": 1,
+    "score": 0,
     "trend": "away",
-    "note": "Still tight and calm, but edged slightly wider over the past week; no sign of a blowout.",
-    "link": "https://fred.stlouisfed.org/series/BAMLH0A0HYM2",
-    "readAt": "2026-12-10T16:34:00Z"
+    "note": "Still inside the calm zone, but widening steadily for weeks and stepping up as regional banks slide.",
+    "link": "https://fred.stlouisfed.org/graph/?g=GIBt",
+    "readAt": "2026-12-16T15:16:00Z"
   }
 }
