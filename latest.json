@@ -1,8 +1,8 @@
 {
-  "asOf": "2026-12-16T21:30:00Z",
-  "nextRefresh": "2026-12-17T14:30:00Z",
+  "asOf": "2026-12-17T14:34:00Z",
+  "nextRefresh": "2026-12-17T16:30:00Z",
   "index": 45,
-  "delta1d": 1,
+  "delta1d": 0,
   "trend20d": null,
   "zone": "tabs-open",
   "verdict": {
@@ -111,19 +111,19 @@
     {
       "id": "breakeven10",
       "kind": "scored",
-      "value": 2.07,
-      "display": "2.07%",
-      "note": "20 days ago: 2.20%",
+      "value": 2.09,
+      "display": "2.09%",
+      "note": "20 days ago: 2.21%",
       "score": 1,
       "status": "bullish",
       "stale": false,
-      "asOf": "2026-12-15",
+      "asOf": "2026-12-16",
       "spark": [
-        2.2,
-        2.13,
-        2.18,
-        2.13,
-        2.07
+        2.21,
+        2.12,
+        2.16,
+        2.11,
+        2.09
       ],
       "source": {
         "kind": "fred",
@@ -280,7 +280,7 @@
       "score": null,
       "status": "neutral",
       "stale": false,
-      "asOf": "2026-12-16",
+      "asOf": "2026-12-17",
       "spark": null,
       "source": {
         "kind": "calendar",
@@ -299,7 +299,7 @@
       "score": null,
       "status": "neutral",
       "stale": false,
-      "asOf": "2026-12-16",
+      "asOf": "2026-12-17",
       "spark": null,
       "source": {
         "kind": "calendar",
