@@ -1,6 +1,6 @@
 {
-  "asOf": "2026-12-18T19:19:00Z",
-  "nextRefresh": "2026-12-18T20:30:00Z",
+  "asOf": "2026-12-18T21:30:00Z",
+  "nextRefresh": "2026-12-21T14:30:00Z",
   "index": 45,
   "delta1d": 0,
   "trend20d": null,
@@ -36,19 +36,19 @@
     {
       "id": "fedPath",
       "kind": "scored",
-      "value": 1.8,
-      "display": "1.8 hikes priced",
+      "value": 2.2,
+      "display": "2.2 hikes priced",
       "note": "20 days ago: 3.2 hikes: Fed seen far behind",
       "score": 0,
       "status": "improving",
       "stale": false,
-      "asOf": "2026-12-16",
+      "asOf": "2026-12-17",
       "spark": [
         3.2,
-        2.5,
+        2.4,
         3.4,
-        3.1,
-        1.8
+        2.1,
+        2.2
       ],
       "source": {
         "kind": "fred",
@@ -86,19 +86,19 @@
     {
       "id": "yield10",
       "kind": "context",
-      "value": 4.9,
-      "display": "4.90%",
-      "note": "20 days ago: 5.10%",
+      "value": 4.99,
+      "display": "4.99%",
+      "note": "20 days ago: 5.07%",
       "score": 0,
       "status": "improving",
       "stale": false,
-      "asOf": "2026-12-16",
+      "asOf": "2026-12-17",
       "spark": [
-        5.1,
-        4.91,
         5.07,
-        4.92,
-        4.9
+        4.85,
+        5.08,
+        4.93,
+        4.99
       ],
       "source": {
         "kind": "fred",
@@ -136,19 +136,19 @@
     {
       "id": "realYield",
       "kind": "scored",
-      "value": 2.81,
-      "display": "2.81%",
-      "note": "20 days ago: 2.89%",
+      "value": 2.86,
+      "display": "2.86%",
+      "note": "20 days ago: 2.88%",
       "score": -1,
       "status": "bearish",
       "stale": false,
-      "asOf": "2026-12-16",
+      "asOf": "2026-12-17",
       "spark": [
-        2.89,
-        2.79,
-        2.91,
-        2.81,
-        2.81
+        2.88,
+        2.73,
+        2.95,
+        2.8,
+        2.86
       ],
       "source": {
         "kind": "fred",
