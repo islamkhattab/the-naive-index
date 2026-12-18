@@ -1,6 +1,6 @@
 {
-  "asOf": "2026-12-17T21:04:00Z",
-  "nextRefresh": "2026-12-17T21:30:00Z",
+  "asOf": "2026-12-18T15:07:00Z",
+  "nextRefresh": "2026-12-18T16:30:00Z",
   "index": 45,
   "delta1d": 0,
   "trend20d": null,
@@ -36,19 +36,19 @@
     {
       "id": "fedPath",
       "kind": "scored",
-      "value": 1.7,
-      "display": "1.7 hikes priced",
-      "note": "20 days ago: 3.3 hikes: Fed seen far behind",
+      "value": 1.8,
+      "display": "1.8 hikes priced",
+      "note": "20 days ago: 3.2 hikes: Fed seen far behind",
       "score": 0,
       "status": "improving",
       "stale": false,
-      "asOf": "2026-12-15",
+      "asOf": "2026-12-16",
       "spark": [
-        3.3,
+        3.2,
         2.5,
         3.4,
-        3.3,
-        1.7
+        3.1,
+        1.8
       ],
       "source": {
         "kind": "fred",
@@ -86,19 +86,19 @@
     {
       "id": "yield10",
       "kind": "context",
-      "value": 4.84,
-      "display": "4.84%",
-      "note": "20 days ago: 5.12%",
+      "value": 4.9,
+      "display": "4.90%",
+      "note": "20 days ago: 5.10%",
       "score": 0,
       "status": "improving",
       "stale": false,
-      "asOf": "2026-12-15",
+      "asOf": "2026-12-16",
       "spark": [
-        5.12,
+        5.1,
+        4.91,
+        5.07,
         4.92,
-        5.06,
-        5.01,
-        4.84
+        4.9
       ],
       "source": {
         "kind": "fred",
@@ -111,19 +111,19 @@
     {
       "id": "breakeven10",
       "kind": "scored",
-      "value": 2.09,
-      "display": "2.09%",
-      "note": "20 days ago: 2.21%",
+      "value": 2.13,
+      "display": "2.13%",
+      "note": "20 days ago: 2.19%",
       "score": 1,
       "status": "bullish",
       "stale": false,
-      "asOf": "2026-12-16",
+      "asOf": "2026-12-17",
       "spark": [
-        2.21,
+        2.19,
         2.12,
-        2.16,
-        2.11,
-        2.09
+        2.13,
+        2.13,
+        2.13
       ],
       "source": {
         "kind": "fred",
@@ -136,19 +136,19 @@
     {
       "id": "realYield",
       "kind": "scored",
-      "value": 2.77,
-      "display": "2.77%",
-      "note": "20 days ago: 2.92%",
+      "value": 2.81,
+      "display": "2.81%",
+      "note": "20 days ago: 2.89%",
       "score": -1,
       "status": "bearish",
       "stale": false,
-      "asOf": "2026-12-15",
+      "asOf": "2026-12-16",
       "spark": [
-        2.92,
+        2.89,
         2.79,
-        2.88,
-        2.88,
-        2.77
+        2.91,
+        2.81,
+        2.81
       ],
       "source": {
         "kind": "fred",
@@ -166,7 +166,7 @@
       "note": "20 days ago: $92.90",
       "score": 1,
       "status": "bullish",
-      "stale": false,
+      "stale": true,
       "asOf": "2026-12-15",
       "spark": [
         92.9,
@@ -280,7 +280,7 @@
       "score": null,
       "status": "neutral",
       "stale": false,
-      "asOf": "2026-12-17",
+      "asOf": "2026-12-18",
       "spark": null,
       "source": {
         "kind": "calendar",
@@ -299,7 +299,7 @@
       "score": null,
       "status": "neutral",
       "stale": false,
-      "asOf": "2026-12-17",
+      "asOf": "2026-12-18",
       "spark": null,
       "source": {
         "kind": "calendar",
