@@ -9,11 +9,11 @@
   },
   "aiTrade": {
     "signal": "aiTrade",
-    "score": -1,
-    "trend": "flat",
-    "note": "AI leaders avg -8.2% vs SPY -6.9% over 20d; NVDA, MSFT, TSM 15-30% off highs while AVGO and META hold up.",
+    "score": 1,
+    "trend": "toward",
+    "note": "AI leaders avg +3.8% vs SPY +1.6% over 20d; META, AVGO at highs; MSFT, NVDA still lagging 14-17% off highs.",
     "link": "https://robinhood.com/us/en/stocks/NVDA/",
-    "readAt": "2026-12-16T15:15:00Z"
+    "readAt": "2026-12-21T18:59:00Z"
   },
   "hySpread": {
     "signal": "hySpread",
