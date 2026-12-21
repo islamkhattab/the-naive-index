@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-21T18:59:00Z",
+  "asOf": "2026-12-21T19:00:00Z",
   "nextRefresh": "2026-12-21T20:30:00Z",
   "index": 54,
   "delta1d": 9,
@@ -10,10 +10,10 @@
     "label": "Leaning bull, almost confirmed",
     "counts": {
       "bullish": 3,
-      "improving": 3,
+      "improving": 4,
       "pending": 0,
       "bearish": 1,
-      "neutral": 3
+      "neutral": 2
     },
     "reason": "Confirms at 3–4 bullish; no big event in the next 48h.",
     "override": null
@@ -229,19 +229,19 @@
       "id": "hySpread",
       "kind": "scored",
       "value": null,
-      "display": "Still inside the calm zone, but widening steadily for weeks and stepping up as regional banks slide.",
-      "note": "Trend: away from bullish",
+      "display": "Pulled back from its widest level in over a year as stocks rallied; the lowest-rated tier is still showing real stress.",
+      "note": "Trend: toward bullish",
       "score": 0,
-      "status": "neutral",
+      "status": "improving",
       "stale": false,
-      "asOf": "2026-12-16",
+      "asOf": "2026-12-21",
       "spark": null,
       "source": {
         "kind": "human",
         "name": "Read by a human",
-        "url": "https://fred.stlouisfed.org/graph/?g=GIBt",
-        "readAt": "2026-12-16T15:16:00Z",
-        "expiresAt": "2026-12-23T15:16:00Z"
+        "url": "https://www.financialmarkets.com/article/junk-bond-spreads-hit-their-widest-since-april-2025-on-tuesday-then-they-fell-20",
+        "readAt": "2026-12-21T19:00:00Z",
+        "expiresAt": "2026-12-28T19:00:00Z"
       },
       "override": null,
       "nextEventAt": null
@@ -311,9 +311,9 @@
     }
   ],
   "lastFlip": {
-    "signalId": "aiTrade",
-    "from": "bearish",
-    "to": "bullish",
+    "signalId": "hySpread",
+    "from": "neutral",
+    "to": "improving",
     "at": "2026-12-21"
   }
 }

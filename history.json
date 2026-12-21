@@ -2070,5 +2070,79 @@
         "status": "neutral"
       }
     ]
+  },
+  {
+    "asOf": "2026-12-21T19:00:00Z",
+    "index": 54,
+    "zone": "tabs-open",
+    "counts": {
+      "bullish": 3,
+      "improving": 4,
+      "pending": 0,
+      "bearish": 1,
+      "neutral": 2
+    },
+    "signals": [
+      {
+        "id": "fedPath",
+        "score": 0,
+        "status": "improving"
+      },
+      {
+        "id": "cpi",
+        "score": 0,
+        "status": "neutral"
+      },
+      {
+        "id": "yield10",
+        "score": 0,
+        "status": "improving"
+      },
+      {
+        "id": "breakeven10",
+        "score": 1,
+        "status": "bullish"
+      },
+      {
+        "id": "realYield",
+        "score": -1,
+        "status": "bearish"
+      },
+      {
+        "id": "brent",
+        "score": 1,
+        "status": "bullish"
+      },
+      {
+        "id": "spy",
+        "score": 0,
+        "status": "improving"
+      },
+      {
+        "id": "aiTrade",
+        "score": 1,
+        "status": "bullish"
+      },
+      {
+        "id": "hySpread",
+        "score": 0,
+        "status": "improving"
+      },
+      {
+        "id": "jobs",
+        "score": 0,
+        "status": "neutral"
+      },
+      {
+        "id": "fomc",
+        "score": null,
+        "status": "neutral"
+      },
+      {
+        "id": "cpiDate",
+        "score": null,
+        "status": "neutral"
+      }
+    ]
   }
 ]
