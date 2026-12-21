@@ -1,15 +1,15 @@
 {
   "fedPath": {
     "value": 2.2,
-    "value20d": 3.2,
+    "value20d": 3,
     "display": "2.2 hikes priced",
-    "note": "20 days ago: 3.2 hikes: Fed seen far behind",
-    "asOf": "2026-12-17",
+    "note": "20 days ago: 3.0 hikes: Fed seen far behind",
+    "asOf": "2026-12-18",
     "spark": [
+      3,
+      2.8,
       3.2,
-      2.4,
-      3.4,
-      2.1,
+      2,
       2.2
     ]
   },
@@ -38,17 +38,17 @@
     ]
   },
   "yield10": {
-    "value": 4.99,
-    "value20d": 5.07,
-    "display": "4.99%",
-    "note": "20 days ago: 5.07%",
-    "asOf": "2026-12-17",
+    "value": 4.98,
+    "value20d": 5.04,
+    "display": "4.98%",
+    "note": "20 days ago: 5.04%",
+    "asOf": "2026-12-18",
     "spark": [
-      5.07,
-      4.85,
-      5.08,
-      4.93,
-      4.99
+      5.04,
+      4.94,
+      5.01,
+      4.88,
+      4.98
     ]
   },
   "breakeven10": {
@@ -66,17 +66,17 @@
     ]
   },
   "realYield": {
-    "value": 2.86,
+    "value": 2.84,
     "value20d": 2.88,
-    "display": "2.86%",
+    "display": "2.84%",
     "note": "20 days ago: 2.88%",
-    "asOf": "2026-12-17",
+    "asOf": "2026-12-18",
     "spark": [
       2.88,
-      2.73,
-      2.95,
-      2.8,
-      2.86
+      2.79,
+      2.9,
+      2.79,
+      2.84
     ]
   },
   "brent": {
