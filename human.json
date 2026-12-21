@@ -1,11 +1,11 @@
 {
   "spy": {
     "signal": "spy",
-    "score": -1,
-    "trend": "away",
-    "note": "Lower low: closed 688.57 on Dec 15, under the Nov 25 low of 695.45; well below the 50-wk avg (~726).",
+    "score": 0,
+    "trend": "toward",
+    "note": "Bounced from 688 (Dec 16 low 687.76) to 727, on the 50-wk avg. Needs a 2nd weekly close above it or a higher low.",
     "link": "https://robinhood.com/us/en/stocks/SPY/",
-    "readAt": "2026-12-16T15:13:00Z"
+    "readAt": "2026-12-21T18:58:00Z"
   },
   "aiTrade": {
     "signal": "aiTrade",

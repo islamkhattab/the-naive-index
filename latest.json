@@ -1,8 +1,8 @@
 {
-  "asOf": "2026-12-21T14:02:00Z",
-  "nextRefresh": "2026-12-21T14:30:00Z",
-  "index": 45,
-  "delta1d": 0,
+  "asOf": "2026-12-21T18:58:00Z",
+  "nextRefresh": "2026-12-21T20:30:00Z",
+  "index": 49,
+  "delta1d": 4,
   "trend20d": null,
   "zone": "tabs-open",
   "verdict": {
@@ -10,9 +10,9 @@
     "label": "Leaning bull-moderate, not confirmed",
     "counts": {
       "bullish": 2,
-      "improving": 2,
+      "improving": 3,
       "pending": 0,
-      "bearish": 3,
+      "bearish": 2,
       "neutral": 3
     },
     "reason": "Confirms at 3–4 bullish; no big event in the next 48h.",
@@ -187,19 +187,19 @@
       "id": "spy",
       "kind": "scored",
       "value": null,
-      "display": "Lower low: closed 688.57 on Dec 15, under the Nov 25 low of 695.45; well below the 50-wk avg (~726).",
-      "note": "Trend: away from bullish",
-      "score": -1,
-      "status": "bearish",
+      "display": "Bounced from 688 (Dec 16 low 687.76) to 727, on the 50-wk avg. Needs a 2nd weekly close above it or a higher low.",
+      "note": "Trend: toward bullish",
+      "score": 0,
+      "status": "improving",
       "stale": false,
-      "asOf": "2026-12-16",
+      "asOf": "2026-12-21",
       "spark": null,
       "source": {
         "kind": "human",
         "name": "Read by a human",
         "url": "https://robinhood.com/us/en/stocks/SPY/",
-        "readAt": "2026-12-16T15:13:00Z",
-        "expiresAt": "2026-12-23T15:13:00Z"
+        "readAt": "2026-12-21T18:58:00Z",
+        "expiresAt": "2026-12-28T18:58:00Z"
       },
       "override": null,
       "nextEventAt": null
@@ -311,9 +311,9 @@
     }
   ],
   "lastFlip": {
-    "signalId": "brent",
+    "signalId": "spy",
     "from": "bearish",
-    "to": "bullish",
-    "at": "2026-12-16"
+    "to": "improving",
+    "at": "2026-12-21"
   }
 }
