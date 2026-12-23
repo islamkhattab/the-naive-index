@@ -1,19 +1,19 @@
 {
-  "asOf": "2026-12-21T21:30:00Z",
-  "nextRefresh": "2026-12-22T14:30:00Z",
+  "asOf": "2026-12-23T19:18:00Z",
+  "nextRefresh": "2026-12-23T20:30:00Z",
   "index": 54,
-  "delta1d": 9,
+  "delta1d": null,
   "trend20d": null,
   "zone": "tabs-open",
   "verdict": {
     "quarter": "2027Q1",
-    "label": "Leaning bull, almost confirmed",
+    "label": "Leaning bull-moderate, not confirmed",
     "counts": {
-      "bullish": 3,
-      "improving": 4,
+      "bullish": 2,
+      "improving": 2,
       "pending": 0,
       "bearish": 1,
-      "neutral": 2
+      "neutral": 5
     },
     "reason": "Confirms at 3–4 bullish; no big event in the next 48h.",
     "override": null
@@ -36,19 +36,19 @@
     {
       "id": "fedPath",
       "kind": "scored",
-      "value": 2.2,
-      "display": "2.2 hikes priced",
-      "note": "20 days ago: 3.0 hikes: Fed seen far behind",
+      "value": 2.4,
+      "display": "2.4 hikes priced",
+      "note": "20 days ago: 2.5 hikes priced",
       "score": 0,
-      "status": "improving",
+      "status": "neutral",
       "stale": false,
-      "asOf": "2026-12-18",
+      "asOf": "2026-12-21",
       "spark": [
+        2.5,
         3,
-        2.8,
         3.2,
-        2,
-        2.2
+        1.9,
+        2.4
       ],
       "source": {
         "kind": "fred",
@@ -86,19 +86,19 @@
     {
       "id": "yield10",
       "kind": "context",
-      "value": 4.98,
-      "display": "4.98%",
-      "note": "20 days ago: 5.04%",
+      "value": 5.02,
+      "display": "5.02%",
+      "note": "20 days ago: 4.92%",
       "score": 0,
-      "status": "improving",
+      "status": "neutral",
       "stale": false,
-      "asOf": "2026-12-18",
+      "asOf": "2026-12-21",
       "spark": [
-        5.04,
-        4.94,
+        4.92,
+        4.93,
         5.01,
-        4.88,
-        4.98
+        4.86,
+        5.02
       ],
       "source": {
         "kind": "fred",
@@ -111,19 +111,19 @@
     {
       "id": "breakeven10",
       "kind": "scored",
-      "value": 2.14,
-      "display": "2.14%",
-      "note": "20 days ago: 2.16%",
-      "score": 1,
+      "value": 2.16,
+      "display": "2.16%",
+      "note": "20 days ago: 2.13%",
+      "score": 2,
       "status": "bullish",
       "stale": false,
-      "asOf": "2026-12-18",
+      "asOf": "2026-12-22",
       "spark": [
-        2.16,
-        2.15,
-        2.11,
-        2.09,
-        2.14
+        2.13,
+        2.18,
+        2.13,
+        2.07,
+        2.16
       ],
       "source": {
         "kind": "fred",
@@ -136,19 +136,19 @@
     {
       "id": "realYield",
       "kind": "scored",
-      "value": 2.84,
-      "display": "2.84%",
-      "note": "20 days ago: 2.88%",
+      "value": 2.87,
+      "display": "2.87%",
+      "note": "20 days ago: 2.77%",
       "score": -1,
       "status": "bearish",
       "stale": false,
-      "asOf": "2026-12-18",
+      "asOf": "2026-12-21",
       "spark": [
-        2.88,
-        2.79,
-        2.9,
-        2.79,
-        2.84
+        2.77,
+        2.78,
+        2.89,
+        2.78,
+        2.87
       ],
       "source": {
         "kind": "fred",
@@ -161,19 +161,19 @@
     {
       "id": "brent",
       "kind": "scored",
-      "value": 83.33,
-      "display": "$83.33",
-      "note": "20 days ago: $92.90",
-      "score": 1,
-      "status": "bullish",
-      "stale": true,
-      "asOf": "2026-12-15",
+      "value": 93.05,
+      "display": "$93.05",
+      "note": "20 days ago: $91.20",
+      "score": 0,
+      "status": "neutral",
+      "stale": false,
+      "asOf": "2026-12-22",
       "spark": [
-        92.9,
         91.2,
         98.28,
         101.36,
-        83.33
+        83.33,
+        93.05
       ],
       "source": {
         "kind": "fred",
@@ -280,7 +280,7 @@
       "score": null,
       "status": "neutral",
       "stale": false,
-      "asOf": "2026-12-21",
+      "asOf": "2026-12-23",
       "spark": null,
       "source": {
         "kind": "calendar",
@@ -299,7 +299,7 @@
       "score": null,
       "status": "neutral",
       "stale": false,
-      "asOf": "2026-12-21",
+      "asOf": "2026-12-23",
       "spark": null,
       "source": {
         "kind": "calendar",
@@ -311,9 +311,9 @@
     }
   ],
   "lastFlip": {
-    "signalId": "hySpread",
-    "from": "neutral",
-    "to": "improving",
-    "at": "2026-12-21"
+    "signalId": "fedPath",
+    "from": "improving",
+    "to": "neutral",
+    "at": "2026-12-23"
   }
 }

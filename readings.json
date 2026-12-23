@@ -1,16 +1,16 @@
 {
   "fedPath": {
-    "value": 2.2,
-    "value20d": 3,
-    "display": "2.2 hikes priced",
-    "note": "20 days ago: 3.0 hikes: Fed seen far behind",
-    "asOf": "2026-12-18",
+    "value": 2.4,
+    "value20d": 2.5,
+    "display": "2.4 hikes priced",
+    "note": "20 days ago: 2.5 hikes priced",
+    "asOf": "2026-12-21",
     "spark": [
+      2.5,
       3,
-      2.8,
       3.2,
-      2,
-      2.2
+      1.9,
+      2.4
     ]
   },
   "cpi": {
@@ -38,59 +38,59 @@
     ]
   },
   "yield10": {
-    "value": 4.98,
-    "value20d": 5.04,
-    "display": "4.98%",
-    "note": "20 days ago: 5.04%",
-    "asOf": "2026-12-18",
+    "value": 5.02,
+    "value20d": 4.92,
+    "display": "5.02%",
+    "note": "20 days ago: 4.92%",
+    "asOf": "2026-12-21",
     "spark": [
-      5.04,
-      4.94,
+      4.92,
+      4.93,
       5.01,
-      4.88,
-      4.98
+      4.86,
+      5.02
     ]
   },
   "breakeven10": {
-    "value": 2.14,
-    "value20d": 2.16,
-    "display": "2.14%",
-    "note": "20 days ago: 2.16%",
-    "asOf": "2026-12-18",
+    "value": 2.16,
+    "value20d": 2.13,
+    "display": "2.16%",
+    "note": "20 days ago: 2.13%",
+    "asOf": "2026-12-22",
     "spark": [
-      2.16,
-      2.15,
-      2.11,
-      2.09,
-      2.14
+      2.13,
+      2.18,
+      2.13,
+      2.07,
+      2.16
     ]
   },
   "realYield": {
-    "value": 2.84,
-    "value20d": 2.88,
-    "display": "2.84%",
-    "note": "20 days ago: 2.88%",
-    "asOf": "2026-12-18",
+    "value": 2.87,
+    "value20d": 2.77,
+    "display": "2.87%",
+    "note": "20 days ago: 2.77%",
+    "asOf": "2026-12-21",
     "spark": [
-      2.88,
-      2.79,
-      2.9,
-      2.79,
-      2.84
+      2.77,
+      2.78,
+      2.89,
+      2.78,
+      2.87
     ]
   },
   "brent": {
-    "value": 83.33,
-    "value20d": 92.9,
-    "display": "$83.33",
-    "note": "20 days ago: $92.90",
-    "asOf": "2026-12-15",
+    "value": 93.05,
+    "value20d": 91.2,
+    "display": "$93.05",
+    "note": "20 days ago: $91.20",
+    "asOf": "2026-12-22",
     "spark": [
-      92.9,
       91.2,
       98.28,
       101.36,
-      83.33
+      83.33,
+      93.05
     ]
   },
   "jobs": {
