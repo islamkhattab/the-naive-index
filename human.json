@@ -9,11 +9,11 @@
   },
   "aiTrade": {
     "signal": "aiTrade",
-    "score": 1,
+    "score": 0,
     "trend": "toward",
-    "note": "AI leaders avg +3.8% vs SPY +1.6% over 20d; META, AVGO at highs; MSFT, NVDA still lagging 14-17% off highs.",
+    "note": "Group leads SPY over 20d on META, AVGO, AMZN; NVDA, MSFT, TSM lag. China chip limits become law Jan 1.",
     "link": "https://robinhood.com/us/en/stocks/NVDA/",
-    "readAt": "2026-12-21T18:59:00Z"
+    "readAt": "2026-12-28T15:48:00Z"
   },
   "hySpread": {
     "signal": "hySpread",

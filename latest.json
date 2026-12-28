@@ -1,16 +1,16 @@
 {
-  "asOf": "2026-12-28T15:47:00Z",
+  "asOf": "2026-12-28T15:48:00Z",
   "nextRefresh": "2026-12-28T16:30:00Z",
-  "index": 58,
+  "index": 55,
   "delta1d": null,
   "trend20d": null,
   "zone": "tabs-open",
   "verdict": {
     "quarter": "2027Q1",
-    "label": "Leaning bull, almost confirmed",
+    "label": "Leaning bull-moderate, not confirmed",
     "counts": {
-      "bullish": 3,
-      "improving": 1,
+      "bullish": 2,
+      "improving": 2,
       "pending": 0,
       "bearish": 1,
       "neutral": 5
@@ -208,19 +208,19 @@
       "id": "aiTrade",
       "kind": "scored",
       "value": null,
-      "display": "AI leaders avg +3.8% vs SPY +1.6% over 20d; META, AVGO at highs; MSFT, NVDA still lagging 14-17% off highs.",
+      "display": "Group leads SPY over 20d on META, AVGO, AMZN; NVDA, MSFT, TSM lag. China chip limits become law Jan 1.",
       "note": "Trend: toward bullish",
-      "score": 1,
-      "status": "bullish",
+      "score": 0,
+      "status": "improving",
       "stale": false,
-      "asOf": "2026-12-21",
+      "asOf": "2026-12-28",
       "spark": null,
       "source": {
         "kind": "human",
         "name": "Read by a human",
         "url": "https://robinhood.com/us/en/stocks/NVDA/",
-        "readAt": "2026-12-21T18:59:00Z",
-        "expiresAt": "2026-12-28T18:59:00Z"
+        "readAt": "2026-12-28T15:48:00Z",
+        "expiresAt": "2027-01-04T15:48:00Z"
       },
       "override": null,
       "nextEventAt": null
@@ -311,9 +311,9 @@
     }
   ],
   "lastFlip": {
-    "signalId": "spy",
-    "from": "improving",
-    "to": "bullish",
+    "signalId": "aiTrade",
+    "from": "bullish",
+    "to": "improving",
     "at": "2026-12-28"
   }
 }
