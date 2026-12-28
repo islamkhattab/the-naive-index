@@ -17,10 +17,10 @@
   },
   "hySpread": {
     "signal": "hySpread",
-    "score": 0,
+    "score": 1,
     "trend": "toward",
-    "note": "Pulled back from its widest level in over a year as stocks rallied; the lowest-rated tier is still showing real stress.",
-    "link": "https://www.financialmarkets.com/article/junk-bond-spreads-hit-their-widest-since-april-2025-on-tuesday-then-they-fell-20",
-    "readAt": "2026-12-21T19:00:00Z"
+    "note": "Back in the calm zone and narrowing since mid-December; the lowest-rated tier is still stressed.",
+    "link": "https://fred.stlouisfed.org/series/BAMLH0A0HYM2",
+    "readAt": "2026-12-28T15:49:00Z"
   }
 }

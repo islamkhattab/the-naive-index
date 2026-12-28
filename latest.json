@@ -1,16 +1,16 @@
 {
-  "asOf": "2026-12-28T15:48:00Z",
+  "asOf": "2026-12-28T15:49:00Z",
   "nextRefresh": "2026-12-28T16:30:00Z",
-  "index": 55,
+  "index": 58,
   "delta1d": null,
   "trend20d": null,
   "zone": "tabs-open",
   "verdict": {
     "quarter": "2027Q1",
-    "label": "Leaning bull-moderate, not confirmed",
+    "label": "Leaning bull, almost confirmed",
     "counts": {
-      "bullish": 2,
-      "improving": 2,
+      "bullish": 3,
+      "improving": 1,
       "pending": 0,
       "bearish": 1,
       "neutral": 5
@@ -229,19 +229,19 @@
       "id": "hySpread",
       "kind": "scored",
       "value": null,
-      "display": "Pulled back from its widest level in over a year as stocks rallied; the lowest-rated tier is still showing real stress.",
+      "display": "Back in the calm zone and narrowing since mid-December; the lowest-rated tier is still stressed.",
       "note": "Trend: toward bullish",
-      "score": 0,
-      "status": "improving",
+      "score": 1,
+      "status": "bullish",
       "stale": false,
-      "asOf": "2026-12-21",
+      "asOf": "2026-12-28",
       "spark": null,
       "source": {
         "kind": "human",
         "name": "Read by a human",
-        "url": "https://www.financialmarkets.com/article/junk-bond-spreads-hit-their-widest-since-april-2025-on-tuesday-then-they-fell-20",
-        "readAt": "2026-12-21T19:00:00Z",
-        "expiresAt": "2026-12-28T19:00:00Z"
+        "url": "https://fred.stlouisfed.org/series/BAMLH0A0HYM2",
+        "readAt": "2026-12-28T15:49:00Z",
+        "expiresAt": "2027-01-04T15:49:00Z"
       },
       "override": null,
       "nextEventAt": null
@@ -311,9 +311,9 @@
     }
   ],
   "lastFlip": {
-    "signalId": "aiTrade",
-    "from": "bullish",
-    "to": "improving",
+    "signalId": "hySpread",
+    "from": "improving",
+    "to": "bullish",
     "at": "2026-12-28"
   }
 }
