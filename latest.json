@@ -1,6 +1,6 @@
 {
-  "asOf": "2026-12-23T19:18:00Z",
-  "nextRefresh": "2026-12-23T20:30:00Z",
+  "asOf": "2026-12-28T15:43:00Z",
+  "nextRefresh": "2026-12-28T16:30:00Z",
   "index": 54,
   "delta1d": null,
   "trend20d": null,
@@ -41,13 +41,13 @@
       "note": "20 days ago: 2.5 hikes priced",
       "score": 0,
       "status": "neutral",
-      "stale": false,
-      "asOf": "2026-12-21",
+      "stale": true,
+      "asOf": "2026-12-22",
       "spark": [
         2.5,
-        3,
-        3.2,
-        1.9,
+        3.4,
+        3.3,
+        1.7,
         2.4
       ],
       "source": {
@@ -91,13 +91,13 @@
       "note": "20 days ago: 4.92%",
       "score": 0,
       "status": "neutral",
-      "stale": false,
-      "asOf": "2026-12-21",
+      "stale": true,
+      "asOf": "2026-12-22",
       "spark": [
         4.92,
-        4.93,
+        5.06,
         5.01,
-        4.86,
+        4.84,
         5.02
       ],
       "source": {
@@ -111,19 +111,19 @@
     {
       "id": "breakeven10",
       "kind": "scored",
-      "value": 2.16,
-      "display": "2.16%",
-      "note": "20 days ago: 2.13%",
+      "value": 2.17,
+      "display": "2.17%",
+      "note": "20 days ago: 2.12%",
       "score": 2,
       "status": "bullish",
       "stale": false,
-      "asOf": "2026-12-22",
+      "asOf": "2026-12-24",
       "spark": [
+        2.12,
         2.13,
-        2.18,
         2.13,
-        2.07,
-        2.16
+        2.13,
+        2.17
       ],
       "source": {
         "kind": "fred",
@@ -136,19 +136,19 @@
     {
       "id": "realYield",
       "kind": "scored",
-      "value": 2.87,
-      "display": "2.87%",
-      "note": "20 days ago: 2.77%",
+      "value": 2.86,
+      "display": "2.86%",
+      "note": "20 days ago: 2.79%",
       "score": -1,
       "status": "bearish",
-      "stale": false,
-      "asOf": "2026-12-21",
+      "stale": true,
+      "asOf": "2026-12-22",
       "spark": [
+        2.79,
+        2.88,
+        2.88,
         2.77,
-        2.78,
-        2.89,
-        2.78,
-        2.87
+        2.86
       ],
       "source": {
         "kind": "fred",
@@ -166,7 +166,7 @@
       "note": "20 days ago: $91.20",
       "score": 0,
       "status": "neutral",
-      "stale": false,
+      "stale": true,
       "asOf": "2026-12-22",
       "spark": [
         91.2,
@@ -280,7 +280,7 @@
       "score": null,
       "status": "neutral",
       "stale": false,
-      "asOf": "2026-12-23",
+      "asOf": "2026-12-28",
       "spark": null,
       "source": {
         "kind": "calendar",
@@ -299,7 +299,7 @@
       "score": null,
       "status": "neutral",
       "stale": false,
-      "asOf": "2026-12-23",
+      "asOf": "2026-12-28",
       "spark": null,
       "source": {
         "kind": "calendar",
