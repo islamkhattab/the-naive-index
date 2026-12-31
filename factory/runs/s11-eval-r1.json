@@ -1,0 +1,20 @@
+{"stream":"s11","round":1,"sha":"692b8c8","verdict":"PASS",
+"checks":{"check":"pass (790 tests, 56 files)","e2e":"pass (191 passed, 11 skipped)","build":"pass"},
+"criteria":[
+{"id":"AC1","met":true,"check":"unit+probe","evidence":"only cpi (rules, bearIf, watchFor) and breakeven10 (bands) differ from mvp; all listed boundaries give the expected scores through scoreSignal; tests/unit/scoring/v3-rules.test.ts has the 4 CPI cases"},
+{"id":"AC2","met":true,"check":"hand calc","evidence":"v1 45, current 46.25 -> 46; golden test passes; data/ unchanged vs mvp"},
+{"id":"AC3","met":true,"check":"hand calc","evidence":"53.75 -> 54; spy 0 -> 50"},
+{"id":"AC4","met":true,"check":"script+independent recompute","evidence":"29 post-cutover boards recomputed with own Python, 0 mismatches; 9 earlier entries byte-identical; 3 runs incl. rerun on output give same sha 6e3e919b; git refs and status unchanged; script only calls git log/show"},
+{"id":"AC5","met":true,"check":"probe","evidence":"clock 2027-01-04: rescored delta1d 0, lastFlip fedPath; raw delta1d -6, lastFlip cpi neutral->bearish. trend20d null for both until Jan; 2027-01-14: rescored 14, raw 10"},
+{"id":"AC6","met":true,"check":"review","evidence":"card copy, PRD section 5 and changelog, DEFERRED freeze and fedPath item, README notes present and accurate; nothing in constitution or CLAUDE.md is now false"},
+{"id":"AC7","met":true,"check":"screenshot+probe+lighthouse","evidence":"CPI back at 1280/390/320: no clipping or overflow, no horizontal scroll, aria-expanded toggles, button >=44px; Lighthouse mobile a11y 100; factory evidence in /private/tmp/claude-501/s11-evidence/r1-*.png"},
+{"id":"AC8","met":true,"check":"run","evidence":"check, e2e, build green"},
+{"id":"AC9","met":true,"check":"diff","evidence":"changed test expectations match the new rules; no forbidden path touched"}],
+"failures":[],
+"findings":[
+"Info: between the merge push and the history publish/data run, the site rebuilds on the old board (index 60, CPI 3.7% neutral, breakeven +2) next to the new CPI copy; the build passes",
+"Info: a data run before the rescored history.json is published shows a rule-made cpi flip and delta1d; rescore from a fresh fetch afterwards",
+"Info: the freeze is recorded in the PRD and DEFERRED.md only, not in CLAUDE.md or the constitution"],
+"needs_human":[
+"Approve the escalate-path changes: config/signals.config.ts and docs/prd/spec.md",
+"Publish the rescored history.json to the data branch after merge, before the next data run"]}
