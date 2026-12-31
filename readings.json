@@ -1,15 +1,15 @@
 {
   "fedPath": {
     "value": 2.4,
-    "value20d": 2.4,
+    "value20d": 3,
     "display": "2.4 hikes priced",
-    "note": "20 days ago: 2.4 hikes priced",
-    "asOf": "2026-12-24",
+    "note": "20 days ago: 3.0 hikes: Fed seen far behind",
+    "asOf": "2026-12-29",
     "spark": [
+      3,
+      3.2,
+      1.9,
       2.4,
-      3.4,
-      2.1,
-      2.2,
       2.4
     ]
   },
@@ -38,59 +38,59 @@
     ]
   },
   "yield10": {
-    "value": 5.04,
-    "value20d": 4.85,
-    "display": "5.04%",
-    "note": "20 days ago: 4.85%",
-    "asOf": "2026-12-24",
+    "value": 5.07,
+    "value20d": 4.93,
+    "display": "5.07%",
+    "note": "20 days ago: 4.93%",
+    "asOf": "2026-12-29",
     "spark": [
-      4.85,
-      5.08,
       4.93,
-      4.99,
-      5.04
+      5.01,
+      4.86,
+      5.02,
+      5.07
     ]
   },
   "breakeven10": {
-    "value": 2.17,
-    "value20d": 2.15,
-    "display": "2.17%",
-    "note": "20 days ago: 2.15%",
-    "asOf": "2026-12-28",
+    "value": 2.16,
+    "value20d": 2.18,
+    "display": "2.16%",
+    "note": "20 days ago: 2.18%",
+    "asOf": "2026-12-30",
     "spark": [
-      2.15,
-      2.11,
-      2.09,
-      2.14,
-      2.17
+      2.18,
+      2.13,
+      2.07,
+      2.16,
+      2.16
     ]
   },
   "realYield": {
-    "value": 2.87,
-    "value20d": 2.73,
-    "display": "2.87%",
-    "note": "20 days ago: 2.73%",
-    "asOf": "2026-12-24",
+    "value": 2.89,
+    "value20d": 2.78,
+    "display": "2.89%",
+    "note": "20 days ago: 2.78%",
+    "asOf": "2026-12-29",
     "spark": [
-      2.73,
-      2.95,
-      2.8,
-      2.86,
-      2.87
+      2.78,
+      2.89,
+      2.78,
+      2.87,
+      2.89
     ]
   },
   "brent": {
-    "value": 93.05,
-    "value20d": 91.2,
-    "display": "$93.05",
-    "note": "20 days ago: $91.20",
-    "asOf": "2026-12-22",
+    "value": 88.09,
+    "value20d": 99.13,
+    "display": "$88.09",
+    "note": "20 days ago: $99.13",
+    "asOf": "2026-12-29",
     "spark": [
-      91.2,
-      98.28,
-      101.36,
-      83.33,
-      93.05
+      99.13,
+      95.19,
+      84.28,
+      92.01,
+      88.09
     ]
   },
   "jobs": {
