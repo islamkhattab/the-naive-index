@@ -51,9 +51,9 @@ export const signals = [
     summary: "Inflation. It decides whether the Fed can stop hiking.",
     post: { name: "Gas Station Economist", initials: "GE", where: "Facebook", text: "Two cooler CPI prints in a row and we are SO back.", avatar: "improving" },
     bullIf: "under 3% and falling",
-    bearIf: "over 4% and rising",
+    bearIf: "over 3.5%, unless it has fallen two prints in a row",
     why: "Inflation decides whether the Fed can stop hiking.",
-    watchFor: "The next CPI print. Below 3.5% and falling = this flips toward bullish.",
+    watchFor: "The next CPI print. 3.5% or lower, or two falling prints in a row, ends the bearish call. Under 3% and falling two prints turns it bullish.",
     weightBp: 1500,
     source: FRED("CPIAUCSL"),
     affectedBy: ["cpi"],
@@ -64,7 +64,9 @@ export const signals = [
         { score: 2, all: [{ input: "yoy", op: "<", value: 2.5 }, { input: "yoy", op: "falling", prints: 2 }] },
         { score: 1, all: [{ input: "yoy", op: "<", value: 3.0 }, { input: "yoy", op: "falling", prints: 2 }] },
         { score: -2, all: [{ input: "yoy", op: ">", value: 5.0 }, { input: "yoy", op: "rising", prints: 1 }] },
-        { score: -1, all: [{ input: "yoy", op: ">", value: 4.0 }, { input: "yoy", op: "rising", prints: 1 }] },
+        // v3: above 3.5% is bearish unless it has fallen two prints in a row. "Flat" is neutral only at or under 3.5%.
+        { score: 0, all: [{ input: "yoy", op: "falling", prints: 2 }] },
+        { score: -1, all: [{ input: "yoy", op: ">", value: 3.5 }] },
         { score: 0, all: [] },
       ],
     },
@@ -104,9 +106,7 @@ export const signals = [
       bands: [
         { score: -2, max: 1.75, maxInclusive: false },
         { score: -1, min: 1.75, minInclusive: true, max: 2.0, maxInclusive: false },
-        { score: 1, min: 2.0, minInclusive: true, max: 2.15, maxInclusive: false },
-        { score: 2, min: 2.15, minInclusive: true, max: 2.25, maxInclusive: true },
-        { score: 1, min: 2.25, minInclusive: false, max: 2.3, maxInclusive: true },
+        { score: 1, min: 2.0, minInclusive: true, max: 2.3, maxInclusive: true }, // v3: capped at +1
         { score: 0, min: 2.3, minInclusive: false, max: 2.6, maxInclusive: true },
         { score: -1, min: 2.6, minInclusive: false, max: 2.8, maxInclusive: true },
         { score: -2, min: 2.8, minInclusive: false },
