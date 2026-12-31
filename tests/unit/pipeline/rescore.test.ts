@@ -195,46 +195,64 @@ describe("the first v3 board after a rescore", () => {
 
 describe("runRescore (git and files)", () => {
   const text = (v: unknown) => JSON.stringify(v, null, 2) + "\n";
+  /** A data branch with one commit per run, each holding that run's board, readings and history so far. */
   function repo() {
     const dir = mkdtempSync(join(tmpdir(), "rescore-"));
     const git = (...args: string[]) => execFileSync("git", args, { cwd: dir, encoding: "utf8" });
+    const commit = (files: Record<string, unknown>) => {
+      for (const [name, v] of Object.entries(files)) writeFileSync(join(dir, `${name}.json`), text(v));
+      git("add", "-A");
+      git("-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "data");
+      return git("rev-parse", "HEAD").trim();
+    };
     git("init", "-q", "-b", "data");
-    for (const { snapshot } of [A, B]) {
-      writeFileSync(join(dir, "latest.json"), text(snapshot.latest));
-      writeFileSync(join(dir, "readings.json"), text(snapshot.readings));
-      git("add", "latest.json", "readings.json");
-      git("-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", snapshot.latest.asOf);
-    }
-    writeFileSync(join(dir, "history.json"), text(history));
-    return { dir, git };
+    const first = commit({ ...A.snapshot, history: [BEFORE.entry, A.entry] });
+    const tip = commit({ ...B.snapshot, history });
+    const outPath = join(mkdtempSync(join(tmpdir(), "rescore-out-")), "history.json");
+    return { dir, git, commit, first, tip, outPath };
   }
 
-  it("writes only the output file and makes no commit", () => {
-    const { dir, git } = repo();
-    const head = git("rev-parse", "HEAD");
-    const inPath = join(dir, "history.json");
-    const outPath = join(mkdtempSync(join(tmpdir(), "rescore-out-")), "history.json");
-    const changes = runRescore({ inPath, outPath, ref: "data", repoDir: dir });
-    expect(changes).toHaveLength(2);
+  it("rescores the history.json of the ref, writes only the output file and makes no commit", () => {
+    const { dir, git, tip, outPath } = repo();
+    // A stale or edited copy in the working tree must not be what gets rescored.
+    writeFileSync(join(dir, "history.json"), text([BEFORE.entry, A.entry]));
+    const result = runRescore({ outPath, ref: "data", repoDir: dir });
+    expect(result.commit).toBe(tip);
+    expect(result.changes).toHaveLength(2);
     expect(readFileSync(outPath, "utf8")).toBe(text(run().history));
-    expect(readFileSync(inPath, "utf8")).toBe(text(history));
-    expect(git("rev-parse", "HEAD")).toBe(head);
-    expect(git("status", "--porcelain")).toBe("?? history.json\n");
+    expect(git("rev-parse", "HEAD").trim()).toBe(tip);
+    expect(git("status", "--porcelain")).toBe(" M history.json\n");
   });
 
-  it("writes nothing when an input cannot be found", () => {
-    const { dir } = repo();
-    const inPath = join(dir, "history.json");
-    const extra = { ...A.entry, asOf: "2026-12-28T20:30:00Z" };
-    writeFileSync(inPath, text([extra, A.entry]));
-    const outPath = join(dir, "out.json");
-    expect(() => runRescore({ inPath, outPath, ref: "data", repoDir: dir })).toThrow(/no data commit/);
+  it("reads history and inputs from a pinned commit", () => {
+    const { dir, first, outPath } = repo();
+    const result = runRescore({ outPath, ref: first, repoDir: dir });
+    expect(result.commit).toBe(first);
+    expect(result.changes.map((c) => c.asOf)).toEqual([A.entry.asOf]);
+  });
+
+  it("fails when history.json at the ref does not end at that ref's latest.json", () => {
+    const { dir, commit, outPath } = repo();
+    commit({ history: [BEFORE.entry, A.entry] }); // the newest board is missing
+    expect(() => runRescore({ outPath, ref: "data", repoDir: dir })).toThrow(/newest entry.*latest\.json/);
     expect(existsSync(outPath)).toBe(false);
   });
 
-  it("exits 2 without both paths", () => {
-    const r = spawnSync("npx", ["tsx", "scripts/rescore-history.ts", "--in", "x.json"], { encoding: "utf8" });
+  it("writes nothing when an input cannot be found", () => {
+    const { dir, commit, outPath } = repo();
+    commit({ history: [{ ...A.entry, asOf: "2026-12-28T20:30:00Z" }, A.entry, B.entry] });
+    expect(() => runRescore({ outPath, ref: "data", repoDir: dir })).toThrow(/no data commit/);
+    expect(existsSync(outPath)).toBe(false);
+  });
+
+  const cli = (...args: string[]) => spawnSync("npx", ["tsx", "scripts/rescore-history.ts", ...args], { encoding: "utf8" });
+
+  it.each([
+    ["no --out", []],
+    ["--in, which no longer exists", ["--in", "x.json", "--out", "y.json"]],
+  ])("exits 2 on %s", (_name, args) => {
+    const r = cli(...args);
     expect(r.status).toBe(2);
-    expect(r.stderr).toMatch(/usage/);
+    expect(r.stderr).toMatch(/usage: --out/);
   });
 });
