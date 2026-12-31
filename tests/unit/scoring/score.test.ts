@@ -50,7 +50,7 @@ describe("scoreSignal: the literal edges of the spec table", () => {
   const table: Record<string, Array<[number, number]>> = {
     fedPath: [[-3, 2], [-2, 2], [-1.99, 1], [0.5, 1], [0.51, 0], [2.99, 0], [3, -1], [3.99, -1], [4, -2], [6, -2]],
     breakeven10: [
-      [2.09, 1], [2.1, 1], [2.149, 1], [2.15, 2], [2.25, 2], [2.26, 1], [2.3, 1], [2.31, 0], [2.6, 0], [2.61, -1], [2.8, -1], [2.81, -2],
+      [2.09, 1], [2.1, 1], [2.149, 1], [2.15, 1], [2.25, 1], [2.26, 1], [2.3, 1], [2.31, 0], [2.6, 0], [2.61, -1], [2.8, -1], [2.81, -2],
       [2.0, 1], [1.99, -1], [1.75, -1], [1.74, -2],
     ],
     realYield: [[1.49, 2], [1.5, 1], [1.99, 1], [2.0, 0], [2.5, 0], [2.51, -1], [3.0, -1], [3.01, -2]],
@@ -73,8 +73,8 @@ describe("scoreSignal: cpi edges and flat prints (TA2)", () => {
     expect(s(2.5, 2.6, 2.7)).toBe(1); // 2.5 itself is not < 2.5
     expect(s(2.99, 3.1, 3.2)).toBe(1);
     expect(s(3.0, 3.1, 3.2)).toBe(0); // 3.0 itself is not < 3.0
-    expect(s(4.0, 3.9, 3.8)).toBe(0); // 4.0 itself is not > 4.0
-    expect(s(4.01, 3.9, 3.8)).toBe(-1);
+    expect(s(3.5, 3.4, 3.3)).toBe(0); // 3.5 itself is not > 3.5
+    expect(s(3.51, 3.4, 3.3)).toBe(-1);
     expect(s(5.0, 4.9, 4.8)).toBe(-1); // 5.0 itself is not > 5.0
     expect(s(5.01, 4.9, 4.8)).toBe(-2);
   });
@@ -83,8 +83,8 @@ describe("scoreSignal: cpi edges and flat prints (TA2)", () => {
     expect(s(2.4, 2.4, 2.5)).toBe(0); // flat on the newest pair
     expect(s(2.4, 2.5, 2.5)).toBe(0); // falling once, flat before that
     expect(s(2.8, 2.8, 2.8)).toBe(0);
-    expect(s(4.5, 4.5, 4.4)).toBe(0); // above 4 but flat, not rising
-    expect(s(5.5, 5.5, 5.0)).toBe(0);
+    expect(s(4.5, 4.5, 4.4)).toBe(-1); // v3: above 3.5 and not fallen twice
+    expect(s(5.5, 5.5, 5.0)).toBe(-1); // above 5 but not rising, so not -2
   });
 
   it("rejects a missing print", () => {
@@ -109,8 +109,9 @@ describe("scoreSignal: cpi rules", () => {
     expect(s(2.8, 2.7, 2.6)).toBe(0); // rising
   });
 
-  it("needs a rising print for the bearish rows", () => {
-    expect(s(4.5, 4.6, 4.7)).toBe(0); // above 4 but falling
+  it("bears above 3.5 unless it fell two prints in a row", () => {
+    expect(s(4.5, 4.6, 4.7)).toBe(0); // above 3.5 but fell twice
+    expect(s(4.5, 4.6, 4.5)).toBe(-1); // fell only once
     expect(s(4.1, 4.0, 3.9)).toBe(-1); // Dec 8
   });
 

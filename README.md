@@ -122,7 +122,46 @@ One-time setup on GitHub and Cloudflare (all free tiers):
    - Turn on **Restrict deletions** and **Block force pushes**. The refresh job only adds commits, so these never get in its way.
    - Leave off anything that needs a pull request or status checks: the bot pushes directly.
    - Optional, stricter: **Restrict updates** with **GitHub Actions** in the bypass list, so only the workflow can write. Only add it if GitHub Actions is offered as a bypass actor; otherwise the refresh job's push is rejected.
-4. **Human readings:** Actions → refresh → Run workflow on `main`, pick the signal, score (−2…+2), trend, a one-line note and the chart link. One run at a time. Readings go stale after 2 trading days.
+4. **Human readings:** Actions → refresh → Run workflow on `main`, pick the signal, score (−2…+2), trend, a one-line note and the chart link. One run at a time. Readings go stale after 7 days.
+5. **A push deploys without fetching.** The push run builds the new code against the last data board. So a change that moves a signal between scored and context fails to build until the next data run writes a matching board; a manual refresh (Run workflow, signal `none`) fixes it.
+6. **Rescoring history after a scoring change** (used for v3, 2026-12-31). `scripts/rescore-history.ts` re-scores CPI and breakevens on saved boards from the inputs recorded in the `data` branch's commits. It reads `history.json` and those inputs from one commit, works offline, writes only `--out`, and never commits or pushes. Publishing the result is a manual step for the owner. Do these in order, in one shell, from the repo root:
+
+   1. Merge the change, then wait for the push deploy to finish.
+   2. Check that no refresh run is queued or in progress (Actions → refresh).
+   3. Fetch and pin one commit:
+
+      ```bash
+      git fetch origin data
+      base=$(git rev-parse origin/data)
+      ```
+
+   4. Generate from that commit, and read the old and new index of each board it prints. It stops if any input is missing.
+
+      ```bash
+      tmp=$(mktemp -d)
+      npx tsx scripts/rescore-history.ts --ref "$base" --out "$tmp/history.json"
+      ```
+
+   5. Commit only that file on top of the same commit, and push it plainly:
+
+      ```bash
+      git worktree add --detach "$tmp/data" "$base"
+      cp "$tmp/history.json" "$tmp/data/history.json"
+      git -C "$tmp/data" add history.json
+      git -C "$tmp/data" commit -m "data: rescore history under the current rules"
+      git -C "$tmp/data" push origin HEAD:data
+      ```
+
+   6. If the push is rejected, remove the worktree (next step) and start again from the fetch. Never pull, rebase or force.
+   7. Remove the temporary worktree:
+
+      ```bash
+      git worktree remove --force "$tmp/data"
+      ```
+
+   8. Run Actions → refresh → Run workflow with signal `none`. Neither a push deploy nor a commit to `data` rescores the current board, so without this the site shows the new copy beside the old stamps. Then check the index, the CPI stamp and the last flip.
+
+   If a data run lands between the merge and the publish, start again from the fetch, and refresh once more. If you turned on step 3's optional **Restrict updates** rule, it rejects this manual push.
 
 ## How it's built
 
