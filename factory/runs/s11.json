@@ -1,0 +1,28 @@
+{
+  "stream": "s11",
+  "events": [
+    {
+      "round": "1",
+      "sha": "692b8c8",
+      "verdict": "PASS",
+      "criteria": "9/9",
+      "at": "2026-12-31T15:39:57.080Z",
+      "station": "evaluator"
+    },
+    {
+      "round": "2",
+      "sha": "f3d678c",
+      "verdict": "PASS",
+      "criteria": "5/5",
+      "at": "2026-12-31T15:39:57.111Z",
+      "station": "evaluator"
+    },
+    {
+      "branch": "s11-scoring-v3",
+      "sha": "f3d678c9093658a99f367975bdcc0535a10027cb",
+      "result": "merged",
+      "at": "2026-12-31T15:42:30.587Z",
+      "station": "merge-queue"
+    }
+  ]
+}

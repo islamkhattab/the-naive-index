@@ -3,6 +3,7 @@
 > A one-page meme dashboard. Every "the market will rip when…" take from X and Facebook gets pinned to a corkboard, checked against real data every 2 hours, and summed into one 0–100 needle.
 > Status: v1.1 spec, Dec 9, 2026 (human-read signals, §5 and §7).
 > Changelog: v2 scoring (2026-12-11): de-duplicated rates (10-yr → context), real yield 15%, HY spread 10%, Brent −1 from $95, breakevens +2 from 2.15%. Operator-approved after BA review.
+> Changelog: v3 scoring, 2026-12-31: breakevens capped at +1; CPI above 3.5% is −1 unless it has fallen two prints in a row; past live boards since the v2 cutover rescored. Operator-approved; rules frozen until the end of Q1 2027.
 > Previously v1.0, Dec 8, 2026. Personal side project. Not financial advice.
 > Design reference (Claude Design canvas): https://claude.ai/artifact/6jTedspBnjFeNzocUx5Syv
 
@@ -121,9 +122,9 @@ Each signal scores **−2 … +2**. All thresholds, weights, copy and parody pos
 | id | Tile | Source (auto) | Bullish if | Bearish if | Weight |
 |---|---|---|---|---|---|
 | `fedPath` | Fed path (hikes priced, ~2 yrs) | FRED `DGS2` − `DFEDTARU` proxy; manual override allowed | Pause or cuts priced | ≥3 hikes priced | 15% |
-| `cpi` | CPI YoY + 3-mo trend | FRED `CPIAUCSL` | <3% and falling 2 prints | >4% and rising | 15% |
+| `cpi` | CPI YoY + 3-mo trend | FRED `CPIAUCSL` | <3% and falling 2 prints | >3.5%, unless falling 2 prints (−2 above 5% and rising) | 15% |
 | `yield10` | 10Y Treasury | FRED `DGS10` | Context only (shown, not scored; it moves with the real yield) | — | 0% |
-| `breakeven10` | 10Y inflation expectations | FRED `T10YIE` | 2.0–2.3% (+2 from 2.15%) | >2.6%, or <2.0% (recession scare) | 10% |
+| `breakeven10` | 10Y inflation expectations | FRED `T10YIE` | 2.0–2.3% (+1, the cap) | >2.6%, or <2.0% (recession scare) | 10% |
 | `realYield` | Real yield (10Y TIPS) | FRED `DFII10` | <2.0% | >2.5% | 15% |
 | `brent` | Brent oil | FRED `DCOILBRENTEU` | <$90 | >$95 (−1 from $95, −2 above $120) | 10% |
 | `spy` | SPY higher lows | **Human-read** (see below) | Higher lows, above 50-wk MA | Lower low (below the last swing low) | 15% |
@@ -152,13 +153,13 @@ The pipeline never fetches or stores their data. A human reading expires after 7
   id: "yield10",
   label: "10Y yield",
   post: { name: "Bond Guy", initials: "BG", where: "X", text: "10Y back under 4.5% by Christmas. Stocks rip." },  // renders "Overheard on X · parody"
-  bullIf: "under 4.5%",
-  bearIf: "over 5.0%",
+  bullIf: "context only: under 4.5% eases the pressure",
+  bearIf: "— (context only, not scored)",
   why: "Higher yields make stocks look expensive next to safe bonds.",
-  watchFor: "A clean break back under 4.75%. Holding over 5% keeps pressure on.",
-  weight: 0.10,
+  watchFor: "Shown next to the real yield, not scored. Under 4.5% would ease the pressure.",
+  weightBp: 0,
   source: { name: "FRED DGS10", url: "https://fred.stlouisfed.org/series/DGS10" },
-  affectedBy: ["fomc", "cpi"]   // used for the Pending status
+  affectedBy: []   // Tier-1 events behind the Pending status; a context row has none
 }
 ```
 

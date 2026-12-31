@@ -8,6 +8,13 @@ One list. Each item says what it is, why it is deferred, where it came from and 
 | History chart with event markers (Recharts or visx) | Needs a chart library, which v1 leaves out; needs `history.json` depth | PRD §10 | v1.1 |
 | `overrides.json` "set by human" badge UI | Overrides are rare in month one. The data contract supports them from 001 | PRD §10 | v1.1 |
 
+## End-of-Q1 scoring review (2027-03-31)
+The scoring rules (bands, rules, weights) are frozen from the v3 merge (approved 2026-12-31) until this review. Log ideas here; don't change the rules before then.
+
+| Item | Why deferred | Source | Target |
+|---|---|---|---|
+| `fedPath` is measured against the current Fed rate, so a hike that is already priced in can make the tile look better. Example: a 2-yr at 4.87% gives ~2.5 hikes now, but ~1.5 after a January hike | Rules are frozen; needs its own decision | Owner, 2026-12-31 | 2027-03-31 |
+
 ## Later (PRD §10)
 | Item | Why deferred | Source | Target |
 |---|---|---|---|
