@@ -123,6 +123,16 @@ One-time setup on GitHub and Cloudflare (all free tiers):
    - Leave off anything that needs a pull request or status checks: the bot pushes directly.
    - Optional, stricter: **Restrict updates** with **GitHub Actions** in the bypass list, so only the workflow can write. Only add it if GitHub Actions is offered as a bypass actor; otherwise the refresh job's push is rejected.
 4. **Human readings:** Actions → refresh → Run workflow on `main`, pick the signal, score (−2…+2), trend, a one-line note and the chart link. One run at a time. Readings go stale after 2 trading days.
+5. **A push deploys without fetching.** The push run builds the new code against the last data board. So a change that moves a signal between scored and context fails to build until the next data run writes a matching board; a manual refresh (Run workflow, signal `none`) fixes it.
+6. **Rescoring history after a scoring change** (used for v3, 2026-12-31). The script re-scores CPI and breakevens on saved boards from the inputs recorded in the `data` branch's commits. It is offline, writes only `--out`, and never commits or pushes:
+
+   ```bash
+   git fetch origin data
+   git show origin/data:history.json > /tmp/history.json
+   npx tsx scripts/rescore-history.ts --in /tmp/history.json --out /tmp/history.rescored.json
+   ```
+
+   It prints the old and new index of each board, and stops if any input is missing. Publishing the result is a manual step for the owner: commit it as `history.json` on the `data` branch, after the change is merged and before the next data run, so the first new board has nothing rule-made to compare with. Run it from a fresh fetch, so no newer entry is lost.
 
 ## How it's built
 
